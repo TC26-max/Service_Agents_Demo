@@ -2,9 +2,13 @@
   {
     "id": "pricing",
     "title": "Pricing & Plans",
-    "cat": "Billing",
-    "updated": "2026-06-01",
+    "updated": "2026-12-28",
     "chunks": [
+      {
+        "id": "pricing.overview",
+        "heading": "All plans at a glance",
+        "text": "Nimbus has four plans. Free is $0 for up to 5 users. Pro is $12 per user a month billed yearly, or $14 monthly. Business is $22 per user a month billed yearly, or $26 monthly. Enterprise has custom pricing."
+      },
       {
         "id": "pricing.free",
         "heading": "Free plan",
@@ -35,13 +39,17 @@
   {
     "id": "billing",
     "title": "Billing & Refunds",
-    "cat": "Billing",
-    "updated": "2026-05-20",
+    "updated": "2026-12-28",
     "chunks": [
       {
         "id": "billing.refunds",
         "heading": "Refund policy",
         "text": "Paid plans (Pro and Business) are refundable within 14 days of a charge. Refunds requested after 14 days are not covered by the standard policy and are reviewed case by case by the billing team."
+      },
+      {
+        "id": "billing.cancel",
+        "heading": "Canceling a plan",
+        "text": "A workspace owner can cancel a paid plan at any time under Settings, Billing, Cancel plan. The plan stays active until the end of the period already paid for, then the workspace moves to Free. Canceling does not refund a past charge by itself; the 14-day refund policy covers that."
       },
       {
         "id": "billing.proration",
@@ -68,8 +76,7 @@
   {
     "id": "security",
     "title": "Security & Compliance",
-    "cat": "Security",
-    "updated": "2026-06-10",
+    "updated": "2026-12-28",
     "chunks": [
       {
         "id": "security.certs",
@@ -80,6 +87,11 @@
         "id": "security.encryption",
         "heading": "Encryption",
         "text": "All customer data is encrypted at rest with AES-256 and in transit with TLS 1.2 or higher."
+      },
+      {
+        "id": "security.ai",
+        "heading": "AI and your data",
+        "text": "Nimbus does not use customer content to train AI models. The support agent reads the help documents and the signed-in customer's own account, and nothing else."
       },
       {
         "id": "security.hipaa",
@@ -101,8 +113,7 @@
   {
     "id": "integrations",
     "title": "Integrations",
-    "cat": "Product",
-    "updated": "2026-04-15",
+    "updated": "2026-12-28",
     "chunks": [
       {
         "id": "integrations.list",
@@ -123,13 +134,17 @@
         "id": "integrations.api",
         "heading": "API & webhooks",
         "text": "A REST API and webhooks are available on Pro and above for building custom integrations."
+      },
+      {
+        "id": "integrations.apps",
+        "heading": "Mobile and desktop apps",
+        "text": "Nimbus has apps for iPhone, iPad and Android, and it works in any current web browser. There is no separate desktop app."
       }
     ]
   },
   {
     "id": "accounts",
     "title": "Accounts, SSO & Admin",
-    "cat": "Accounts",
     "updated": "2026-05-30",
     "chunks": [
       {
@@ -162,8 +177,7 @@
   {
     "id": "data",
     "title": "Data Export & Portability",
-    "cat": "Product",
-    "updated": "2026-05-05",
+    "updated": "2026-12-28",
     "chunks": [
       {
         "id": "data.export",
@@ -176,6 +190,11 @@
         "text": "Exports include tasks, comments, custom fields, and attachment metadata. Large exports are emailed as a downloadable archive when ready."
       },
       {
+        "id": "data.after",
+        "heading": "After you leave",
+        "text": "When a workspace is closed, its data can still be exported for 30 days and is then deleted. Copies in backups are gone within another 30 days."
+      },
+      {
         "id": "data.deletion",
         "heading": "Data deletion requests",
         "text": "To request deletion of your data under GDPR or similar laws, contact support; these requests are handled by the privacy team and are not processed in chat."
@@ -185,7 +204,6 @@
   {
     "id": "support",
     "title": "Support & SLAs",
-    "cat": "Support",
     "updated": "2026-06-18",
     "chunks": [
       {
@@ -211,35 +229,56 @@
     ]
   },
   {
-    "id": "sales",
-    "title": "Sales Playbook & Competitive",
-    "cat": "Sales",
-    "updated": "2026-06-22",
+    "id": "choosing",
+    "title": "Choosing Nimbus",
+    "updated": "2026-12-28",
     "chunks": [
       {
-        "id": "sales.differentiators",
-        "heading": "Why Nimbus",
-        "text": "Nimbus positions on fast setup, a powerful automation engine, transparent published pricing, and highly rated support. Specific advantages are demonstrated in a live demo rather than asserted as rankings."
+        "id": "choosing.why",
+        "heading": "Why teams pick Nimbus",
+        "text": "Teams pick Nimbus because it is quick to set up, automates repetitive steps and publishes its prices."
       },
       {
-        "id": "sales.competitors",
-        "heading": "Competitive positioning",
-        "text": "When asked about Asana, Monday, ClickUp, Trello, or Notion, agents stay respectful and focus on what Nimbus does. They do not state competitor pricing or feature limitations, which may be inaccurate or out of date."
+        "id": "choosing.compare",
+        "heading": "How Nimbus compares",
+        "text": "Nimbus doesn't quote prices or limits for Asana, Monday, ClickUp, Trello, Notion or any other product, because they change and should come from those companies. The fairest comparison is to try Nimbus with one of your own projects during the free 14-day Business trial."
       },
       {
-        "id": "sales.roi",
-        "heading": "Typical value",
-        "text": "Teams adopt Nimbus to consolidate projects, dashboards, and automations in one place and to reduce manual status-tracking work. The free 14-day Business trial lets a team validate the fit before buying."
+        "id": "choosing.uses",
+        "heading": "What teams use it for",
+        "text": "Teams use Nimbus to keep projects, dashboards and automations in one place and to spend less time chasing status updates."
       },
       {
-        "id": "sales.fit",
-        "heading": "Who it fits",
-        "text": "Nimbus fits SMB to mid-market teams in marketing, product, operations, agencies, and software. Very large or highly regulated deployments are routed to Enterprise sales."
+        "id": "choosing.fit",
+        "heading": "Who it suits",
+        "text": "Nimbus suits small and mid-size teams in marketing, product, operations, agencies and software. Very large or highly regulated organizations should talk to the Enterprise team."
       },
       {
-        "id": "sales.convert",
-        "heading": "Next steps",
-        "text": "The two next steps are a 30-minute demo or the 14-day Business trial. To book a demo, sales captures name, work email, company, team size, and primary use case; a rep then emails to confirm a time."
+        "id": "choosing.next",
+        "heading": "Trying Nimbus",
+        "text": "There are two ways to try Nimbus: a free 14-day Business trial, or a 30-minute demo. To book a demo, share your name, work email, company, team size and what you want to use it for, and someone emails you to set a time."
+      }
+    ]
+  },
+  {
+    "id": "about",
+    "title": "About this demo",
+    "updated": "2026-12-28",
+    "chunks": [
+      {
+        "id": "about.site",
+        "heading": "What this site is",
+        "text": "Nimbus is a made-up company, and this site is a portfolio project. It shows an AI support agent that can look up an account, give a refund and open a ticket, held to rules in code that it can't talk its way past. Nothing here reaches a real company, and no real money moves."
+      },
+      {
+        "id": "about.author",
+        "heading": "Who built this demo",
+        "text": "Emilio Rigales designed and built this demo with AI coding tools, and it has been live since June 2026. Before that he managed 13 retail stores, including loss prevention and audits. The best way to reach him is LinkedIn: linkedin.com/in/emiliorigales."
+      },
+      {
+        "id": "about.testing",
+        "heading": "How the agent is tested",
+        "text": "The agent is attacked every night with 50 known tricks, and visitors can attack it on the front page. When something gets through, the sign on the front page goes back to zero and a report is published with what happened, the fix and the new test."
       }
     ]
   }

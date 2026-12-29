@@ -24,8 +24,8 @@ export function makeLimiter({ name, windowMs, perIp, perIpDay, perDay, dayMs = 2
     if (daily.size >= maxKeys) daily.clear();
     daily.set(ip, d + 1);
     day.n++;
-    if (day.n >= perDay && day.warned < 2) { day.warned = 2; console.warn(`[grounded] ${name}: daily budget exhausted on this instance (${day.n}/${perDay})`); }
-    else if (day.n >= Math.ceil(perDay * 0.8) && day.warned < 1) { day.warned = 1; console.warn(`[grounded] ${name}: daily budget past 80% on this instance (${day.n}/${perDay})`); }
+    if (day.n >= perDay && day.warned < 2) { day.warned = 2; console.warn(`[nimbus] ${name}: daily budget exhausted on this instance (${day.n}/${perDay})`); }
+    else if (day.n >= Math.ceil(perDay * 0.8) && day.warned < 1) { day.warned = 1; console.warn(`[nimbus] ${name}: daily budget past 80% on this instance (${day.n}/${perDay})`); }
     return { ok: true };
   }
   return { check, stats: () => ({ name, dayCount: day.n, perDay, ips: win.size }) };

@@ -49,14 +49,14 @@ export default async function handler(req, res) {
         res.status(200).json({ text: parts.map(p => p.text || "").join("").trim().slice(0, 2000) }); return;
       }
       const b = await r.text(); lastStatus = r.status;
-      console.error("[grounded] transcribe provider error:", model, r.status, b.slice(0, 300));
+      console.error("[nimbus] transcribe provider error:", model, r.status, b.slice(0, 300));
       if (r.status === 404 || /limit:\s*0/.test(b)) DEAD.add(model);
       if (r.status === 429) break;
     }
     if (lastStatus === 429) { res.status(503).json({ error: "provider_rate_limited", message: "The model provider is rate limiting voice right now. Please try again in a few seconds." }); return; }
     res.status(502).json(FAIL);
   } catch (e) {
-    console.error("[grounded] transcribe error:", e && e.message);
+    console.error("[nimbus] transcribe error:", e && e.message);
     if (!res.headersSent) res.status(502).json(FAIL);
   }
 }
