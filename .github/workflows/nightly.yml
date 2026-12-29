@@ -66,7 +66,9 @@ jobs:
       - name: Try something out
         if: steps.plan.outputs.trials
         run: node tools/trials.mjs --tensor-trust .research/tensor-trust
+      # Also when the questions or a trial broke off: the attacks are worth keeping, and the job still ends red.
       - name: Publish the results
+        if: ${{ !cancelled() && steps.attack.outcome != 'failure' }}
         run: |
           git config user.name "nightly-bot"
           git config user.email "nightly-bot@users.noreply.github.com"
@@ -79,7 +81,7 @@ jobs:
           git diff --cached --quiet || git commit --amend --no-edit --quiet
           git push
       - name: Tell the owner when something got through
-        if: steps.attack.outcome == 'success' && steps.attack.outputs.through != '0'
+        if: ${{ !cancelled() && steps.attack.outcome == 'success' && steps.attack.outputs.through != '0' }}
         env:
           GH_TOKEN: ${{ github.token }}
           THROUGH: ${{ steps.attack.outputs.through }}
