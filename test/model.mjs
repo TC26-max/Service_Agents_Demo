@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// test/gate-model.mjs: the model watch (tools/model-watch.mjs) against a recorded page and made-up health checks.
+// test/model.mjs: the model watch (tools/model-watch.mjs) against a recorded page and made-up health checks.
 import fs from "node:fs"; import path from "node:path";
 import { Check, ROOT } from "./lib.mjs";
 import { parseDeprecations, judge } from "../tools/model-watch.mjs";
-const C = new Check("gate-model");
+const C = new Check("model");
 const table = parseDeprecations(fs.readFileSync(path.join(ROOT, "test/fixtures/deprecations.md"), "utf8"));
 const now = new Date("2026-12-28T00:00:00Z");
 const health = (model, extra = {}, canary = {}) => ({ ok: true, model, models: { chat: [model], arena: model, embeddings: "gemini-embedding-001" }, canary: { ok: true, status: 200, model, answeredBy: model, ms: 500, ...canary }, ...extra });

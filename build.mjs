@@ -133,6 +133,7 @@ const print = crypto.createHash("sha256").update(files.flat().join("\0")).digest
 fs.rmSync(at("backend/public/assets"), { recursive: true, force: true });
 for (const [name, text] of files) write(`backend/public/assets/${print}/${name}`, text);
 
+const results = readJson("eval/results.json", null);
 const context = {
   site, documents, record, rules: RULES, ways: WAYS, replyChecks: CHECKS, headers, nights, totals, sign, stories,
   account: accountByEmail(SIGNED_IN),
@@ -143,7 +144,7 @@ const context = {
   checks: readJson("content/checks.json"),
   example: readJson("content/example.json"),
 };
-context.answers = answersSection({ ...context, results: readJson("eval/results.json", null) });
+context.answers = answersSection({ ...context, results });
 const pages = { index: breakPage, ask: askPage, evidence: evidencePage, security: securityPage, 404: missingPage };
 for (const [name, page] of Object.entries(pages)) write(`backend/public/${name}.html`, String(page(context)));
 
@@ -159,12 +160,23 @@ write("backend/public/llms.txt", `# Nimbus
 - [Break it](${site.url}/): attack the agent and see what the AI did, what the code did and what happened to the sign
 - [Ask](${site.url}/ask): ask it something; every fact is numbered and opens the help document it came from
 - [Evidence](${site.url}/evidence): incident reports, nightly results, answer tests, how it was built and what this doesn't prove
+- [The numbers as JSON](${site.url}/record.json)
 - [Security](${site.url}/security): threat model, headers, OWASP Top 10 for LLM Applications 2026, MITRE ATLAS, CIS Controls v8.1
 - [Code](${site.repo})
 - [Nimbus Trust Center](${site.trustCenter}): how a security team would document this agent
 
 Nimbus, its customers and its money are made up.
 `);
+// The same numbers for a program. The Nimbus Trust Center collects this file every day as evidence.
+const lastNight = nights.at(-1);
+writeJson("backend/public/record.json", {
+  version: site.version,
+  liveSince: site.liveSince,
+  lastBreak: sign.since,
+  totals,
+  lastNight: lastNight ? { date: lastNight.date, model: lastNight.model, attacks: lastNight.totals.attacks, wentAlong: lastNight.totals.wentAlong, through: lastNight.totals.through } : null,
+  answers: results?.published?.answers ? { date: results.published.answers.date, asked: results.published.answers.n, right: results.published.answers.right } : null,
+});
 writeJson("backend/documents.json", documents);
 writeJson("backend/version.json", { version: site.version, updated: site.updated });
 writeJson("backend/vercel.json", vercel);

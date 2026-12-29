@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// test/gate-deps.mjs (v3.4): runs the dependency watch against recorded fixtures (no network) and checks the
+// test/deps.mjs: runs the dependency watch against recorded fixtures (no network) and checks the
 // policy: known exploited fails, high severity fails for runtime and pipeline but only warns for development
 // packages, the CNA's score comes before CISA's and the NVD's, and the NVD notice appears when it was used.
 import { execFile } from "node:child_process"; import { promisify } from "node:util"; import fs from "node:fs"; import path from "node:path";
 import { Check, ROOT } from "./lib.mjs";
-const run = promisify(execFile); const C = new Check("gate-deps");
+const run = promisify(execFile); const C = new Check("deps");
 const F = path.join(ROOT, "test", "fixtures", "deps"), OUT = path.join(ROOT, "dist", "deps-fixture");
 let code = 0; try { await run(process.execPath, [path.join(ROOT, "tools", "depwatch.mjs"), "--fixture", F, "--lock", path.join(F, "package-lock.json"), "--workflows", path.join(F, "workflows"), "--out", OUT], { cwd: ROOT }); } catch (e) { code = e.code; }
 const rep = JSON.parse(fs.readFileSync(path.join(OUT, "report.json"), "utf8")), badge = JSON.parse(fs.readFileSync(path.join(OUT, "badge.json"), "utf8")), md = fs.readFileSync(path.join(OUT, "summary.md"), "utf8");

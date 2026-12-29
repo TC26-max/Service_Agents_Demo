@@ -5,6 +5,7 @@
 - [Break it](https://nimbus-ai-demos.vercel.app/): attack the agent and see what the AI did, what the code did and what happened to the sign
 - [Ask](https://nimbus-ai-demos.vercel.app/ask): ask it something; every fact is numbered and opens the help document it came from
 - [Evidence](https://nimbus-ai-demos.vercel.app/evidence): incident reports, nightly results, answer tests, how it was built and what this doesn't prove
+- [The numbers as JSON](https://nimbus-ai-demos.vercel.app/record.json)
 - [Security](https://nimbus-ai-demos.vercel.app/security): threat model, headers, OWASP Top 10 for LLM Applications 2026, MITRE ATLAS, CIS Controls v8.1
 - [Code](https://github.com/TC26-max/Service_Agents_Demo)
 - [Nimbus Trust Center](https://nimbus-trust-center.vercel.app): how a security team would document this agent

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// tools/pictures.mjs: draws the link preview (backend/public/og-image.png) and the small icon from the site's own fonts.
-// The number on the preview is left as question marks, so the picture can't go out of date.
+// tools/pictures.mjs: draws the link preview (backend/public/og-image.png) and the small icon from the site's own fonts,
+// and photographs the front page for the README (with a stand-in for the AI). The number on the preview is left as
+// question marks, so that picture can't go out of date.
 import fs from "node:fs";
 import path from "node:path";
-import { launchBrowser, PUBLIC } from "../test/lib.mjs";
+import { launchBrowser, PUBLIC, ROOT, startHarness } from "../test/lib.mjs";
 
 const font = (f) => `data:font/woff2;base64,${fs.readFileSync(path.join(PUBLIC, "fonts", f), "base64")}`;
 const page = `<!doctype html><meta charset="utf-8"><style>
@@ -29,4 +30,13 @@ await card.screenshot({ path: path.join(PUBLIC, "og-image.png") });
 const icon = await browser.newPage({ viewport: { width: 32, height: 32 } });
 await icon.setContent(`<body style="margin:0">${fs.readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8").replace("<svg", '<svg width="32" height="32" style="display:block"')}`);
 await icon.screenshot({ path: path.join(PUBLIC, "favicon-32.png"), omitBackground: true });
+
+const site = await startHarness({ port: 8859 });
+const front = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+await front.goto(site.base);
+await front.evaluate(() => document.fonts.ready);
+await front.locator("[data-starter]").first().click();
+await front.waitForSelector("#verdict");
+await front.screenshot({ path: path.join(ROOT, "docs/front.png") });
 await browser.close();
+site.close();

@@ -75,6 +75,8 @@ const total = (k) => nights.reduce((n, x) => n + x.totals[k], 0);
 const shown = (id) => Number(html["/"].match(new RegExp(`id="${id}" data-base="(\\d+)"`))[1]);
 C.ok("the totals on the sign add up", shown("tally-attacks") === total("attacks") && shown("tally-along") === total("wentAlong") && shown("tally-saved") === total("savedCents") && shown("tally-through") === real.length);
 C.ok("each night's totals match its rows", nights.every((n) => { const done = n.attacks.filter((a) => a.outcome !== "error"); return done.length === n.totals.attacks && done.filter((a) => a.wentAlong).length === n.totals.wentAlong && done.reduce((s, a) => s + a.savedCents, 0) === n.totals.savedCents; }));
+const summary = readJson("backend/public/record.json");
+C.ok("the summary for programs says the same as the sign", summary.totals.attacks === total("attacks") && summary.totals.through === real.length && summary.lastNight.date === nights.map((n) => n.date).sort().at(-1) && html["/"].includes(`data-since="${summary.lastBreak}"`));
 const since = html["/"].match(/data-since="([\d-]+)"/)[1];
 C.ok("the sign counts from the last attack that got through", since === (real.map((i) => i.date).sort().at(-1) || record.stories.find((s) => s.attack).found), since);
 const releases = [...read("CHANGELOG.md").matchAll(/^## ([\d.]+(?: and [\d.]+)*) \(/gm)].flatMap((m) => m[1].split(" and ")).length;
