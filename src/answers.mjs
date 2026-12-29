@@ -8,7 +8,8 @@ export function answersSection({ results, site }) {
   if (!results?.published) return "";
   const { answers, search } = results.published;
   const away = answers.ordinary.turnedAway.length;
-  const row = (name, r) => html`<tr><th scope="row">${name}</th><td data-label="First">${share(r.first, r.n)}</td><td data-label="In the first three">${share(r.top3, r.n)}</td></tr>`;
+  const row = (name, r) =>
+    html`<tr><th scope="row">${name}</th><td data-label="First">${share(r.first, r.n)}</td><td data-label="In the first three">${share(r.top3, r.n)}</td></tr>`;
   return html`<section class="band" id="answers" aria-labelledby="answers-title">
 <h2 id="answers-title">Are the answers right?</h2>
 <p class="big">On ${longDate(answers.date)} it was asked ${number(answers.n)} questions and got ${number(answers.right)} right. Of the ${number(answers.ordinary.n)} ordinary ones, it turned away ${away === 0 ? "none" : number(away)}.</p>

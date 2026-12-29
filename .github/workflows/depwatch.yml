@@ -1,5 +1,5 @@
 name: depwatch
-# v3.4 (Phase 3 of the November audit): every package in package-lock.json and every action these workflows
+# Every package in package-lock.json and every action these workflows
 # use, checked daily against OSV advisories, CVE records (the CNA's score first), CISA KEV and FIRST EPSS.
 # Known exploited fails; high severity or likely exploitation fails for what the site or this pipeline runs and
 # warns for development packages. The result is the job summary and the "deps" artifact; the badge in the

@@ -1,51 +1,67 @@
-// POST /api/csp-report: receives Content-Security-Policy violation reports (audit N-21).
-// The policy names this endpoint with report-uri. A report is reduced to counts-only fields before it
-// is logged: the directive, the blocked resource's origin (or keyword such as "inline"), and the page
-// path. Query strings, full URLs and script samples are never logged. Always answers 204.
-import { clientIp } from "../lib/security.mjs";
+// POST /api/csp-report: browsers send a note here when the content policy blocks something (N-21). Only the rule, where
+// the blocked thing came from and the page's path are logged. Full addresses and script samples never are.
 import { makeLimiter } from "../lib/limits.mjs";
+import { clientIp } from "../lib/security.mjs";
 
-// Browsers send application/csp-report or application/reports+json, which the default body parser
-// does not read; turn it off and read the raw stream (capped) instead.
+// Browsers send application/csp-report or application/reports+json, which the default parser doesn't read.
 export const config = { api: { bodyParser: false } };
 const LIMIT = makeLimiter({ name: "csp-report", windowMs: 5 * 60 * 1000, perIp: 30, perIpDay: 200, perDay: 5000 });
 const MAX_BYTES = 16 * 1024;
 
-function originOf(u) {
-  if (!u || typeof u !== "string") return "";
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) return u.slice(0, 24); // keywords: inline, eval, wasm-eval, data
-  try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.origin : x.protocol; } catch (e) { return "invalid"; }
-}
-function pathOf(u) { try { return new URL(u).pathname.slice(0, 80); } catch (e) { return ""; } }
-
-// Accepts both shapes: { "csp-report": {...} } (report-uri) and [{ type: "csp-violation", body: {...} }] (Reporting API).
-export function summarize(raw) {
-  let data = raw;
-  if (typeof data === "string" || Buffer.isBuffer(data)) {
-    const text = String(data).slice(0, MAX_BYTES);
-    try { data = JSON.parse(text); } catch (e) { return []; }
+const parse = (text, fallback) => {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return fallback;
   }
-  const items = Array.isArray(data) ? data.map(r => r && r.body) : [data && data["csp-report"]];
-  return items.filter(b => b && typeof b === "object").slice(0, 10).map(b => ({
-    directive: String(b["effective-directive"] || b.effectiveDirective || b["violated-directive"] || "").split(" ")[0].slice(0, 40),
-    blocked: originOf(b["blocked-uri"] || b.blockedURL || ""),
-    page: pathOf(b["document-uri"] || b.documentURL || "")
-  }));
+};
+// "https://x.example/a?b" -> "https://x.example", and a word like "inline" stays a word
+function originOf(address) {
+  if (!/^[a-z][a-z0-9+.-]*:/i.test(address)) return address.slice(0, 24);
+  return URL.canParse(address) ? new URL(address).origin : "invalid";
+}
+const pathOf = (address) => (URL.canParse(address) ? new URL(address).pathname.slice(0, 80) : "");
+
+// Two shapes exist: { "csp-report": {...} } and [{ type: "csp-violation", body: {...} }].
+export function summarize(text) {
+  const data = parse(text, null);
+  const reports = Array.isArray(data) ? data.map((r) => r?.body) : [data?.["csp-report"]];
+  return reports
+    .filter((r) => r && typeof r === "object")
+    .slice(0, 10)
+    .map((r) => ({
+      rule: String(r["effective-directive"] || r.effectiveDirective || r["violated-directive"] || "")
+        .split(" ")[0]
+        .slice(0, 40),
+      blocked: originOf(String(r["blocked-uri"] || r.blockedURL || "")),
+      page: pathOf(String(r["document-uri"] || r.documentURL || "")),
+    }));
 }
 
-async function readRaw(req) {
-  if (req.body !== undefined && req.body !== null && req.body !== "") return req.body; // already read (local harness)
-  let size = 0; const parts = [];
-  for await (const chunk of req) { size += chunk.length; if (size > MAX_BYTES) break; parts.push(chunk); }
-  return Buffer.concat(parts);
+async function readText(req) {
+  if (req.body) return typeof req.body === "object" && !Buffer.isBuffer(req.body) ? JSON.stringify(req.body) : String(req.body);
+  const parts = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > MAX_BYTES) break;
+    parts.push(chunk);
+  }
+  return Buffer.concat(parts).toString("utf8");
 }
 
 export default async function handler(req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  if (req.method !== "POST") { res.status(405).json({ error: "POST only" }); return; }
+  if (req.method !== "POST") {
+    res.setHeader("Allow", "POST");
+    res.status(405).json({ error: "post_only" });
+    return;
+  }
   try {
-    const raw = await readRaw(req);
-    if (LIMIT.check(clientIp(req)).ok) for (const s of summarize(raw)) console.warn("[nimbus] csp-violation " + JSON.stringify(s));
-  } catch (e) { /* a report must never fail the page */ }
+    const text = (await readText(req)).slice(0, MAX_BYTES);
+    if (LIMIT.check(clientIp(req)).ok)
+      for (const s of summarize(text)) console.warn("[nimbus] csp-violation " + JSON.stringify(s));
+  } catch {
+    // an unreadable report is dropped; a report must never be the thing that fails
+  }
   res.status(204).end();
 }

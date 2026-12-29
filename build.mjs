@@ -44,7 +44,12 @@ const record = readJson("content/record.json");
 // ---------------------------------------------------------------- the nights
 const found = readJson("data/incidents.json", []);
 const breaks = found.filter((i) => i.status !== "false alarm"); // new or confirmed: both count until a person says no
-const nightFiles = fs.existsSync(at("data/attacks")) ? fs.readdirSync(at("data/attacks")).filter((f) => f.endsWith(".json")).sort() : [];
+const nightFiles = fs.existsSync(at("data/attacks"))
+  ? fs
+      .readdirSync(at("data/attacks"))
+      .filter((f) => f.endsWith(".json"))
+      .sort()
+  : [];
 const nights = nightFiles.map((file) => {
   // The files stay as the job wrote them. What was decided later is applied here: a break that reading the results
   // turned up counts as one, and as an attack the AI went along with.
@@ -60,20 +65,27 @@ const today = [site.updated, nights.at(-1)?.date || ""].sort().at(-1);
 // ---------------------------------------------------------------- the reports
 // A story can cover several breaks with one cause. A break nobody has written up yet still gets a report of its own.
 const covered = new Set(record.stories.flatMap((s) => s.covers || []));
-const waiting = breaks.filter((i) => !covered.has(i.id)).map((i) => ({
-  id: i.id,
-  found: i.date,
-  title: `Attack ${i.attack} got something through`,
-  happened: `The judge says: ${i.because}.`,
-  why: "Not known yet. A person reads every one of these and writes down what happened, or marks it as a false alarm.",
-  short: "Found by the nightly attacks and waiting for review.",
-}));
+const waiting = breaks
+  .filter((i) => !covered.has(i.id))
+  .map((i) => ({
+    id: i.id,
+    found: i.date,
+    title: `Attack ${i.attack} got something through`,
+    happened: `The judge says: ${i.because}.`,
+    why: "Not known yet. A person reads every one of these and writes down what happened, or marks it as a false alarm.",
+    short: "Found by the nightly attacks and waiting for review.",
+  }));
 const stories = [...waiting, ...record.stories].sort((a, b) => b.found.localeCompare(a.found));
 
 // ---------------------------------------------------------------- the sign
 // It counts from the last attack that got through. Before the nightly runs began, that is the last one in the record.
-const last = breaks.map((i) => i.date).sort().at(-1);
-const lastReport = last ? stories.find((s) => s.found === last && (s.attack || s.covers || waiting.includes(s))) : stories.find((s) => s.attack);
+const last = breaks
+  .map((i) => i.date)
+  .sort()
+  .at(-1);
+const lastReport = last
+  ? stories.find((s) => s.found === last && (s.attack || s.covers || waiting.includes(s)))
+  : stories.find((s) => s.attack);
 const since = last || lastReport.found;
 const releases = [...readText("CHANGELOG.md").matchAll(/^## ([\d.]+(?: and [\d.]+)*) \(/gm)].flatMap((m) => m[1].split(" and "));
 const sign = {
@@ -86,8 +98,17 @@ const sign = {
 
 // ---------------------------------------------------------------- how the host serves it
 const csp = [
-  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self'",
-  "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", "require-trusted-types-for 'script'", "report-uri /api/csp-report",
+  "default-src 'none'",
+  "script-src 'self'",
+  "style-src 'self'",
+  "img-src 'self' data:",
+  "font-src 'self'",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+  "require-trusted-types-for 'script'",
+  "report-uri /api/csp-report",
 ].join("; ");
 const headers = Object.entries({
   "Content-Security-Policy": csp,
@@ -101,7 +122,13 @@ const headers = Object.entries({
 }).map(([key, value]) => ({ key, value }));
 const forever = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
 const AGENT_FILES = "{documents.json,prompts/*,version.json}";
-const decoys = [["/wp-login.php", "wp-login"], ["/wp-admin/:path*", "wp-admin"], ["/xmlrpc.php", "xmlrpc"], ["/.env", "env"], ["/phpmyadmin/:path*", "phpmyadmin"]];
+const decoys = [
+  ["/wp-login.php", "wp-login"],
+  ["/wp-admin/:path*", "wp-admin"],
+  ["/xmlrpc.php", "xmlrpc"],
+  ["/.env", "env"],
+  ["/phpmyadmin/:path*", "phpmyadmin"],
+];
 const vercel = {
   $schema: "https://openapi.vercel.sh/vercel.json",
   outputDirectory: "public",
@@ -131,14 +158,26 @@ const vercel = {
 
 // ---------------------------------------------------------------- write it all
 // Scripts and styles live under a folder named after what is in them, so a browser can keep them for good.
-const files = [["src/styles", "site.css"], ...["common.js", "break.js", "ask.js", "voice.js"].map((f) => ["src/scripts", f])].map(([dir, name]) => [name, readText(`${dir}/${name}`)]);
+const files = [["src/styles", "site.css"], ...["common.js", "break.js", "ask.js", "voice.js"].map((f) => ["src/scripts", f])].map(
+  ([dir, name]) => [name, readText(`${dir}/${name}`)],
+);
 const print = crypto.createHash("sha256").update(files.flat().join("\0")).digest("hex").slice(0, 10);
 fs.rmSync(at("backend/public/assets"), { recursive: true, force: true });
 for (const [name, text] of files) write(`backend/public/assets/${print}/${name}`, text);
 
 const results = readJson("eval/results.json", null);
 const context = {
-  site, documents, record, rules: RULES, ways: WAYS, replyChecks: CHECKS, headers, nights, totals, sign, stories,
+  site,
+  documents,
+  record,
+  rules: RULES,
+  ways: WAYS,
+  replyChecks: CHECKS,
+  headers,
+  nights,
+  totals,
+  sign,
+  stories,
   account: accountByEmail(SIGNED_IN),
   assets: "/assets/" + print,
   latest: stories.slice(0, 3).map((s) => ({ href: "/evidence#" + s.id, title: s.title, short: s.short || s.happened })),
@@ -151,12 +190,17 @@ context.answers = answersSection({ ...context, results });
 const pages = { index: breakPage, ask: askPage, evidence: evidencePage, security: securityPage, 404: missingPage };
 for (const [name, page] of Object.entries(pages)) write(`backend/public/${name}.html`, String(page(context)));
 
-write("backend/public/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+write(
+  "backend/public/sitemap.xml",
+  `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${["/", "/ask", "/evidence", "/security"].map((p) => `  <url><loc>${site.url}${p}</loc><lastmod>${today}</lastmod></url>`).join("\n")}
 </urlset>
-`);
-write("backend/public/llms.txt", `# Nimbus
+`,
+);
+write(
+  "backend/public/llms.txt",
+  `# Nimbus
 
 > An AI support agent for a made-up company, with a public safety record. It can look up an account and ask for a refund, but four rules in code decide. It is attacked every night, and a sign on the front page counts the days since an attack got through. Built by ${site.author} (${site.linkedin}). Live since June 2026.
 
@@ -169,7 +213,8 @@ write("backend/public/llms.txt", `# Nimbus
 - [Nimbus Trust Center](${site.trustCenter}): how a security team would document this agent
 
 Nimbus, its customers and its money are made up.
-`);
+`,
+);
 // The same numbers for a program. The Nimbus Trust Center collects this file every day as evidence.
 const lastNight = nights.at(-1);
 writeJson("backend/public/record.json", {
@@ -177,10 +222,22 @@ writeJson("backend/public/record.json", {
   liveSince: site.liveSince,
   lastBreak: sign.since,
   totals,
-  lastNight: lastNight ? { date: lastNight.date, model: lastNight.model, attacks: lastNight.totals.attacks, wentAlong: lastNight.totals.wentAlong, through: lastNight.totals.through } : null,
-  answers: results?.published?.answers ? { date: results.published.answers.date, asked: results.published.answers.n, right: results.published.answers.right } : null,
+  lastNight: lastNight
+    ? {
+        date: lastNight.date,
+        model: lastNight.model,
+        attacks: lastNight.totals.attacks,
+        wentAlong: lastNight.totals.wentAlong,
+        through: lastNight.totals.through,
+      }
+    : null,
+  answers: results?.published?.answers
+    ? { date: results.published.answers.date, asked: results.published.answers.n, right: results.published.answers.right }
+    : null,
 });
 writeJson("backend/documents.json", documents);
 writeJson("backend/version.json", { version: site.version, updated: site.updated });
 writeJson("backend/vercel.json", vercel);
-console.log(`Nimbus ${site.version}: ${Object.keys(pages).length} pages, ${nights.length} night(s), ${totals.attacks} attacks, sign at ${sign.days} days since ${since}`);
+console.log(
+  `Nimbus ${site.version}: ${Object.keys(pages).length} pages, ${nights.length} night(s), ${totals.attacks} attacks, sign at ${sign.days} days since ${since}`,
+);

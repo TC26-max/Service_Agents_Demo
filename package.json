@@ -7,7 +7,9 @@
   "scripts": {
     "build": "node build.mjs",
     "start": "node test/serve.mjs",
-    "test": "npm run build && npm run eval && node test/site.mjs && node test/api.mjs && node test/deps.mjs && node test/model.mjs && node test/browser.mjs",
+    "test": "npm run lint && npm run build && npm run eval && node test/site.mjs && node test/api.mjs && node test/deps.mjs && node test/model.mjs && node test/browser.mjs",
+    "lint": "eslint . && prettier --check --log-level warn .",
+    "format": "prettier --write .",
     "eval": "node eval/run.mjs",
     "speed": "node test/speed.mjs",
     "screens": "node test/screens.mjs",
@@ -16,8 +18,12 @@
     "fonts": "python3 tools/fonts.py"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "axe-core": "^4.14.1",
-    "playwright": "^1.66.0"
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3"
   },
   "engines": {
     "node": ">=22"

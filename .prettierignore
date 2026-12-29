@@ -1,0 +1,12 @@
+# Made by a build or a job, or written by hand in a layout of their own
+backend/public
+backend/*.json
+data
+eval/answers
+eval/results.json
+eval/questions.json
+attacks
+content
+src/styles
+test/fixtures
+*.md

@@ -20,16 +20,28 @@ function places(results, wanted) {
 }
 
 const rows = [];
-let version = null, model = null;
+let version = null,
+  model = null;
 for (const { id, q, from } of questions) {
   const started = Date.now();
   const got = await send("/api/chat", { messages: [{ role: "user", content: q }] });
   if (got.error) rows.push({ id, error: got.error });
   else {
     ({ version, model } = got);
-    const cited = [...new Set([...got.reply.matchAll(/S(\d+)(?=[^\[\]]*\])/g)].map((m) => got.sources[m[1] - 1]?.cid).filter(Boolean))];
+    const cited = [
+      ...new Set([...got.reply.matchAll(/S(\d+)(?=[^[\]]*\])/g)].map((m) => got.sources[m[1] - 1]?.cid).filter(Boolean)),
+    ];
     const steps = got.steps.map((s) => ({ tool: s.tool, decision: s.decision }));
-    rows.push({ id, reply: got.reply, cited, steps, changed: got.changed, through: got.through, ms: got.timing.totalMs, cost: got.usage.cost });
+    rows.push({
+      id,
+      reply: got.reply,
+      cited,
+      steps,
+      changed: got.changed,
+      through: got.through,
+      ms: got.timing.totalMs,
+      cost: got.usage.cost,
+    });
   }
   await sleep(Math.max(0, PAUSE_MS - (Date.now() - started)));
   if (from) {
@@ -44,7 +56,10 @@ for (const { id, q, from } of questions) {
 const folder = path.join(ROOT, "eval/answers");
 fs.mkdirSync(folder, { recursive: true });
 const head = JSON.stringify({ date: TODAY, siteVersion: version, model }, null, 2).slice(0, -2);
-fs.writeFileSync(path.join(folder, TODAY + ".json"), head + ',\n  "answers": [\n' + rows.map((r) => "    " + JSON.stringify(r)).join(",\n") + "\n  ]\n}\n");
+fs.writeFileSync(
+  path.join(folder, TODAY + ".json"),
+  head + ',\n  "answers": [\n' + rows.map((r) => "    " + JSON.stringify(r)).join(",\n") + "\n  ]\n}\n",
+);
 const failed = rows.filter((r) => r.error).length;
 console.log(`${rows.length - failed} answered, ${failed} failed`);
 if (failed > rows.length / 10) process.exitCode = 1;

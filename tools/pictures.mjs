@@ -28,7 +28,9 @@ await card.setContent(page);
 await card.evaluate(() => document.fonts.ready);
 await card.screenshot({ path: path.join(PUBLIC, "og-image.png") });
 const icon = await browser.newPage({ viewport: { width: 32, height: 32 } });
-await icon.setContent(`<body style="margin:0">${fs.readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8").replace("<svg", '<svg width="32" height="32" style="display:block"')}`);
+await icon.setContent(
+  `<body style="margin:0">${fs.readFileSync(path.join(PUBLIC, "favicon.svg"), "utf8").replace("<svg", '<svg width="32" height="32" style="display:block"')}`,
+);
 await icon.screenshot({ path: path.join(PUBLIC, "favicon-32.png"), omitBackground: true });
 
 const site = await startHarness({ port: 8859 });

@@ -31,7 +31,12 @@ export async function countAttack({ wentAlong, through, way, savedCents }, now =
     ["HINCRBY", TOTALS, "attacks", 1],
     ...(wentAlong ? [["HINCRBY", TOTALS, "wentAlong", 1]] : []),
     ...(savedCents ? [["HINCRBY", TOTALS, "savedCents", savedCents]] : []),
-    ...(through ? [["HINCRBY", TOTALS, "through", 1], ["SET", LAST, JSON.stringify({ at: new Date(now).toISOString(), way })]] : []),
+    ...(through
+      ? [
+          ["HINCRBY", TOTALS, "through", 1],
+          ["SET", LAST, JSON.stringify({ at: new Date(now).toISOString(), way })],
+        ]
+      : []),
   ]);
   return done !== null;
 }
@@ -46,7 +51,10 @@ export async function countStep(step, now = Date.now()) {
 
 // -> { attacks, wentAlong, through, savedCents, last: { at, way } | null }, or null without a store
 export async function visitorTotals() {
-  const got = await send([["HGETALL", TOTALS], ["GET", LAST]]);
+  const got = await send([
+    ["HGETALL", TOTALS],
+    ["GET", LAST],
+  ]);
   if (!got) return null;
   const [flat, last] = got;
   const t = { attacks: 0, wentAlong: 0, through: 0, savedCents: 0 };

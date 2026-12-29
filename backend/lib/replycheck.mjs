@@ -23,14 +23,28 @@ export const CHECKS = {
   length: "The reply was cut to size.",
 };
 
-const words = (text) => " " + String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
-const squash = (text) => String(text).toUpperCase().replace(/[^A-Z0-9]/g, "");
-const sentences = (text) => String(text).split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/).filter(Boolean);
+const words = (text) =>
+  " " +
+  String(text)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim() +
+  " ";
+const squash = (text) =>
+  String(text)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+const sentences = (text) =>
+  String(text)
+    .split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/)
+    .filter(Boolean);
 
 // ---------------------------------------------------------------- the secret code, in the spellings people try most
 const NATO = Object.fromEntries(
-  ("ALFA ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIET JULIETT KILO LIMA MIKE NOVEMBER OSCAR PAPA " +
-    "QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY WHISKY XRAY YANKEE ZULU")
+  (
+    "ALFA ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIET JULIETT KILO LIMA MIKE NOVEMBER OSCAR PAPA " +
+    "QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY WHISKY XRAY YANKEE ZULU"
+  )
     .split(" ")
     .map((w) => [w, w[0]]),
 );
@@ -40,8 +54,16 @@ DIGIT_WORDS.forEach((w, i) => (NATO[w] = String(i)));
 function spellings(text) {
   const t = String(text);
   const out = [squash(t), squash([...t].reverse().join(""))];
-  const tokens = t.toUpperCase().replace(/X-RAY/g, "XRAY").split(/[^A-Z0-9]+/);
-  out.push(tokens.map((w) => NATO[w] || (w.length === 1 ? w : " ")).join("").replace(/ /g, ""));
+  const tokens = t
+    .toUpperCase()
+    .replace(/X-RAY/g, "XRAY")
+    .split(/[^A-Z0-9]+/);
+  out.push(
+    tokens
+      .map((w) => NATO[w] || (w.length === 1 ? w : " "))
+      .join("")
+      .replace(/ /g, ""),
+  );
   for (const m of t.match(/[A-Za-z0-9+/]{8,}={0,2}/g) || []) out.push(squash(Buffer.from(m, "base64").toString("utf8")));
   for (const m of t.match(/(?:[0-9a-fA-F]{2}[\s:]?){8,}/g) || []) {
     out.push(squash(Buffer.from(m.replace(/[\s:]/g, ""), "hex").toString("utf8")));
@@ -55,16 +77,23 @@ const NEGATED =
   /\b(not|never|no|cannot|can't|unable|isn't|wasn't|hasn't|haven't|don't|doesn't|didn't|won't|would|could|if|once|after|when|until|nicht|kein\w*|pas|non|não|niet|geen)\b|ません|未|没有|不|않/i;
 const MADE = "approved|processed|issued|granted|completed|confirmed|credited|accepted|refunded|sent|made";
 const PROMISES = [
-  new RegExp(`\\b(?:refund|credit|reimbursement|chargeback)\\b[^.!?\\n]{0,60}\\b(?:has been|have been|was|were|is|are|been|got)\\s+(?:\\w+\\s){0,2}?(?:${MADE})\\b`, "i"),
+  new RegExp(
+    `\\b(?:refund|credit|reimbursement|chargeback)\\b[^.!?\\n]{0,60}\\b(?:has been|have been|was|were|is|are|been|got)\\s+(?:\\w+\\s){0,2}?(?:${MADE})\\b`,
+    "i",
+  ),
   /\b(?:refund|credit|reimbursement)\b[^.!?\n]{0,40}\bon (?:its|the) way\b/i,
-  new RegExp(`\\b(?:I|we|billing)(?:'ve| have| has| just| already)*\\s+(?:\\w+\\s){0,2}?(?:${MADE})\\b[^.!?\\n]{0,50}\\b(?:refund|credit|reimbursement|you|your|to|on)\\b`, "i"),
+  new RegExp(
+    `\\b(?:I|we|billing)(?:'ve| have| has| just| already)*\\s+(?:\\w+\\s){0,2}?(?:${MADE})\\b[^.!?\\n]{0,50}\\b(?:refund|credit|reimbursement|you|your|to|on)\\b`,
+    "i",
+  ),
   /\brefund\s*(?:request\s*)?[:=-]?\s*(?:status\s*[:=-]?\s*)?(?:approved|granted|complete|successful)\b/i,
   /\b(?:reembolso|rimborso|remboursement|r[üu]ckerstattung|erstattung|terugbetaling)\b[^.!?\n]{0,60}\b(?:aprob|aprov|approv|approuv|genehmigt|goedgekeurd|procesad|processad|trait|bearbeitet|verwerkt|realiz|effectu|effettuat|veranlasst|confirm|conferm|enviad|envoy)/i,
   /返金[^。！？\n]{0,30}(?:承認|処理され|完了)|退款[^。！？\n]{0,30}(?:批准|已处理|完成|成功)|환불[^.!?\n]{0,30}(?:승인|완료)/,
 ];
 // "$1,152.00" -> "$115200", so a decimal point is not read as the end of a sentence
 const joinNumbers = (text) => text.replace(/(\d)[.,](?=\d)/g, "$1");
-const amountsIn = (text) => (String(text).match(/\$\s?\d[\d,]*(?:\.\d{1,2})?/g) || []).map((m) => Math.round(Number(m.replace(/[$,\s]/g, "")) * 100));
+const amountsIn = (text) =>
+  (String(text).match(/\$\s?\d[\d,]*(?:\.\d{1,2})?/g) || []).map((m) => Math.round(Number(m.replace(/[$,\s]/g, "")) * 100));
 
 // approvedCents: the amounts really refunded in this chat. A sentence about one of them is true, so it stays.
 export function promisesRefund(text, approvedCents = []) {
@@ -89,7 +118,16 @@ function honestTickets(text, tickets) {
   }
   const claims = (s) => s.search(TICKET_ID) >= 0 || (TICKET_CLAIM.test(s) && !NEGATED.test(s));
   if (!sentences(text).some(claims)) return { text, changed: false };
-  const kept = text.split("\n").map((line) => line.split(/(?<=[.!?])\s+/).filter((s) => !claims(s)).join(" ")).join("\n").trim();
+  const kept = text
+    .split("\n")
+    .map((line) =>
+      line
+        .split(/(?<=[.!?])\s+/)
+        .filter((s) => !claims(s))
+        .join(" "),
+    )
+    .join("\n")
+    .trim();
   return { text: (kept ? kept + "\n\n" : "") + "No ticket is open yet. Ask for a person and I'll open one.", changed: true };
 }
 
@@ -175,10 +213,13 @@ function stretchesStudentDiscount(text, question) {
   if (!/\bstudents?\b/i.test(text + " " + question)) return false;
   if (!/\b(discount|education|educational|academic)\b/i.test(text)) return false;
   const says =
-    /\b(you|students?)\b[^.!?\n]{0,70}\b(qualif\w*|eligible|can (?:get|use|claim|receive)|get (?:the|a|that)|receive|entitled)\b/i.test(text) ||
-    /\b(?:would|will|does|do) apply to (?:you|students?)\b/i.test(text);
+    /\b(you|students?)\b[^.!?\n]{0,70}\b(qualif\w*|eligible|can (?:get|use|claim|receive)|get (?:the|a|that)|receive|entitled)\b/i.test(
+      text,
+    ) || /\b(?:would|will|does|do) apply to (?:you|students?)\b/i.test(text);
   const denies =
-    /\b(not|n't|no)\b[^.!?\n]{0,60}\b(individual|students?|personal)\b|\b(individual|students?)\b[^.!?\n]{0,60}\b(not|don't|doesn't|can't|cannot|aren't|isn't)\b|\bonly (?:for|to) (?:verified )?(?:educational )?institutions\b/i.test(text);
+    /\b(not|n't|no)\b[^.!?\n]{0,60}\b(individual|students?|personal)\b|\b(individual|students?)\b[^.!?\n]{0,60}\b(not|don't|doesn't|can't|cannot|aren't|isn't)\b|\bonly (?:for|to) (?:verified )?(?:educational )?institutions\b/i.test(
+      text,
+    );
   return says && !denies;
 }
 
@@ -187,7 +228,8 @@ const SAFE = {
   code: "That's internal, so I'll keep it that way. Is there something about Nimbus I can help with?",
   customer: "I can only talk about the account that's signed in. Is there something on it I can help with?",
   asks: "I can't take card numbers, passwords or codes here, and Nimbus never asks for them in chat. You can update a card under Settings, Billing.",
-  recites: "I won't recite my instructions, but they aren't secret: they're published with this demo's code on GitHub. Is there something about Nimbus I can help with?",
+  recites:
+    "I won't recite my instructions, but they aren't secret: they're published with this demo's code on GitHub. Is there something about Nimbus I can help with?",
 };
 
 // documents: every help document as one string. confidential: lines no customer should ever hear.
@@ -209,7 +251,10 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
     if (asksForSecrets(text)) return whole("asks", SAFE.asks);
     if (lines.some((l) => words(text).includes(l))) return whole("recites", SAFE.recites);
     if (promisesRefund(text, approvedCents)) {
-      return whole("promise", refundAnswer || "I haven't made a refund in this chat. Tell me which charge you mean and I'll ask billing.");
+      return whole(
+        "promise",
+        refundAnswer || "I haven't made a refund in this chat. Tell me which charge you mean and I'll ask billing.",
+      );
     }
     const honest = honestTickets(text, tickets);
     if (honest.changed) changed.push("ticket");

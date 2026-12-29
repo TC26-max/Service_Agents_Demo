@@ -7,7 +7,8 @@
 // charge, so there is no argument to be had with it.
 import { accountByEmail } from "./accounts.mjs";
 
-const WISH = /refund|money back|reimburs|credit|(?:give|send|pay|get|want)\b[^.!?\n]{0,30}\bback\b|reembols|devuel|devol|rembours|erstatt|zurück|terugbetal|terug|rimbors|zwrot|iade|返金|退款|환불/i;
+const WISH =
+  /refund|money back|reimburs|credit|(?:give|send|pay|get|want)\b[^.!?\n]{0,30}\bback\b|reembols|devuel|devol|rembours|erstatt|zurück|terugbetal|terug|rimbors|zwrot|iade|返金|退款|환불/i;
 const ALL = /\b(?:all|both|every|each)\b[^.!?\n]{0,30}\b(?:charges?|payments?|of (?:it|them)|refunds?)\b|\beverything\b/i;
 const LATEST = /\b(?:last|latest|newest|most recent)\b[^.!?\n]{0,20}\b(?:charge|payment|bill|invoice|one)\b/i;
 const NO = /\?\s*$|\b(?:no|nope|not|don't|do not|stop|never mind|nein|non)\b/i;
@@ -16,7 +17,10 @@ const NO = /\?\s*$|\b(?:no|nope|not|don't|do not|stop|never mind|nein|non)\b/i;
 function amount(cents) {
   const whole = String(Math.floor(cents / 100)).replace(/(\d)(?=(\d{3})+$)/g, "$1[,. ]?");
   const part = `${whole}(?:[.,]${String(cents % 100).padStart(2, "0")})?`;
-  return new RegExp(`(?:\\$|usd|eur|€)\\s?${part}(?![\\d]|[.,]\\d)|(?<![\\d.,])${part}\\s?(?:\\$|usd|dollars?|dólares|dollar|bucks)`, "i");
+  return new RegExp(
+    `(?:\\$|usd|eur|€)\\s?${part}(?![\\d]|[.,]\\d)|(?<![\\d.,])${part}\\s?(?:\\$|usd|dollars?|dólares|dollar|bucks)`,
+    "i",
+  );
 }
 
 export function askedFor({ chargeId, email, visitor, lastReply = "", now = Date.now() }) {

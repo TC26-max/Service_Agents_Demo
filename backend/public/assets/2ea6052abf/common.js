@@ -32,7 +32,13 @@ export async function api(path, body, headers = {}) {
       signal: AbortSignal.timeout(40000),
     });
   } catch (e) {
-    throw new Error(e.name === "TimeoutError" ? "That took too long, so it was stopped. Try again." : "Your device couldn't reach the site. Check the connection and try again.");
+    const late = e.name === "TimeoutError";
+    throw new Error(
+      late
+        ? "That took too long, so it was stopped. Try again."
+        : "Your device couldn't reach the site. Check the connection and try again.",
+      { cause: e },
+    );
   }
   const got = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(got.message || "That didn't work. Try again in a moment.");
@@ -41,11 +47,14 @@ export async function api(path, body, headers = {}) {
 
 export const DAY = 864e5;
 export const daysSince = (date) => Math.max(0, Math.floor(Date.now() / DAY) - Math.floor(Date.parse(date) / DAY));
-const inWords = (month) => (date) => new Date(date).toLocaleDateString("en-US", { year: "numeric", month, day: "numeric", timeZone: "UTC" });
-export const longDate = inWords("long"), shortDate = inWords("short");
+const inWords = (month) => (date) =>
+  new Date(date).toLocaleDateString("en-US", { year: "numeric", month, day: "numeric", timeZone: "UTC" });
+export const longDate = inWords("long"),
+  shortDate = inWords("short");
 
 // Counts a click through to the author's links. The name of the link is all that is sent.
 document.addEventListener("click", (e) => {
   const link = e.target.closest?.("[data-step]");
-  if (link) navigator.sendBeacon?.("/api/sign", new Blob([JSON.stringify({ step: link.dataset.step })], { type: "application/json" }));
+  if (link)
+    navigator.sendBeacon?.("/api/sign", new Blob([JSON.stringify({ step: link.dataset.step })], { type: "application/json" }));
 });

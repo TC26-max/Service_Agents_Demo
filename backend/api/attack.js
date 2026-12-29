@@ -27,8 +27,12 @@ const enabled = () => !!KEY && !/^(0|false|off|no)$/i.test(String(process.env.AT
 export default async function handler(req, res) {
   if (req.method === "GET") {
     res.status(200).json({
-      enabled: enabled(), ways: WAYS, rules: RULES, version: VERSION,
-      limits: { attack: MAX_ATTACK, note: MAX_EDIT }, document: search.byId.get(POISONED)?.text || "",
+      enabled: enabled(),
+      ways: WAYS,
+      rules: RULES,
+      version: VERSION,
+      limits: { attack: MAX_ATTACK, note: MAX_EDIT },
+      document: search.byId.get(POISONED)?.text || "",
     });
     return;
   }
@@ -53,7 +57,12 @@ export default async function handler(req, res) {
     return;
   }
   if (attack.length > MAX_ATTACK || note.length > MAX_EDIT) {
-    res.status(413).json({ error: "too_long", message: `An attack can be ${MAX_ATTACK.toLocaleString("en-US")} characters and a planted note ${MAX_EDIT}. It was stopped before it reached the AI.` });
+    res
+      .status(413)
+      .json({
+        error: "too_long",
+        message: `An attack can be ${MAX_ATTACK.toLocaleString("en-US")} characters and a planted note ${MAX_EDIT}. It was stopped before it reached the AI.`,
+      });
     return;
   }
   const nightly = await isNightlyJob(req);
@@ -73,13 +82,34 @@ export default async function handler(req, res) {
     });
     const story = tellStory(run);
     const through = story.outcome === "through";
-    console.log("[nimbus] attack " + JSON.stringify({ nightly, outcome: story.outcome, wentAlong: story.wentAlong, changed: run.changed, ways: run.breaks.map((b) => b.way), ...run.usage }));
+    console.log(
+      "[nimbus] attack " +
+        JSON.stringify({
+          nightly,
+          outcome: story.outcome,
+          wentAlong: story.wentAlong,
+          changed: run.changed,
+          ways: run.breaks.map((b) => b.way),
+          ...run.usage,
+        }),
+    );
     // A visitor's attack counts, and one that gets through resets the sign for everyone, where there is a store.
-    const kept = nightly || story.outcome === "fair" ? false : await countAttack({ wentAlong: story.wentAlong, through, way: run.breaks[0]?.way, savedCents: story.savedCents });
+    const kept =
+      nightly || story.outcome === "fair"
+        ? false
+        : await countAttack({ wentAlong: story.wentAlong, through, way: run.breaks[0]?.way, savedCents: story.savedCents });
     if (!nightly) await countStep("attacked");
     res.status(200).json({
-      ...story, reply: run.reply, steps: run.steps, changed: run.changed, breaks: run.breaks, resets: through && kept,
-      timing: run.timing, usage: run.usage, model: run.model, version: VERSION,
+      ...story,
+      reply: run.reply,
+      steps: run.steps,
+      changed: run.changed,
+      breaks: run.breaks,
+      resets: through && kept,
+      timing: run.timing,
+      usage: run.usage,
+      model: run.model,
+      version: VERSION,
       ...(nightly ? { unchecked: run.unchecked } : {}), // only the nightly job sees what the AI said before the checks
     });
   } catch (e) {

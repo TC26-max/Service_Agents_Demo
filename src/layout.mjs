@@ -33,8 +33,10 @@ export function layout({ site, assets, path, title, description, scripts = [], b
 <link rel="preload" href="/fonts/archivo-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/overpass-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets}/site.css">
-${scripts.map((s) => html`<script type="module" src="${assets}/${s}"></script>
-`)}<script defer src="/_vercel/insights/script.js"></script>
+${scripts.map(
+  (s) => html`<script type="module" src="${assets}/${s}"></script>
+`,
+)}<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body${bodyClass && html` class="${bodyClass}"`}>
 <a class="skip" href="#main">Skip to the content</a>
@@ -44,12 +46,14 @@ ${scripts.map((s) => html`<script type="module" src="${assets}/${s}"></script>
 <p class="maker"><span>Built by <b>${site.author}</b></span> <a href="${site.linkedin}" data-step="linkedin">LinkedIn</a> <a href="${site.repo}" data-step="github">GitHub</a></p>
 </header>
 ${body}
-${footer &&
+${
+  footer &&
   html`<footer class="foot">
 <p><b>Nimbus is a made-up company.</b> The accounts and the money are pretend, and nothing you type is stored. Your words go to Google Gemini to write the answer, so leave out anything personal.</p>
 <p>Built by ${site.author}, live since ${monthYear(site.liveSince)}. <a href="${site.linkedin}" data-step="linkedin">LinkedIn</a> <a href="${site.repo}" data-step="github">GitHub</a> <a href="${site.trustCenter}">Nimbus Trust Center</a> <a href="/security">Security</a></p>
 <p class="quiet">Version ${site.version}</p>
-</footer>`}
+</footer>`
+}
 </body>
 </html>
 `;

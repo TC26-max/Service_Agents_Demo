@@ -7,7 +7,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-export const readJson = (file, fallback) => (fallback !== undefined && !fs.existsSync(path.join(ROOT, file)) ? fallback : JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8")));
+export const readJson = (file, fallback) =>
+  fallback !== undefined && !fs.existsSync(path.join(ROOT, file))
+    ? fallback
+    : JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8"));
 
 // --name value, or --name alone, which means true
 export const arg = (name, fallback) => {
@@ -40,7 +43,12 @@ export async function send(route, body) {
     const id = await identity();
     const headers = { "Content-Type": "application/json", ...(id ? { Authorization: "Bearer " + id } : {}) };
     try {
-      const r = await fetch(SITE + route, { method: "POST", headers, body: JSON.stringify(body), signal: AbortSignal.timeout(45000) });
+      const r = await fetch(SITE + route, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(45000),
+      });
       const got = await r.json().catch(() => ({}));
       if (r.ok) return got;
       if (r.status === 413 || r.status === 400 || attempt === 4) return { error: got.error || "status " + r.status };

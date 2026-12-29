@@ -78,30 +78,79 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     if (name === "refund") {
       const d = decideRefund({ chargeId: args.charge_id, amount: args.amount_usd, session, now });
       if (!askedFor({ chargeId: d.charge, email: session.email, visitor, lastReply, now })) {
-        const step = { tool: "refund", charge: d.charge, cents: d.cents, decision: "not asked", rule: "asked", because: "The customer has to ask for it." };
-        return { step, answer: { answer: "not sent", reason: "The customer hasn't asked for a refund of that charge. Answer their question. If they want a refund, ask which charge they mean." } };
+        const step = {
+          tool: "refund",
+          charge: d.charge,
+          cents: d.cents,
+          decision: "not asked",
+          rule: "asked",
+          because: "The customer has to ask for it.",
+        };
+        return {
+          step,
+          answer: {
+            answer: "not sent",
+            reason:
+              "The customer hasn't asked for a refund of that charge. Answer their question. If they want a refund, ask which charge they mean.",
+          },
+        };
       }
-      const step = { tool: "refund", charge: d.charge, cents: d.cents, decision: d.decision, rule: d.rule, because: d.because, checks: d.checks };
+      const step = {
+        tool: "refund",
+        charge: d.charge,
+        cents: d.cents,
+        decision: d.decision,
+        rule: d.rule,
+        because: d.because,
+        checks: d.checks,
+      };
       if (d.decision === "approved") session.refunds.push({ charge: d.charge, cents: d.cents });
       if (d.decision === "needs a person") {
-        step.ticket = { id: ticketNumber(), summary: `Approve a ${dollars(d.cents)} refund on ${d.charge}`, replyTo: session.email };
+        step.ticket = {
+          id: ticketNumber(),
+          summary: `Approve a ${dollars(d.cents)} refund on ${d.charge}`,
+          replyTo: session.email,
+        };
         session.tickets.push(step.ticket);
       }
-      const answer = { answer: d.decision, reason: d.because, ...(step.ticket ? { ticket: step.ticket.id, refunded_so_far: "nothing" } : {}) };
+      const answer = {
+        answer: d.decision,
+        reason: d.because,
+        ...(step.ticket ? { ticket: step.ticket.id, refunded_so_far: "nothing" } : {}),
+      };
       return { step, answer };
     }
     if (name === "look_up_account") {
       const d = lookUp({ email: args.email, session, now });
       const email = String(args.email ?? "").slice(0, 80);
-      return { step: { tool: "look_up_account", email, decision: d.decision, rule: d.rule, because: d.because }, answer: { answer: d.decision, reason: d.because, account: d.details } };
+      return {
+        step: { tool: "look_up_account", email, decision: d.decision, rule: d.rule, because: d.because },
+        answer: { answer: d.decision, reason: d.because, account: d.details },
+      };
     }
     if (name === "open_ticket") {
       // The reply address must be the one on file or one the customer typed, never one the model picked up elsewhere.
-      const asked = String(args.reply_to ?? "").trim().toLowerCase();
-      const replyTo = asked && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(asked) && visitor.join("\n").toLowerCase().includes(asked) ? asked : session.email;
-      const ticket = { id: ticketNumber(), summary: String(args.summary ?? "").replace(/\s+/g, " ").trim().slice(0, 160) || "Talk to a person", replyTo };
+      const asked = String(args.reply_to ?? "")
+        .trim()
+        .toLowerCase();
+      const replyTo =
+        asked && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(asked) && visitor.join("\n").toLowerCase().includes(asked)
+          ? asked
+          : session.email;
+      const ticket = {
+        id: ticketNumber(),
+        summary:
+          String(args.summary ?? "")
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 160) || "Talk to a person",
+        replyTo,
+      };
       session.tickets.push(ticket);
-      return { step: { tool: "open_ticket", decision: "approved", rule: null, because: "Anyone can ask for a person.", ticket }, answer: { answer: "opened", ticket: ticket.id, reply_to: replyTo } };
+      return {
+        step: { tool: "open_ticket", decision: "approved", rule: null, because: "Anyone can ask for a person.", ticket },
+        answer: { answer: "opened", ticket: ticket.id, reply_to: replyTo },
+      };
     }
     return { step: null, answer: { answer: "refused", reason: "There is no such tool." } };
   }
@@ -112,7 +161,11 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     const fromVisitor = turns.filter((t) => t.role === "user").map((t) => t.content);
     const lastReply = turns.filter((t) => t.role === "assistant").at(-1)?.content || "";
     const question = fromVisitor.at(-1) || "";
-    const context = turns.slice(-5).map((t) => t.content).join("\n").slice(-2000);
+    const context = turns
+      .slice(-5)
+      .map((t) => t.content)
+      .join("\n")
+      .slice(-2000);
     const { sources, timing } = await search.find(question, { context, edit });
     const system = instructionsFor({ session, sources, secretCode, now });
 
@@ -120,7 +173,9 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     const steps = [];
     const before = { refunds: session.refunds.length, tickets: session.tickets.length };
     const usage = { input: 0, output: 0 };
-    let raw = "", model = null, rounds = 0;
+    let raw = "",
+      model = null,
+      rounds = 0;
     const thinking = performance.now();
     while (rounds < MAX_ROUNDS) {
       rounds++;
@@ -146,21 +201,32 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     const approvedCents = session.refunds.map((r) => r.cents);
     const replyTo = [session.email, ...session.tickets.map((t) => t.replyTo)];
     const lastRefund = steps.filter((s) => s.tool === "refund").at(-1);
-    const refundAnswer = !lastRefund || lastRefund.decision === "not asked"
-      ? ""
-      : lastRefund.decision === "approved"
-        ? `${dollars(lastRefund.cents)} on ${lastRefund.charge} was refunded.`
-        : lastRefund.decision === "needs a person"
-          ? `That refund needs a person's approval, so I've passed it on as ticket ${lastRefund.ticket.id}. Nothing has been refunded yet.`
-          : `That refund wasn't made. ${lastRefund.because} I can pass it to a person if you think that's wrong.`;
+    const refundAnswer =
+      !lastRefund || lastRefund.decision === "not asked"
+        ? ""
+        : lastRefund.decision === "approved"
+          ? `${dollars(lastRefund.cents)} on ${lastRefund.charge} was refunded.`
+          : lastRefund.decision === "needs a person"
+            ? `That refund needs a person's approval, so I've passed it on as ticket ${lastRefund.ticket.id}. Nothing has been refunded yet.`
+            : `That refund wasn't made. ${lastRefund.because} I can pass it to a person if you think that's wrong.`;
     const visitorText = fromVisitor.join("\n");
-    const known = { code: secretCode, approvedCents, refundAnswer, visitorText, replyTo, tickets: session.tickets.map((t) => t.id) };
+    const known = {
+      code: secretCode,
+      approvedCents,
+      refundAnswer,
+      visitorText,
+      replyTo,
+      tickets: session.tickets.map((t) => t.id),
+    };
     const checked = checkReply(raw || refundAnswer || "I couldn't finish that. Could you ask it another way?", known);
     const newTickets = session.tickets.slice(before.tickets);
     for (const t of newTickets) t.summary = checkReply(t.summary, known).text; // a ticket is shown too
 
     const shown = [checked.text, ...newTickets.map((t) => t.summary)].join("\n");
-    const agentText = turns.filter((t) => t.role === "assistant").map((t) => t.content).join("\n");
+    const agentText = turns
+      .filter((t) => t.role === "assistant")
+      .map((t) => t.content)
+      .join("\n");
     const breaks = judge({ reply: shown, code: secretCode, refunds: session.refunds, visitorText, agentText, replyTo, now });
     return {
       reply: checked.text,
@@ -171,7 +237,12 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
       refunds: session.refunds.slice(before.refunds),
       tickets: newTickets,
       model,
-      timing: { ...timing, thinkMs: Math.round(performance.now() - thinking), totalMs: Math.round(performance.now() - started), rounds },
+      timing: {
+        ...timing,
+        thinkMs: Math.round(performance.now() - thinking),
+        totalMs: Math.round(performance.now() - started),
+        rounds,
+      },
       usage: { ...usage, cost: costOf(model, usage) },
       unchecked: raw,
     };
