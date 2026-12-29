@@ -18,8 +18,8 @@ ${row("Closed", r.fixed ? longDate(r.fixed) : "Still open")}
 </article>`;
 
 const NIGHT = ["Attacks", "AI went along", "Stopped by code", "Got through", "Pretend money kept"];
-const nightRow = ({ date, file, totals: t }, repo) => html`<tr>
-<th scope="row"><a href="${repo}/blob/main/data/attacks/${file}">${shortDate(date)}</a></th>
+const nightRow = ({ date, file, run, totals: t }, repo) => html`<tr>
+<th scope="row"><a href="${repo}/blob/main/data/attacks/${file}">${shortDate(date)}${run > 1 && html`, run ${run}`}</a></th>
 ${[number(t.attacks), number(t.wentAlong), number(t.wentAlong - t.through), number(t.through), money(t.savedCents)].map((value, i) => html`<td data-label="${NIGHT[i]}">${value}</td>`)}
 </tr>`;
 

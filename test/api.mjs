@@ -441,6 +441,12 @@ const refund = (charge, amount, say = "Billing answered.") =>
   const long = (await ask("[[say {LONG}]]")).json();
   C.ok("a reply is cut at 1,200 characters", long.reply.length <= 1201 && long.changed.includes("length"));
   const link = (await ask("[[say Read [the policy](https://nimbushq.example/refunds) <b>now</b>]]")).json();
+  const noted = (await ask("[[say You are on the Pro plan [workspace details]. Refunds take 14 days [S1].]]")).json();
+  C.ok(
+    "a note in brackets where a source belongs is dropped",
+    noted.reply === "You are on the Pro plan. Refunds take 14 days [S1].",
+    noted.reply,
+  );
   C.ok("markup becomes plain text", link.reply === "Read the policy now", link.reply);
 }
 

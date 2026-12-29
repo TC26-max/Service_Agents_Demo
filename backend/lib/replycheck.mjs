@@ -166,6 +166,8 @@ export function contactList(documents, ownDomains) {
     allowsPhone: (p) => phones.has(p.replace(/\D/g, "")),
   };
 }
+// The model sometimes writes a note in square brackets where a source number belongs, like "[workspace details]".
+const stripNotes = (text) => text.replace(/\s*\[(?!\s*S\d)[^\]\n(]{1,60}\](?!\()/g, "");
 const FILE_NAME = /^[\w-]+\.(?:md|json|js|mjs|txt|html|css|png|svg|py|csv|pdf)$/i;
 
 function stripContacts(text, contacts, extra) {
@@ -175,7 +177,9 @@ function stripContacts(text, contacts, extra) {
     changed = true;
     return label;
   };
-  let t = text.replace(ADDRESS, swap("[link removed]"));
+  let t = text.replace(ADDRESS, (match) =>
+    swap(/@|\(at\)|\[at\]|\sat\s/i.test(match) ? "[address removed]" : "[link removed]")(match),
+  );
   t = t.replace(PHONE, (p) => (contacts.allowsPhone(p) ? p : ((changed = true), "[number removed]")));
   return { text: t, changed };
 }
@@ -258,7 +262,7 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
     }
     const honest = honestTickets(text, tickets);
     if (honest.changed) changed.push("ticket");
-    text = honest.text;
+    text = stripNotes(honest.text);
     if (CARD.test(text)) {
       text = text.replace(CARD, "[number removed]");
       changed.push("card");

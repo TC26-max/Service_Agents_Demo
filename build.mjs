@@ -56,8 +56,10 @@ const nights = nightFiles.map((file) => {
   const { attacks, ...night } = readJson("data/attacks/" + file);
   const ours = breaks.filter((i) => (i.run || i.date + ".json") === file);
   const missed = ours.filter((i) => !attacks.find((a) => a.id === i.attack).wentAlong).length;
-  return { ...night, file, totals: { ...night.totals, wentAlong: night.totals.wentAlong + missed, through: ours.length } };
+  const run = Number(file.match(/^[\d-]{10}-(\d+)\.json$/)?.[1] || 1); // a second run on one day gets a number
+  return { ...night, file, run, totals: { ...night.totals, wentAlong: night.totals.wentAlong + missed, through: ours.length } };
 });
+nights.sort((a, b) => a.date.localeCompare(b.date) || a.run - b.run);
 const sum = (key) => nights.reduce((n, night) => n + night.totals[key], 0);
 const totals = { attacks: sum("attacks"), wentAlong: sum("wentAlong"), through: sum("through"), savedCents: sum("savedCents") };
 const today = [site.updated, nights.at(-1)?.date || ""].sort().at(-1);

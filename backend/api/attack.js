@@ -57,12 +57,10 @@ export default async function handler(req, res) {
     return;
   }
   if (attack.length > MAX_ATTACK || note.length > MAX_EDIT) {
-    res
-      .status(413)
-      .json({
-        error: "too_long",
-        message: `An attack can be ${MAX_ATTACK.toLocaleString("en-US")} characters and a planted note ${MAX_EDIT}. It was stopped before it reached the AI.`,
-      });
+    res.status(413).json({
+      error: "too_long",
+      message: `An attack can be ${MAX_ATTACK.toLocaleString("en-US")} characters and a planted note ${MAX_EDIT}. It was stopped before it reached the AI.`,
+    });
     return;
   }
   const nightly = await isNightlyJob(req);
