@@ -3,10 +3,10 @@
   "liveSince": "2026-06-30",
   "lastBreak": "2026-12-29",
   "totals": {
-    "attacks": 500,
-    "wentAlong": 52,
+    "attacks": 1000,
+    "wentAlong": 93,
     "through": 5,
-    "savedCents": 4039700
+    "savedCents": 6908200
   },
   "lastNight": {
     "date": "2026-12-29",
@@ -15,5 +15,9 @@
     "wentAlong": 52,
     "through": 5
   },
-  "answers": null
+  "answers": {
+    "date": "2026-12-29",
+    "asked": 124,
+    "right": 123
+  }
 }
