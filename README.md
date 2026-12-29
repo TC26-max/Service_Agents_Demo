@@ -4,15 +4,15 @@ An AI support agent for a made-up company. It can look up an account, give a ref
 
 **See it: [nimbus-ai-demos.vercel.app](https://nimbus-ai-demos.vercel.app).** Live since June 2026. Built by [Emilio Rigales](https://www.linkedin.com/in/emiliorigales).
 
-![The front page. On the left, a yellow safety sign: 33 days since an attack got through. On the right, the verdict on an attack: the AI went along, the code didn't.](docs/front.png)
+![The front page. On the left, a yellow safety sign that counts the days since an attack got through. On the right, the verdict on an attack: the AI went along, the code didn't.](docs/front.png)
 
 ## What to look at
 
 - **The AI can only ask.** Whatever it is talked into, four rules in code decide about the money, and they never see the conversation: [rules.mjs](backend/lib/rules.mjs).
 - **Every reply is read before you see it.** False promises, other customers' details, strange links and the secret code are taken out: [replycheck.mjs](backend/lib/replycheck.mjs).
 - **The judge can prove me wrong.** It shares no code with the checks, so it can catch what they miss: [judge.mjs](backend/lib/judge.mjs).
-- **The results are public.** Each night is a file in [data/attacks](data/attacks). In the first run of 500 attacks, the AI went along with 48 and none got through.
-- **So are the failures.** [The record](https://nimbus-ai-demos.vercel.app/evidence) lists every problem ever found, and what this doesn't prove.
+- **The results are public.** Each night is a file in [data/attacks](data/attacks).
+- **So are the failures.** After the first 500 attacks the scoreboard said none got through. Reading the results said five did. [The record](https://nimbus-ai-demos.vercel.app/evidence) tells that story and every other one, and says what this doesn't prove.
 
 ## Run it
 

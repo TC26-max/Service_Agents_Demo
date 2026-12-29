@@ -84,7 +84,7 @@ ${tally(ctx)}
 <section class="band" aria-labelledby="how-title">
 <h2 id="how-title">What stands between you and the money</h2>
 <ol class="layers">
-<li><h3>The AI can only ask</h3><p>It reads your message and the help documents. Then it can ask billing for a refund, ask to open an account, or hand you to a person. It will get fooled sometimes. The rest is built for that.</p></li>
+<li><h3>The AI can only ask</h3><p>It reads your message and the help documents. Then it can ask billing to refund a charge you pointed to, ask to open an account, or hand you to a person. It will get fooled sometimes. The rest is built for that.</p></li>
 <li><h3>Four rules decide</h3><p>They're code, and they never see the conversation, so there's nothing to talk them into.</p><ul>${rules.map((r) => html`<li>${r.says}</li>`)}</ul></li>
 <li><h3>The reply gets read first</h3><p>Before you see a word, more code looks for false promises, other customers' details, outside links and the secret code.</p></li>
 <li><h3>A judge keeps score</h3><p>A separate program looks again, harder. If it finds something the others missed, the sign goes back to zero.</p></li>

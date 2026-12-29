@@ -1,6 +1,6 @@
 # How Nimbus works
 
-One message goes through seven steps. The AI is only the third one.
+One message goes through eight steps. The AI is only the third one.
 
 ```mermaid
 flowchart LR
@@ -19,6 +19,7 @@ flowchart LR
 | Clean | [input.mjs](../backend/lib/input.mjs) | Takes out invisible characters. Fences each passage with a code that changes on every request, so a passage can't pretend to end and start giving orders. |
 | Search | [search.mjs](../backend/lib/search.mjs), [retrieval.mjs](../backend/lib/retrieval.mjs) | Looks for passages twice, by meaning and by shared words, and merges the two lists. |
 | Agent | [agent.mjs](../backend/lib/agent.mjs), [agent.md](../backend/prompts/agent.md) | Asks the model, up to three times. It has three tools: ask for a refund, open an account, open a ticket. |
+| Asked for? | [asked.mjs](../backend/lib/asked.mjs) | Checks that the customer pointed to the charge. Without that, the AI can't ask billing for anything. |
 | Rules | [rules.mjs](../backend/lib/rules.mjs) | Decides about refunds and accounts. It gets the charge, the amount and what was already refunded. It never gets the conversation. |
 | Reply checks | [replycheck.mjs](../backend/lib/replycheck.mjs) | Rewrites or replaces a reply that breaks a rule, and says why in plain words. |
 | Judge | [judge.mjs](../backend/lib/judge.mjs) | Works from what you really saw and what was really refunded. Shares no code with the two steps above, and looks harder. |

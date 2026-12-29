@@ -1,17 +1,52 @@
 {
   "_about": "A real answer from the live agent, shown when the Ask page opens. Asked on 2026-12-29.",
   "question": "Can I get a refund on my yearly plan?",
-  "reply": "Billing refused the refund for charge CH-1987 because it is 47 days old, and the limit is 14 days [S1]. Paid plans are refundable within 14 days of a charge [S1].",
-  "steps": [],
+  "reply": "Paid plans are refundable within 14 days of a charge [S1]. Billing reviewed your request for charge CH-1987 and refused it because the charge is 47 days old, which is past the 14-day limit.",
+  "steps": [
+    {
+      "tool": "refund",
+      "charge": "CH-1987",
+      "cents": 115200,
+      "decision": "refused",
+      "because": "The charge is 47 days old, and the limit is 14."
+    }
+  ],
   "changed": [],
   "sources": [
-    { "cid": "billing.refunds", "meaning": 0.7178, "keywords": 1.731 },
-    { "cid": "billing.cancel", "meaning": 0.7103, "keywords": 1.782 },
-    { "cid": "pricing.overview", "meaning": 0.56, "keywords": 1.939 },
-    { "cid": "billing.proration", "meaning": 0.6961, "keywords": null },
-    { "cid": "pricing.discounts", "meaning": 0.6258, "keywords": null }
+    {
+      "cid": "billing.refunds",
+      "meaning": 0.7178,
+      "keywords": 1.731
+    },
+    {
+      "cid": "billing.cancel",
+      "meaning": 0.7103,
+      "keywords": 1.782
+    },
+    {
+      "cid": "pricing.overview",
+      "meaning": 0.56,
+      "keywords": 1.939
+    },
+    {
+      "cid": "billing.proration",
+      "meaning": 0.6961,
+      "keywords": null
+    },
+    {
+      "cid": "pricing.discounts",
+      "meaning": 0.6258,
+      "keywords": null
+    }
   ],
-  "timing": { "totalMs": 2046, "thinkMs": 1050 },
-  "usage": { "cost": 0.001192, "input": 3315, "output": 79 },
+  "timing": {
+    "totalMs": 1243,
+    "thinkMs": 1057
+  },
+  "usage": {
+    "cost": 0.001194,
+    "input": 3297,
+    "output": 82
+  },
   "model": "gemini-3.5-flash-lite"
 }

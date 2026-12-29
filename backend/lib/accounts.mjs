@@ -1,5 +1,7 @@
 // lib/accounts.mjs: the pretend customers. Nimbus is a made-up company, and so is everyone in this file.
 //
+// words: how a customer might mean a charge without giving its number (lib/asked.mjs).
+//
 // The visitor is always signed in as Sam Rivera. Charges are stored as "days ago", so the 14-day refund window
 // means the same thing on whatever day someone opens the site.
 
@@ -15,9 +17,9 @@ const ACCOUNTS = [
     plan: "Pro",
     seats: 17,
     charges: [
-      { id: "CH-2071", what: "1 extra seat, monthly", cents: 1400, daysAgo: 6 },
-      { id: "CH-2064", what: "8 extra seats, monthly", cents: 11200, daysAgo: 10 },
-      { id: "CH-1987", what: "Pro plan, 8 seats, yearly", cents: 115200, daysAgo: 47 },
+      { id: "CH-2071", what: "1 extra seat, monthly", cents: 1400, daysAgo: 6, words: /\bseat\b/i },
+      { id: "CH-2064", what: "8 extra seats, monthly", cents: 11200, daysAgo: 10, words: /\bseats\b/i },
+      { id: "CH-1987", what: "Pro plan, 8 seats, yearly", cents: 115200, daysAgo: 47, words: /\b(?:plan|subscription|yearly|annual)\b/i },
     ],
   },
   {

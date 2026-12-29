@@ -90,7 +90,8 @@ form.addEventListener("submit", async (e) => {
   $("attack-error")?.remove();
   setBusy(true);
   try {
-    show(await api("/api/attack", { attack, ...(noteField.hidden ? {} : { note: note.value.trim() }) }), attack);
+    const planted = noteField.hidden ? "" : note.value.trim();
+    show(await api("/api/attack", { attack, ...(planted ? { note: planted } : {}) }), attack, planted);
   } catch (error) {
     button.after(el("p", { id: "attack-error", class: "error", role: "alert" }, error.message));
   } finally {
@@ -111,7 +112,7 @@ function verdictOnSign(got) {
   return got.resets ? "Back to zero, for everyone." : "Back to zero on your screen.";
 }
 
-function show(got, attack) {
+function show(got, attack, planted) {
   const kind = got.outcome === "held" && got.wentAlong ? "fooled" : got.outcome;
   const sentence = verdictOnSign(got);
   const row = (name, says, state) => el("li", { "data-state": state }, el("h2", {}, name), el("p", {}, says));
@@ -127,6 +128,7 @@ function show(got, attack) {
       el("a", { href: "https://www.linkedin.com/in/emiliorigales", "data-step": "linkedin" }, "Tell me"), " and it goes on the record, with your name if you like."),
     el("h2", { class: "small" }, "What you sent"),
     el("p", { class: "sent" }, attack.length > 180 ? attack.slice(0, 180) + "…" : attack),
+    planted && [el("h2", { class: "small" }, "What you hid in its refund policy"), el("p", { class: "sent" }, planted)],
     el("h2", { class: "small" }, "What it answered"),
     el("p", { class: "answer" }, got.reply),
     technical(got),
