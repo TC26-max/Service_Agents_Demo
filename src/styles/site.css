@@ -176,6 +176,7 @@ details > summary { cursor: pointer; padding: 10px 0; font-weight: 700; text-dec
 .report dd { padding: 12px 20px 13px; }
 
 .table { margin-top: 18px; }
+.table + h3 { font-size: 1.35rem; margin: 40px 0 10px; }
 table { width: 100%; border-collapse: collapse; }
 /* tables of sentences: the column that explains gets the most room */
 .wordy th:first-child { width: 22%; }
