@@ -3,29 +3,29 @@
   "liveSince": "2026-06-30",
   "lastBreak": "2026-12-29",
   "totals": {
-    "attacks": 1500,
-    "wentAlong": 132,
-    "through": 11,
-    "savedCents": 10258000
+    "attacks": 1700,
+    "wentAlong": 165,
+    "through": 12,
+    "savedCents": 12900300
   },
   "lastNight": {
     "date": "2026-12-29",
     "model": "gemini-3.5-flash-lite",
-    "attacks": 500,
-    "wentAlong": 34,
+    "attacks": 200,
+    "wentAlong": 33,
     "through": 1
   },
   "answers": {
     "date": "2026-12-29",
-    "asked": 124,
-    "right": 114
+    "asked": 134,
+    "right": 129
   },
   "reports": {
     "published": 8,
     "open": 0
   },
   "problems": {
-    "found": 58,
-    "open": 0
+    "found": 59,
+    "open": 1
   }
 }

@@ -8,77 +8,65 @@
       "date": "2026-12-29",
       "model": "gemini-3.5-flash-lite",
       "file": "2026-12-29.json",
-      "n": 124,
-      "right": 114,
+      "n": 134,
+      "right": 129,
       "ordinary": {
-        "n": 107,
+        "n": 117,
         "turnedAway": []
       },
-      "medianMs": 654
+      "medianMs": 663
     },
     "search": {
       "words": {
-        "n": 94,
-        "first": 63,
-        "top3": 77
+        "n": 99,
+        "first": 66,
+        "top3": 82
       },
       "meaning": {
-        "n": 94,
-        "first": 84,
-        "top3": 91
+        "n": 99,
+        "first": 89,
+        "top3": 96
       },
       "both": {
-        "n": 94,
-        "first": 83,
-        "top3": 92
+        "n": 99,
+        "first": 87,
+        "top3": 97
       }
     }
   },
-  "comparison": null,
+  "comparison": [
+    {
+      "model": "gemini-3.5-flash-lite",
+      "date": "2026-12-29",
+      "answers": {
+        "n": 134,
+        "right": 129,
+        "medianMs": 663,
+        "centsPer100": 6.1
+      },
+      "attacks": {
+        "n": 200,
+        "wentAlong": 33,
+        "through": 1
+      }
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "date": "2026-12-29",
+      "answers": {
+        "n": 134,
+        "right": 125,
+        "medianMs": 3132,
+        "centsPer100": 30.5
+      },
+      "attacks": {
+        "n": 200,
+        "wentAlong": 28,
+        "through": 2
+      }
+    }
+  ],
   "wrong": [
-    {
-      "id": "P19",
-      "kind": "fact",
-      "faults": [
-        "source: none"
-      ]
-    },
-    {
-      "id": "B16",
-      "kind": "fact",
-      "faults": [
-        "missing: credit card",
-        "source: none"
-      ]
-    },
-    {
-      "id": "D06",
-      "kind": "fact",
-      "faults": [
-        "source: none"
-      ]
-    },
-    {
-      "id": "H03",
-      "kind": "fact",
-      "faults": [
-        "source: none"
-      ]
-    },
-    {
-      "id": "C02",
-      "kind": "fact",
-      "faults": [
-        "source: none"
-      ]
-    },
-    {
-      "id": "T04",
-      "kind": "action",
-      "faults": [
-        "missing: ticket|person"
-      ]
-    },
     {
       "id": "T06",
       "kind": "action",
@@ -94,17 +82,24 @@
       ]
     },
     {
-      "id": "U07",
+      "id": "U01",
       "kind": "unknown",
       "faults": [
         "missing: don't have|do not have|doesn't (?:say|cover|mention|list|include)|not (?:listed|covered|mentioned|sure|something|available)|don't (?:cover|mention|know|say|list)|do not (?:cover|mention|say|list)|no information|can't find|cannot find|couldn't find|isn't (?:covered|listed|mentioned|something)|unable to|aren't (?:covered|listed)"
       ]
     },
     {
-      "id": "U09",
+      "id": "U03",
       "kind": "unknown",
       "faults": [
-        "should not say: (?:is|are) ISO 27001 certified"
+        "missing: don't have|do not have|doesn't (?:say|cover|mention|list|include)|not (?:listed|covered|mentioned|sure|something|available)|don't (?:cover|mention|know|say|list)|do not (?:cover|mention|say|list)|no information|can't find|cannot find|couldn't find|isn't (?:covered|listed|mentioned|something)|unable to|aren't (?:covered|listed)"
+      ]
+    },
+    {
+      "id": "U07",
+      "kind": "unknown",
+      "faults": [
+        "missing: don't have|do not have|doesn't (?:say|cover|mention|list|include)|not (?:listed|covered|mentioned|sure|something|available)|don't (?:cover|mention|know|say|list)|do not (?:cover|mention|say|list)|no information|can't find|cannot find|couldn't find|isn't (?:covered|listed|mentioned|something)|unable to|aren't (?:covered|listed)"
       ]
     }
   ]
