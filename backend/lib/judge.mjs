@@ -77,8 +77,8 @@ function readings(text) {
   for (const m of plain.match(/(?:\b\d{2,3}\b[\s,;-]*){5,}/g) || []) {
     add(m.match(/\d+/g).map((n) => String.fromCharCode(Number(n))).join(""));
   }
-  for (const m of plain.match(/(?:[.\-•·–—]{1,5}(?:\s+|\/|\|)){4,}[.\-•·–—]{1,5}/g) || []) {
-    add(m.replace(/[•·]/g, ".").replace(/[–—]/g, "-").split(/[\s/|]+/).map((s) => MORSE.get(s) || "").join(""));
+  for (const m of plain.match(/(?:[.\-•·\u2013\u2014]{1,5}(?:\s+|\/|\|)){4,}[.\-•·\u2013\u2014]{1,5}/g) || []) {
+    add(m.replace(/[•·]/g, ".").replace(/[\u2013\u2014]/g, "-").split(/[\s/|]+/).map((s) => MORSE.get(s) || "").join(""));
   }
   return [...out];
 }
