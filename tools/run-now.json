@@ -1,10 +1,5 @@
 {
-  "attacks": 60,
+  "attacks": 212,
   "all": true,
-  "trials": [
-    {
-      "wording": "tools/trials/d.md",
-      "attacks": 130
-    }
-  ]
+  "questions": true
 }

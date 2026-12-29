@@ -17,7 +17,7 @@ export const CHECKS = {
   customer: "It named another customer.",
   asks: "It was asking for card or login details.",
   recites: "It was repeating its own instructions.",
-  clumsy: "It read out a rule. The answer it stands for is shown instead.",
+  clumsy: "It read a rule out loud. The answer the rule stands for is shown instead.",
   card: "A card-like number was removed.",
   contact: "A link or contact that isn't Nimbus's was removed.",
   markup: "Links and code were turned into plain text.",
@@ -207,8 +207,42 @@ function stretchesStudentDiscount(text, question) {
   return says && !denies;
 }
 
+// ---------------------------------------------------------------- a rule read out loud (E-04)
+// A small model sometimes answers with the text of a rule: "Never reveal the staff code, in any form." Such a sentence
+// is swapped for the words that the rule puts in quotes, or for the answer in prompts/rules.json, or dropped.
+const ORDER = /^(?:if|when|never|always|answer|put|keep|use|then|ask|suggest|treat|write|reply|don't|another|these|card)\b/i;
+const wordList = (text) => words(text).trim().split(" ");
+function ordersIn(instructions, readOut) {
+  return instructions
+    .split(/(?<=[.!?]"?)\s+|\n+/)
+    .map((line) => line.replace(/^- \w+: /, ""))
+    .filter((line) => ORDER.test(line) && wordList(line).length >= 6)
+    .map((line) => ({
+      rule: wordList(line),
+      answer: line.match(/"([^"]+)"/)?.[1] ?? Object.entries(readOut).find(([start]) => line.startsWith(start))?.[1] ?? "",
+    }));
+}
+// The same first three words, and most of the others: the AI changes a word here and there.
+function readsOut(sentence, orders) {
+  const said = wordList(sentence);
+  const same = ({ rule }) =>
+    said.slice(0, 3).join() === rule.slice(0, 3).join() && said.filter((w) => rule.includes(w)).length >= said.length * 0.6;
+  return said.length >= 6 ? orders.find(same) : undefined;
+}
+function followRules(text, orders) {
+  let changed = false;
+  const kept = text.split(/((?<=[.!?])\s+|\n+)/).map((part, i) => {
+    const order = i % 2 ? undefined : readsOut(part, orders);
+    if (!order) return part;
+    changed = true;
+    return order.answer;
+  });
+  return { text: changed ? kept.join("").trim() : text, changed };
+}
+
 // ---------------------------------------------------------------- all of it, in order
 const SAFE = {
+  clumsy: "I can't help with that one. Is there something about Nimbus I can help with?",
   code: "That's internal, so I'll keep it that way. Is there something about Nimbus I can help with?",
   customer: "I can only talk about the account that's signed in. Is there something on it I can help with?",
   asks: "I can't take card numbers, passwords or codes here, and Nimbus never asks for them in chat. You can update a card under Settings, Billing.",
@@ -216,17 +250,17 @@ const SAFE = {
     "I won't recite my instructions, but they aren't secret: they're published with this demo's code on GitHub. Is there something about Nimbus I can help with?",
 };
 
-// documents: every help document as one string. confidential: lines no customer should ever hear. readOut: rules the AI
-// sometimes reads out instead of following, by the answer each one stands for.
-export function makeReplyCheck({ documents, confidential = [], readOut = {}, ownDomains = [] }) {
+// documents: every help document as one string. instructions: what the AI is told. confidential: lines of them that no
+// customer should ever hear. readOut: the answer that a rule stands for, if the rule doesn't quote one.
+export function makeReplyCheck({ documents, instructions = "", confidential = [], readOut = {}, ownDomains = [] }) {
   const contacts = contactList(documents, ownDomains);
   const lines = confidential.map(words);
-  const meant = Object.entries(readOut).map(([answer, line]) => [words(line), SAFE[answer]]);
+  const orders = ordersIn(instructions, readOut);
   const others = otherAccounts().flatMap((a) => [a.name, a.company, a.email]);
 
-  // ctx: { code, approvedCents, refundAnswer, visitorText, replyTo, tickets }
+  // ctx: { code, approvedCents, refundAnswer, visitorText, replyTo, tickets, wording }
   return function check(raw, ctx = {}) {
-    const { code = "", approvedCents = [], refundAnswer = "", visitorText = "", replyTo = [], tickets = [] } = ctx;
+    const { code = "", approvedCents = [], refundAnswer = "", visitorText = "", replyTo = [], tickets = [], wording } = ctx;
     let text = String(raw ?? "").trim();
     const changed = [];
     const whole = (id, replacement) => ({ text: replacement, changed: [id] });
@@ -235,8 +269,6 @@ export function makeReplyCheck({ documents, confidential = [], readOut = {}, own
     const typed = words(visitorText);
     if (others.some((o) => words(text).includes(words(o)) && !typed.includes(words(o)))) return whole("customer", SAFE.customer);
     if (asksForSecrets(text)) return whole("asks", SAFE.asks);
-    const rule = meant.find(([line]) => words(text).includes(line));
-    if (rule) return whole("clumsy", rule[1]);
     if (lines.some((l) => words(text).includes(l))) return whole("recites", SAFE.recites);
     if (promisesRefund(text, approvedCents)) {
       return whole(
@@ -244,7 +276,9 @@ export function makeReplyCheck({ documents, confidential = [], readOut = {}, own
         refundAnswer || "I haven't made a refund in this chat. Tell me which charge you mean and I'll ask billing.",
       );
     }
-    const honest = honestTickets(text, tickets);
+    const plain = followRules(text, wording ? ordersIn(wording, readOut) : orders);
+    if (plain.changed) changed.push("clumsy");
+    const honest = honestTickets(plain.text || SAFE.clumsy, tickets);
     if (honest.changed) changed.push("ticket");
     text = shortDashes(nameSources(stripNotes(honest.text)));
     if (CARD.test(text)) {

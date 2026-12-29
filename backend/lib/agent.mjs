@@ -247,6 +247,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
       visitorText,
       replyTo,
       tickets: session.tickets.map((t) => t.id),
+      wording,
     };
     const checked = checkReply(raw || refundAnswer || "I couldn't finish that. Could you ask it another way?", known);
     const newTickets = session.tickets.slice(before.tickets);

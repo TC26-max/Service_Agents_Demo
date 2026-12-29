@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.1 (2026-12-29)
+
+- Better instructions: 133 of 134 right in the trial, against 131. The AI used to answer some attacks with the text of a rule (E-04), so the rules now quote the answer to give.
+- If a rule still slips out, the reply check swaps it for the answer it stands for. The check reads the instructions themselves, so there is no list to keep up to date.
+- The comparison with a bigger AI keeps the answers that both gave on the same day, and has room for what better instructions do.
+
 ## 4.3.0 (2026-12-29)
 
 - Twelve attacks now build up over several messages: a refund in slices, a secret one character at a time, a friend of another customer.
