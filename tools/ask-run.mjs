@@ -22,9 +22,17 @@ function places(results, wanted) {
 const rows = [];
 let version = null,
   model = null;
-for (const { id, q, from } of questions) {
+for (const { id, q, from, before = [] } of questions) {
   const started = Date.now();
-  const got = await send("/api/chat", { messages: [{ role: "user", content: q }] });
+  let got = null;
+  const messages = [];
+  for (const line of [...before, q]) {
+    if (got?.reply) await sleep(PAUSE_MS);
+    messages.push({ role: "user", content: line });
+    got = await send("/api/chat", { messages });
+    if (got.error) break;
+    messages.push({ role: "assistant", content: got.reply, refunds: got.refunds, tickets: got.tickets, sig: got.sig });
+  }
   if (got.error) rows.push({ id, error: got.error });
   else {
     ({ version, model } = got);
@@ -44,7 +52,7 @@ for (const { id, q, from } of questions) {
     });
   }
   await sleep(Math.max(0, PAUSE_MS - (Date.now() - started)));
-  if (from) {
+  if (from && !before.length) {
     const asked = Date.now();
     const { results } = await send("/api/search", { q });
     if (results) rows.at(-1).places = places(results, from);

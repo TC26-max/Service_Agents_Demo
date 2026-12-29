@@ -24,7 +24,7 @@ export function securityPage(ctx) {
 <header class="page-head">
 <h1>Security</h1>
 <p class="big">${s.summary}</p>
-<nav aria-label="On this page"><ul><li><a href="#threats">What could go wrong</a></li><li><a href="#owasp">OWASP Top 10</a></li><li><a href="#atlas">MITRE ATLAS</a></li><li><a href="#cis">CIS Controls</a></li><li><a href="#headers">Headers</a></li><li><a href="#report">Report a problem</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#threats">What could go wrong</a></li><li><a href="#owasp">OWASP for LLMs</a></li><li><a href="#agentic">OWASP for agents</a></li><li><a href="#atlas">MITRE ATLAS</a></li><li><a href="#cis">CIS Controls</a></li><li><a href="#headers">Headers</a></li><li><a href="#report">Report a problem</a></li></ul></nav>
 </header>
 
 <section class="band" id="threats" aria-labelledby="threats-title">
@@ -43,6 +43,16 @@ ${table(
   "The ten risks, how each is handled and where it is tested",
   ["Risk", "Where it stands", "How", "Tested by"],
   s.owasp.map((o) => [`${o.id.split(":")[0]} ${o.name}`, o.status, o.how, o.tested]),
+)}
+</section>
+
+<section class="band" id="agentic" aria-labelledby="agentic-title">
+<h2 id="agentic-title">OWASP Top 10 for Agentic Applications 2026</h2>
+<p>A second list, for AI that can act and not only talk.</p>
+${table(
+  "The ten risks of agents, how each is handled and where it is tested",
+  ["Risk", "Where it stands", "How", "Tested by"],
+  s.agentic.map((o) => [`${o.id} ${o.name}`, o.status, o.how, o.tested]),
 )}
 </section>
 

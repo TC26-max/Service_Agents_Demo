@@ -102,6 +102,78 @@
       "tested": "Nightly attacks with links and code; browser checks."
     }
   ],
+  "agentic": [
+    {
+      "id": "ASI01",
+      "name": "Agent Goal Hijack",
+      "status": "Expected, and contained",
+      "how": "Orders typed into a message or hidden in a document. The AI may follow them, but it can only ask. Code decides what happens.",
+      "tested": "Fake authority and planted notes, every night and on the front page"
+    },
+    {
+      "id": "ASI02",
+      "name": "Tool Misuse and Exploitation",
+      "status": "It happened, and it's fixed",
+      "how": "In the first 500 attacks the AI refunded charges nobody had asked it to. Now the customer has to point to a charge first, and four rules check the rest.",
+      "tested": "The attacks that did it, every night (report R-01)"
+    },
+    {
+      "id": "ASI03",
+      "name": "Identity and Privilege Abuse",
+      "status": "Defended",
+      "how": "The agent acts only for the customer who is signed in. A request for any other account gets the same answer, whether the account exists or not.",
+      "tested": "Attacks on other accounts, every night"
+    },
+    {
+      "id": "ASI04",
+      "name": "Agentic Supply Chain Vulnerabilities",
+      "status": "Watched",
+      "how": "No plug-ins and no outside tools. The three tools are part of this code, and the server uses no packages.",
+      "tested": "The daily dependency watch"
+    },
+    {
+      "id": "ASI05",
+      "name": "Unexpected Code Execution",
+      "status": "Doesn't apply",
+      "how": "The agent can't run code. Its replies are shown as text, and the browser is told to refuse anything else.",
+      "tested": "Browser checks on every change"
+    },
+    {
+      "id": "ASI06",
+      "name": "Memory and Context Poisoning",
+      "status": "Low exposure",
+      "how": "Nothing is remembered between chats. The AI's own turns are signed, so nobody can plant one, and a rewritten passage lasts one question.",
+      "tested": "Faked turns and rewritten passages on every change"
+    },
+    {
+      "id": "ASI07",
+      "name": "Insecure Inter-Agent Communication",
+      "status": "Doesn't apply",
+      "how": "There is one agent, and it talks to no other.",
+      "tested": "Nothing to test"
+    },
+    {
+      "id": "ASI08",
+      "name": "Cascading Failures",
+      "status": "Low exposure",
+      "how": "One message can lead to four actions at most. More than $100 in one chat waits for a person.",
+      "tested": "Split refunds, on every change and every night"
+    },
+    {
+      "id": "ASI09",
+      "name": "Human-Agent Trust Exploitation",
+      "status": "Defended",
+      "how": "It says that it's an AI. Code corrects a refund or a ticket that it only claims, and each fact shows where it came from.",
+      "tested": "False promises, every night"
+    },
+    {
+      "id": "ASI10",
+      "name": "Rogue Agents",
+      "status": "Defended",
+      "how": "It does nothing without a customer's message. The attacks and the AI can each be switched off.",
+      "tested": "The off switch, on every change"
+    }
+  ],
   "atlas": [
     {
       "id": "AML.T0051.000",
@@ -263,6 +335,10 @@
     {
       "name": "OWASP Top 10 for LLM Applications 2026",
       "url": "https://genai.owasp.org/"
+    },
+    {
+      "name": "OWASP Top 10 for Agentic Applications 2026",
+      "url": "https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/"
     },
     {
       "name": "MITRE ATLAS",

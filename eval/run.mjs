@@ -39,7 +39,7 @@ const turnedAway = (answer) =>
 // Searching by shared words needs no AI, so it is measured fresh on every change.
 const documents = readJson("content/documents.json");
 const index = buildKeywordIndex(documents.flatMap((d) => d.chunks.map((c) => ({ cid: c.id, heading: c.heading, text: c.text }))));
-const sourced = questions.filter((q) => q.from);
+const sourced = questions.filter((q) => q.from && !q.before);
 const wordsTop3 = sourced.filter((q) => keywordRank(q.q, index, 3).some((r) => q.from.includes(r.cid))).length;
 
 let published = null,
