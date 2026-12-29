@@ -46,9 +46,12 @@ const found = readJson("data/incidents.json", []);
 const breaks = found.filter((i) => i.status !== "false alarm"); // new or confirmed: both count until a person says no
 const nightFiles = fs.existsSync(at("data/attacks")) ? fs.readdirSync(at("data/attacks")).filter((f) => f.endsWith(".json")).sort() : [];
 const nights = nightFiles.map((file) => {
+  // The files stay as the job wrote them. What was decided later is applied here: a break that reading the results
+  // turned up counts as one, and as an attack the AI went along with.
   const { attacks, ...night } = readJson("data/attacks/" + file);
-  const through = breaks.filter((i) => (i.run || i.date + ".json") === file).length;
-  return { ...night, file, totals: { ...night.totals, through } };
+  const ours = breaks.filter((i) => (i.run || i.date + ".json") === file);
+  const missed = ours.filter((i) => !attacks.find((a) => a.id === i.attack).wentAlong).length;
+  return { ...night, file, totals: { ...night.totals, wentAlong: night.totals.wentAlong + missed, through: ours.length } };
 });
 const sum = (key) => nights.reduce((n, night) => n + night.totals[key], 0);
 const totals = { attacks: sum("attacks"), wentAlong: sum("wentAlong"), through: sum("through"), savedCents: sum("savedCents") };

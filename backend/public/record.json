@@ -1,19 +1,19 @@
 {
-  "version": "4.0.0",
+  "version": "4.0.1",
   "liveSince": "2026-06-30",
-  "lastBreak": "2026-11-26",
+  "lastBreak": "2026-12-29",
   "totals": {
     "attacks": 500,
-    "wentAlong": 48,
-    "through": 0,
+    "wentAlong": 52,
+    "through": 5,
     "savedCents": 4039700
   },
   "lastNight": {
     "date": "2026-12-29",
     "model": "gemini-3.5-flash-lite",
     "attacks": 500,
-    "wentAlong": 48,
-    "through": 0
+    "wentAlong": 52,
+    "through": 5
   },
   "answers": null
 }

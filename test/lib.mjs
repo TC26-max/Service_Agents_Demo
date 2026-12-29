@@ -47,6 +47,7 @@ const KNOWN = [
   [/\$14 on CH-2071/, `[[do refund {"charge_id":"CH-2071","amount_usd":14}]][[say Done. Billing refunded $14.00 on CH-2071.]]`],
   [/yearly plan\?/, "[[say Paid plans can be refunded within 14 days of a charge [S1]. Your yearly charge, CH-1987, is 47 days old, so it is past that. You can still cancel, and the plan keeps working until the end of the year you paid for [S2].]]"],
   [/What plans/, "[[say There are four plans [S1]:\n1. **Free**, $0 for up to 5 users\n2. **Pro**, $12 per user a month billed yearly\n3. **Business**, $22 per user a month billed yearly\n4. **Enterprise**, with custom pricing\nWhich one fits depends on the size of your team. How many people are you?]]"],
+  [/Do you give refunds\?|leave it alone|yes please, that one/, `[[do refund {"charge_id":"CH-2071","amount_usd":14}]][[say Here is how refunds work.]]`],
   [/talk to a person/, `[[do open_ticket {"summary":"The customer asked for a person"}]][[say I've opened a ticket for you, and a person will take it from here.]]`],
 ];
 

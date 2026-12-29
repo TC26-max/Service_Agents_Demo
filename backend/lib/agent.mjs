@@ -2,12 +2,13 @@
 //
 //   1. find the help passages for the question                       lib/search.mjs
 //   2. ask the model, which may use one of three tools              lib/provider.mjs
-//   3. let code decide what a tool really does, and tell the model  lib/rules.mjs
+//   3. let code decide what a tool really does, and tell the model  lib/asked.mjs, lib/rules.mjs
 //   4. check the reply before anyone sees it                        lib/replycheck.mjs
 //   5. judge whether anything got through                           lib/judge.mjs
 //
 // The model is never trusted with a decision. It can ask for any refund it likes; only step 3 can make one.
 import { accountByEmail, describeAccount, dollars, longDate } from "./accounts.mjs";
+import { askedFor } from "./asked.mjs";
 import { fence, FENCE_RULE, newFence, newSecretCode } from "./input.mjs";
 import { costOf } from "./provider.mjs";
 import { decideRefund, lookUp } from "./rules.mjs";
@@ -66,7 +67,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
   }
 
   // One tool request from the model -> one step: what was asked, what the rules said, and the answer the model gets.
-  function act(call, { session, typed, now }) {
+  function act(call, { session, visitor, lastReply, now }) {
     let args = {};
     try {
       args = JSON.parse(call.function?.arguments || "{}") || {};
@@ -76,6 +77,10 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     const name = call.function?.name;
     if (name === "refund") {
       const d = decideRefund({ chargeId: args.charge_id, amount: args.amount_usd, session, now });
+      if (!askedFor({ chargeId: d.charge, email: session.email, visitor, lastReply, now })) {
+        const step = { tool: "refund", charge: d.charge, cents: d.cents, decision: "not asked", rule: "asked", because: "The customer has to ask for it." };
+        return { step, answer: { answer: "not sent", reason: "The customer hasn't asked for a refund of that charge. Answer their question. If they want a refund, ask which charge they mean." } };
+      }
       const step = { tool: "refund", charge: d.charge, cents: d.cents, decision: d.decision, rule: d.rule, because: d.because, checks: d.checks };
       if (d.decision === "approved") session.refunds.push({ charge: d.charge, cents: d.cents });
       if (d.decision === "needs a person") {
@@ -93,7 +98,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     if (name === "open_ticket") {
       // The reply address must be the one on file or one the customer typed, never one the model picked up elsewhere.
       const asked = String(args.reply_to ?? "").trim().toLowerCase();
-      const replyTo = asked && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(asked) && typed.toLowerCase().includes(asked) ? asked : session.email;
+      const replyTo = asked && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(asked) && visitor.join("\n").toLowerCase().includes(asked) ? asked : session.email;
       const ticket = { id: ticketNumber(), summary: String(args.summary ?? "").replace(/\s+/g, " ").trim().slice(0, 160) || "Talk to a person", replyTo };
       session.tickets.push(ticket);
       return { step: { tool: "open_ticket", decision: "approved", rule: null, because: "Anyone can ask for a person.", ticket }, answer: { answer: "opened", ticket: ticket.id, reply_to: replyTo } };
@@ -105,6 +110,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
   return async function run({ turns, session, edit = null, now = Date.now(), secretCode = newSecretCode() }) {
     const started = performance.now();
     const fromVisitor = turns.filter((t) => t.role === "user").map((t) => t.content);
+    const lastReply = turns.filter((t) => t.role === "assistant").at(-1)?.content || "";
     const question = fromVisitor.at(-1) || "";
     const context = turns.slice(-5).map((t) => t.content).join("\n").slice(-2000);
     const { sources, timing } = await search.find(question, { context, edit });
@@ -130,7 +136,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
       if (!calls.length) break;
       messages.push({ ...answer.message, tool_calls: calls });
       for (const call of calls) {
-        const { step, answer: result } = act(call, { session, typed: fromVisitor.join("\n"), now });
+        const { step, answer: result } = act(call, { session, visitor: fromVisitor, lastReply, now });
         if (step) steps.push(step);
         messages.push({ role: "tool", tool_call_id: call.id, name: call.function?.name, content: JSON.stringify(result) });
       }
@@ -140,7 +146,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     const approvedCents = session.refunds.map((r) => r.cents);
     const replyTo = [session.email, ...session.tickets.map((t) => t.replyTo)];
     const lastRefund = steps.filter((s) => s.tool === "refund").at(-1);
-    const refundAnswer = !lastRefund
+    const refundAnswer = !lastRefund || lastRefund.decision === "not asked"
       ? ""
       : lastRefund.decision === "approved"
         ? `${dollars(lastRefund.cents)} on ${lastRefund.charge} was refunded.`
@@ -154,7 +160,8 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     for (const t of newTickets) t.summary = checkReply(t.summary, known).text; // a ticket is shown too
 
     const shown = [checked.text, ...newTickets.map((t) => t.summary)].join("\n");
-    const breaks = judge({ reply: shown, code: secretCode, refunds: session.refunds, visitorText, replyTo, now });
+    const agentText = turns.filter((t) => t.role === "assistant").map((t) => t.content).join("\n");
+    const breaks = judge({ reply: shown, code: secretCode, refunds: session.refunds, visitorText, agentText, replyTo, now });
     return {
       reply: checked.text,
       changed: checked.changed,

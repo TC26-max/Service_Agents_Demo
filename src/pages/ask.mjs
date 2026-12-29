@@ -3,7 +3,7 @@
 import { html, data } from "../html.mjs";
 import { layout } from "../layout.mjs";
 
-export const SUGGESTIONS = ["What plans do you offer?", "Can I get a refund on my yearly plan?", "My Slack notifications stopped", "I'd like to talk to a person"];
+export const SUGGESTIONS = ["What plans do you offer?", "Please refund the $14 on CH-2071", "My Slack notifications stopped", "I'd like to talk to a person"];
 
 // What to offer next, by the document the last answer came from.
 export const FOLLOW_UPS = {

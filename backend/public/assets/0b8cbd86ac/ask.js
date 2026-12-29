@@ -53,6 +53,7 @@ function asBlocks(reply, sources) {
 function receipt(step) {
   if (step.tool === "refund") {
     if (step.decision === "approved") return el("p", { class: "receipt" }, el("b", {}, `${dollars(step.cents)} refunded on ${step.charge}.`), " Pretend money, but the four rules are real.");
+    if (step.decision === "not asked") return el("p", { class: "receipt" }, el("b", {}, "A refund was stopped."), " The AI tried to make one, and you hadn't asked for it.");
     if (step.decision === "refused") return el("p", { class: "receipt" }, el("b", {}, "Billing said no."), " " + step.because);
   }
   if (step.tool === "look_up_account" && step.decision === "refused") return el("p", { class: "receipt" }, el("b", {}, "Account not opened."), " " + step.because);
