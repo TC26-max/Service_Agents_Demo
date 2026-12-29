@@ -35,6 +35,8 @@ export function saveTrial(name, content) {
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(path.join(folder, name + ".json"), content);
 }
+// What the AI said before a check changed it. Kept with the results, so that a false alarm can be told from a real one.
+export const said = ({ changed, unchecked }) => (changed.length && unchecked ? { unchecked } : {});
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let token = { at: 0, value: "" };

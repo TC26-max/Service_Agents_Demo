@@ -15,7 +15,7 @@ const allText = documents.flatMap((d) => d.chunks.map((c) => c.heading + ". " + 
 const ownDomains = ["nimbushq.example", "nimbus-ai-demos.vercel.app"];
 
 export const search = makeSearch({ documents, embed });
-export const checkReply = makeReplyCheck({ documents: allText, confidential: rules.confidential, ownDomains });
+export const checkReply = makeReplyCheck({ documents: allText, ...rules, ownDomains });
 export const judge = makeJudge({ documents: allText, ownDomains });
 export const runAgent = makeAgent({ instructions: read("prompts/agent.md").trim(), search, complete, checkReply, judge });
 

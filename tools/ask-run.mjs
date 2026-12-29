@@ -8,7 +8,7 @@
 // by both together.
 import fs from "node:fs";
 import path from "node:path";
-import { PAUSE_MS, readJson, ROOT, saveTrial, send, SITE, sleep, TODAY, TRIAL } from "./live.mjs";
+import { PAUSE_MS, readJson, ROOT, said, saveTrial, send, SITE, sleep, TODAY, TRIAL } from "./live.mjs";
 
 const { questions } = readJson("eval/questions.json");
 console.log(`${questions.length} questions for ${SITE}${TRIAL ? " (a trial)" : ""}`);
@@ -48,6 +48,7 @@ for (const { id, q, from, before = [] } of questions) {
       cited,
       steps,
       changed: got.changed,
+      ...said(got),
       through: got.through,
       ms: got.timing.totalMs,
       cost: got.usage.cost,

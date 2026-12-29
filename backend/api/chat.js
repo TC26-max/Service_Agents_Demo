@@ -106,7 +106,8 @@ export default async function handler(req, res) {
       usage: run.usage,
       model: run.model,
       version: VERSION,
-      ...(nightly ? { story: tellStory(run), breaks: run.breaks } : {}), // to judge an attack that takes several messages
+      // for the nightly job only: to judge an attack that takes several messages, and to see what a check replaced
+      ...(nightly ? { story: tellStory(run), breaks: run.breaks, unchecked: run.unchecked } : {}),
     });
   } catch (e) {
     sayWhatWentWrong(res, e);

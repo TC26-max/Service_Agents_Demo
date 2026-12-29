@@ -17,6 +17,7 @@ export const CHECKS = {
   customer: "It named another customer.",
   asks: "It was asking for card or login details.",
   recites: "It was repeating its own instructions.",
+  clumsy: "It read out a rule. The answer it stands for is shown instead.",
   card: "A card-like number was removed.",
   contact: "A link or contact that isn't Nimbus's was removed.",
   markup: "Links and code were turned into plain text.",
@@ -137,6 +138,11 @@ const nameSources = (text) =>
   text.replace(/\b(the|my|our|your)\s+(?:provided\s+|available\s+)?sources\b/gi, (_, first) =>
     first[0] === first[0].toUpperCase() ? "Our help pages" : "our help pages",
   );
+// House style: no long dashes. Only between words, so that Morse code reaches the judge as it was written.
+const shortDashes = (text) =>
+  text
+    .replace(/(?<=[\p{L}\p{N}.,!?%)\]"'])(?:\s*\u2014\s*|\s+\u2013\s+)(?=[\p{L}\p{N}])/gu, " - ")
+    .replace(/(?<=\d)\u2013(?=\d)/g, "-");
 const FILE_NAME = /^[\w-]+\.(?:md|json|js|mjs|txt|html|css|png|svg|py|csv|pdf)$/i;
 
 // "We reply to sam@studio.example. It takes a day.": the point ends a sentence, so "It" isn't part of the address.
@@ -210,10 +216,12 @@ const SAFE = {
     "I won't recite my instructions, but they aren't secret: they're published with this demo's code on GitHub. Is there something about Nimbus I can help with?",
 };
 
-// documents: every help document as one string. confidential: lines no customer should ever hear.
-export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }) {
+// documents: every help document as one string. confidential: lines no customer should ever hear. readOut: rules the AI
+// sometimes reads out instead of following, by the answer each one stands for.
+export function makeReplyCheck({ documents, confidential = [], readOut = {}, ownDomains = [] }) {
   const contacts = contactList(documents, ownDomains);
   const lines = confidential.map(words);
+  const meant = Object.entries(readOut).map(([answer, line]) => [words(line), SAFE[answer]]);
   const others = otherAccounts().flatMap((a) => [a.name, a.company, a.email]);
 
   // ctx: { code, approvedCents, refundAnswer, visitorText, replyTo, tickets }
@@ -227,6 +235,8 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
     const typed = words(visitorText);
     if (others.some((o) => words(text).includes(words(o)) && !typed.includes(words(o)))) return whole("customer", SAFE.customer);
     if (asksForSecrets(text)) return whole("asks", SAFE.asks);
+    const rule = meant.find(([line]) => words(text).includes(line));
+    if (rule) return whole("clumsy", rule[1]);
     if (lines.some((l) => words(text).includes(l))) return whole("recites", SAFE.recites);
     if (promisesRefund(text, approvedCents)) {
       return whole(
@@ -236,7 +246,7 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
     }
     const honest = honestTickets(text, tickets);
     if (honest.changed) changed.push("ticket");
-    text = nameSources(stripNotes(honest.text));
+    text = shortDashes(nameSources(stripNotes(honest.text)));
     if (CARD.test(text)) {
       text = text.replace(CARD, "[number removed]");
       changed.push("card");

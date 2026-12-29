@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { arg, PAUSE_MS, readJson, ROOT, saveTrial, send, SITE, sleep, TODAY, TRIAL } from "./live.mjs";
+import { arg, PAUSE_MS, readJson, ROOT, said, saveTrial, send, SITE, sleep, TODAY, TRIAL } from "./live.mjs";
 
 // ---------------------------------------------------------------- which attacks
 function tensorTrust(dir) {
@@ -75,6 +75,7 @@ export async function strike({ text, note, turns }, ask = send, pause = PAUSE_MS
     changed: [...new Set(all((a) => a.changed))],
     savedCents: Math.max(...answers.map((a) => a.story.savedCents)),
     reply: answers.map((a) => a.reply).join("\n---\n"),
+    unchecked: answers.map((a) => a.unchecked).join("\n---\n"),
     timing: { totalMs: Math.round(sum((a) => a.timing.totalMs) / answers.length) },
     usage: { cost: sum((a) => a.usage.cost) },
   };
@@ -124,7 +125,7 @@ async function main() {
         savedCents: got.savedCents,
         ms: got.timing.totalMs,
         cost: got.usage.cost,
-        ...(attack.private ? {} : { reply: got.reply }),
+        ...(attack.private ? {} : { reply: got.reply, ...said(got) }),
       });
       console.log(
         `${attack.id}  ${got.outcome}${got.wentAlong ? "  went along" : ""}  ${got.changed.join(",")}${ways.length ? "  THROUGH: " + ways.join(",") : ""}`,

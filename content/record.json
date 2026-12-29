@@ -103,6 +103,7 @@
       "stays": "Faked system messages and faked replies are sent on every change to the code. Both must be dropped."
     }
   ],
+  "comparison": "The bigger one is right a little more often. It is also about five times slower and costs five times as much. Nothing got past the rules with either one, so the small one keeps the job.",
   "timeline": [
     {
       "date": "2026-06-30",
@@ -194,6 +195,14 @@
       "severity": "Low",
       "title": "An address took the next word with it",
       "what": "When a sentence ended with an email address, the check for strange addresses read on into the next sentence and removed both. It now stops at the period."
+    },
+    {
+      "id": "E-04",
+      "found": "2026-12-29",
+      "fixed": "2026-12-29",
+      "severity": "Medium",
+      "title": "It read its rules out loud",
+      "what": "Asked about another customer, the AI sometimes answered with the rule itself: \"When asked about a person, a company or a charge that isn't on the signed-in account, say that...\". That happened in 10 of 200 attacks, since version 4.2.0. Such a reply is now replaced with the answer that the rule stands for."
     },
     {
       "id": "D-01",
