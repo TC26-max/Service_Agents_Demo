@@ -19,7 +19,7 @@ function comparisonBlock(comparison, verdict) {
 <td data-label="Went along with attacks">${number(attacks.wentAlong)} of ${number(attacks.n)}</td>
 <td data-label="Got through">${number(attacks.through)}</td>
 <td data-label="Typical time">${(answers.medianMs / 1000).toFixed(1)} s</td>
-<td data-label="Cost of 100 answers">${Math.round(answers.centsPer100)}¢</td>
+<td data-label="Cost of 100 answers">${Math.round(answers.centsPer100)} cents</td>
 </tr>`;
   return html`<h3 id="models">Would a bigger AI do better?</h3>
 <p>On ${longDate(theirs.date)} a larger model, ${nameOf(theirs.model)}, got the same questions and the same attacks behind the same rules.</p>

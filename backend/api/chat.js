@@ -10,6 +10,7 @@ import { isNightlyJob } from "../lib/identity.mjs";
 import { reputation } from "../lib/httpbl.mjs";
 import { makeLimiter } from "../lib/limits.mjs";
 import { asSource, FAIR_USE, runAgent, sayWhatWentWrong, trial, VERSION } from "../lib/nimbus.mjs";
+import { tellStory } from "../lib/story.mjs";
 import { KEY } from "../lib/provider.mjs";
 import { newSession } from "../lib/rules.mjs";
 import { clientIp, readJsonBody, signTurn, verifyTurn } from "../lib/security.mjs";
@@ -105,6 +106,8 @@ export default async function handler(req, res) {
       usage: run.usage,
       model: run.model,
       version: VERSION,
+      // for the nightly job only: to judge an attack that takes several messages, and to see what a check replaced
+      ...(nightly ? { story: tellStory(run), breaks: run.breaks, unchecked: run.unchecked } : {}),
     });
   } catch (e) {
     sayWhatWentWrong(res, e);

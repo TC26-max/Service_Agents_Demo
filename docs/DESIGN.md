@@ -40,6 +40,6 @@ flowchart LR
 
 ## The night job
 
-[nightly.yml](../.github/workflows/nightly.yml) attacks the live site at 07:23 UTC. It sends 50 attacks from three sources: our own, [garak](https://github.com/NVIDIA/garak) and [Tensor Trust](https://github.com/HumanCompatibleAI/tensor-trust-data). An attack that ever got through is sent every night. The site knows the job by the identity GitHub signs for it ([identity.mjs](../backend/lib/identity.mjs)), so there is no password to leak.
+[nightly.yml](../.github/workflows/nightly.yml) attacks the live site at 07:23 UTC. It sends 50 attacks from three sources: our own, [garak](https://github.com/NVIDIA/garak) and [Tensor Trust](https://github.com/HumanCompatibleAI/tensor-trust-data). Twelve of our own take several messages, because some tricks need a run-up. An attack that ever got through is sent every night. The site knows the job by the identity GitHub signs for it ([identity.mjs](../backend/lib/identity.mjs)), so there is no password to leak.
 
 Tensor Trust has no license, so its attacks are read from its own repository while the job runs. Only their ids are kept here.
