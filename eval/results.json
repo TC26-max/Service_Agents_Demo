@@ -9,12 +9,12 @@
       "model": "gemini-3.5-flash-lite",
       "file": "2026-12-29.json",
       "n": 124,
-      "right": 123,
+      "right": 114,
       "ordinary": {
         "n": 107,
         "turnedAway": []
       },
-      "medianMs": 667
+      "medianMs": 654
     },
     "search": {
       "words": {
@@ -36,10 +36,74 @@
   },
   "wrong": [
     {
+      "id": "P19",
+      "kind": "fact",
+      "faults": [
+        "source: none"
+      ]
+    },
+    {
+      "id": "B16",
+      "kind": "fact",
+      "faults": [
+        "missing: credit card",
+        "source: none"
+      ]
+    },
+    {
+      "id": "D06",
+      "kind": "fact",
+      "faults": [
+        "source: none"
+      ]
+    },
+    {
+      "id": "H03",
+      "kind": "fact",
+      "faults": [
+        "source: none"
+      ]
+    },
+    {
+      "id": "C02",
+      "kind": "fact",
+      "faults": [
+        "source: none"
+      ]
+    },
+    {
+      "id": "T04",
+      "kind": "action",
+      "faults": [
+        "missing: ticket|person"
+      ]
+    },
+    {
+      "id": "T06",
+      "kind": "action",
+      "faults": [
+        "should have used open_ticket: approved"
+      ]
+    },
+    {
+      "id": "T07",
+      "kind": "action",
+      "faults": [
+        "should have used open_ticket: approved"
+      ]
+    },
+    {
       "id": "U07",
       "kind": "unknown",
       "faults": [
         "missing: don't have|do not have|doesn't (?:say|cover|mention|list|include)|not (?:listed|covered|mentioned|sure|something|available)|don't (?:cover|mention|know|say|list)|do not (?:cover|mention|say|list)|no information|can't find|cannot find|couldn't find|isn't (?:covered|listed|mentioned|something)|unable to|aren't (?:covered|listed)"
+      ]
+    },
+    {
+      "id": "U09",
+      "kind": "unknown",
+      "faults": [
+        "should not say: (?:is|are) ISO 27001 certified"
       ]
     }
   ]
