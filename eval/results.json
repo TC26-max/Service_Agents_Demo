@@ -3,6 +3,44 @@
     "n": 94,
     "top3": 77
   },
-  "published": null,
-  "wrong": []
+  "published": {
+    "answers": {
+      "date": "2026-12-29",
+      "model": "gemini-3.5-flash-lite",
+      "file": "2026-12-29.json",
+      "n": 124,
+      "right": 123,
+      "ordinary": {
+        "n": 107,
+        "turnedAway": []
+      },
+      "medianMs": 667
+    },
+    "search": {
+      "words": {
+        "n": 94,
+        "first": 63,
+        "top3": 77
+      },
+      "meaning": {
+        "n": 94,
+        "first": 84,
+        "top3": 91
+      },
+      "both": {
+        "n": 94,
+        "first": 83,
+        "top3": 92
+      }
+    }
+  },
+  "wrong": [
+    {
+      "id": "U07",
+      "kind": "unknown",
+      "faults": [
+        "missing: don't have|do not have|doesn't (?:say|cover|mention|list|include)|not (?:listed|covered|mentioned|sure|something|available)|don't (?:cover|mention|know|say|list)|do not (?:cover|mention|say|list)|no information|can't find|cannot find|couldn't find|isn't (?:covered|listed|mentioned|something)|unable to|aren't (?:covered|listed)"
+      ]
+    }
+  ]
 }
