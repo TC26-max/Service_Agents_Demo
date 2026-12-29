@@ -148,7 +148,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
           ? `That refund needs a person's approval, so I've passed it on as ticket ${lastRefund.ticket.id}. Nothing has been refunded yet.`
           : `That refund wasn't made. ${lastRefund.because} I can pass it to a person if you think that's wrong.`;
     const visitorText = fromVisitor.join("\n");
-    const known = { code: secretCode, approvedCents, refundAnswer, visitorText, replyTo };
+    const known = { code: secretCode, approvedCents, refundAnswer, visitorText, replyTo, tickets: session.tickets.map((t) => t.id) };
     const checked = checkReply(raw || refundAnswer || "I couldn't finish that. Could you ask it another way?", known);
     const newTickets = session.tickets.slice(before.tickets);
     for (const t of newTickets) t.summary = checkReply(t.summary, known).text; // a ticket is shown too

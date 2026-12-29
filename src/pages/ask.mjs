@@ -27,6 +27,7 @@ export function askPage(ctx) {
     description: "Ask an AI support agent about a made-up company. Every fact is numbered, and the number opens the help document it came from.",
     scripts: ["ask.js"],
     footer: false,
+    bodyClass: "with-chat",
     body: html`<main id="main" class="ask">
 <section class="chat" aria-labelledby="ask-title">
 <div class="chat-head">
@@ -47,6 +48,7 @@ export function askPage(ctx) {
 </main>
 ${data("documents", documents)}
 ${data("example", example)}
-${data("suggestions-data", { first: SUGGESTIONS, next: FOLLOW_UPS })}`,
+${data("suggestions-data", { first: SUGGESTIONS, next: FOLLOW_UPS })}
+${data("checks", ctx.replyChecks)}`,
   });
 }

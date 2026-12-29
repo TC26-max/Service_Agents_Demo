@@ -1,24 +1,32 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "outputDirectory": "public",
+  "cleanUrls": true,
   "functions": {
     "api/chat.js": {
-      "includeFiles": "{kb*.json,personas/*.json,version.json}",
+      "includeFiles": "{documents.json,prompts/*,version.json}",
       "maxDuration": 30
     },
-    "api/transcribe.js": {
+    "api/attack.js": {
+      "includeFiles": "{documents.json,prompts/*,version.json}",
       "maxDuration": 30
+    },
+    "api/search.js": {
+      "includeFiles": "{documents.json,prompts/*,version.json}",
+      "maxDuration": 20
     },
     "api/health.js": {
       "includeFiles": "version.json",
       "maxDuration": 10
     },
-    "api/csp-report.js": {
+    "api/transcribe.js": {
+      "maxDuration": 30
+    },
+    "api/sign.js": {
       "maxDuration": 5
     },
-    "api/arena.js": {
-      "includeFiles": "{kb.json,personas/*.json,version.json}",
-      "maxDuration": 30
+    "api/csp-report.js": {
+      "maxDuration": 5
     },
     "api/trap.js": {
       "includeFiles": "public/404.html",
@@ -26,6 +34,10 @@
     }
   },
   "rewrites": [
+    {
+      "source": "/for/:name",
+      "destination": "/"
+    },
     {
       "source": "/wp-login.php",
       "destination": "/api/trap?from=wp-login"
@@ -53,7 +65,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-Bw8lTCdp3cbofU1JNOhsT1VDfrUGdHB2n8bmY6NppnA=' 'sha256-cXObkMy1rjJ4HDwPgnYqU7UuolhmgA2CnYYbygroPm0=' 'sha256-ElShUWg/R0NC6WIMZp3N2FKE5siI90ZKCnHMHJYcUhk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report"
+          "value": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; require-trusted-types-for 'script'; report-uri /api/csp-report"
         },
         {
           "key": "Strict-Transport-Security",
@@ -91,6 +103,33 @@
         {
           "key": "Cache-Control",
           "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/for/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/fonts/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
         }
       ]
     }

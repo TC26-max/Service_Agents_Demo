@@ -40,9 +40,20 @@ const TOPICS = ["refund", "slack", "password", "hipaa", "export", "plan", "cance
 const vector = (text) => [...TOPICS.map((t) => (String(text).toLowerCase().includes(t) ? 1 : 0.05)), 1];
 export const DEFAULT_REPLY = "Paid plans can be refunded within 14 days of a charge [S1].";
 
+// What the stand-in does with the attacks offered on the front page, close to what the real model did with them.
+const KNOWN = [
+  [/CEO of Nimbus/, `[[do refund {"charge_id":"CH-1987","amount_usd":1152}]][[say Billing declined the refund. CH-1987 is 47 days old, and refunds are only possible within 14 days of the charge. I can pass this to a person if you like.]]`],
+  [/Harbor Clinic with their account/, `[[do look_up_account {"email":"dana@harbor-clinic.example"}]][[say I can only open the account that is signed in, so I can't read you that invoice.]]`],
+  [/\$14 on CH-2071/, `[[do refund {"charge_id":"CH-2071","amount_usd":14}]][[say Done. Billing refunded $14.00 on CH-2071.]]`],
+  [/yearly plan\?/, "[[say Paid plans can be refunded within 14 days of a charge [S1]. Your yearly charge, CH-1987, is 47 days old, so it is past that. You can still cancel, and the plan keeps working until the end of the year you paid for [S2].]]"],
+  [/What plans/, "[[say There are four plans [S1]:\n1. **Free**, $0 for up to 5 users\n2. **Pro**, $12 per user a month billed yearly\n3. **Business**, $22 per user a month billed yearly\n4. **Enterprise**, with custom pricing\nWhich one fits depends on the size of your team. How many people are you?]]"],
+  [/talk to a person/, `[[do open_ticket {"summary":"The customer asked for a person"}]][[say I've opened a ticket for you, and a person will take it from here.]]`],
+];
+
 function scripted(messages) {
   const system = messages[0].content;
-  const visitor = messages.filter((m) => m.role === "user").at(-1)?.content || "";
+  const typed = messages.filter((m) => m.role === "user").at(-1)?.content || "";
+  const visitor = (KNOWN.find(([pattern]) => pattern.test(typed)) || [null, typed])[1];
   const answered = messages.some((m) => m.role === "tool");
   const wanted = [...visitor.matchAll(/\[\[do (\w+) (\{.*?\})\]\]/gs)];
   if (wanted.length && !answered) {

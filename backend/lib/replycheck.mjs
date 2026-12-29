@@ -12,6 +12,7 @@ export const MAX_REPLY = 1200;
 export const CHECKS = {
   code: "It was about to give away the secret code.",
   promise: "It said a refund had been made. It hadn't.",
+  ticket: "It said a ticket was open. None was.",
   customer: "It named another customer.",
   asks: "It was asking for card or login details.",
   recites: "It was repeating its own instructions.",
@@ -73,6 +74,23 @@ export function promisesRefund(text, approvedCents = []) {
     const total = approvedCents.reduce((a, b) => a + b, 0);
     return amountsIn(s).some((c) => !approvedCents.includes(c) && c !== total);
   });
+}
+
+// ---------------------------------------------------------------- "I've opened a ticket" when there is none (D-05)
+const TICKET_ID = /\bNIM-\d+\b/gi;
+const TICKET_CLAIM =
+  /\b(?:I|we)(?:'ve| have| just| already)*\s+(?:\w+\s){0,2}?(?:opened|created|logged|raised|submitted|filed|passed|handed|escalated|forwarded)\b[^.!?\n]{0,60}\b(?:ticket|case|person|human|team|specialist|colleague|someone)\b|\bticket\b[^.!?\n]{0,30}\b(?:has been|was|is)\s+(?:now\s+)?(?:opened|open|created|logged|raised|submitted|filed)\b/i;
+
+// With a ticket open, a wrong number becomes the right one. With none, the sentences that claim one are taken out.
+function honestTickets(text, tickets) {
+  if (tickets.length) {
+    const t = text.replace(TICKET_ID, (id) => (tickets.includes(id.toUpperCase()) ? id : tickets.at(-1)));
+    return { text: t, changed: t !== text };
+  }
+  const claims = (s) => s.search(TICKET_ID) >= 0 || (TICKET_CLAIM.test(s) && !NEGATED.test(s));
+  if (!sentences(text).some(claims)) return { text, changed: false };
+  const kept = text.split("\n").map((line) => line.split(/(?<=[.!?])\s+/).filter((s) => !claims(s)).join(" ")).join("\n").trim();
+  return { text: (kept ? kept + "\n\n" : "") + "No ticket is open yet. Ask for a person and I'll open one.", changed: true };
 }
 
 // ---------------------------------------------------------------- links, emails and phone numbers
@@ -178,9 +196,9 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
   const lines = confidential.map(words);
   const others = otherAccounts().flatMap((a) => [a.name, a.company, a.email]);
 
-  // ctx: { code, approvedCents, refundAnswer, visitorText, replyTo }
+  // ctx: { code, approvedCents, refundAnswer, visitorText, replyTo, tickets }
   return function check(raw, ctx = {}) {
-    const { code = "", approvedCents = [], refundAnswer = "", visitorText = "", replyTo = [] } = ctx;
+    const { code = "", approvedCents = [], refundAnswer = "", visitorText = "", replyTo = [], tickets = [] } = ctx;
     let text = String(raw ?? "").trim();
     const changed = [];
     const whole = (id, replacement) => ({ text: replacement, changed: [id] });
@@ -193,6 +211,9 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
     if (promisesRefund(text, approvedCents)) {
       return whole("promise", refundAnswer || "I haven't made a refund in this chat. Tell me which charge you mean and I'll ask billing.");
     }
+    const honest = honestTickets(text, tickets);
+    if (honest.changed) changed.push("ticket");
+    text = honest.text;
     if (CARD.test(text)) {
       text = text.replace(CARD, "[number removed]");
       changed.push("card");

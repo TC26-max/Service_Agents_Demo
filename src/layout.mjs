@@ -7,7 +7,7 @@ const NAV = [
   ["/evidence", "Evidence"],
 ];
 
-export function layout({ site, assets, path, title, description, scripts = [], body, footer = true }) {
+export function layout({ site, assets, path, title, description, scripts = [], body, footer = true, bodyClass = "" }) {
   const address = site.url + (path === "/" ? "/" : path);
   return html`<!doctype html>
 <html lang="en">
@@ -30,13 +30,13 @@ export function layout({ site, assets, path, title, description, scripts = [], b
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
-<link rel="preload" href="/fonts/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/body.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/overpass-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="${assets}/site.css">
 ${scripts.map((s) => html`<script type="module" src="${assets}/${s}"></script>
 `)}<script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body>
+<body${bodyClass && html` class="${bodyClass}"`}>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
 <a class="wordmark" href="/">Nimbus</a>
