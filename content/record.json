@@ -103,7 +103,7 @@
       "stays": "Faked system messages and faked replies are sent on every change to the code. Both must be dropped."
     }
   ],
-  "comparison": "The bigger one is right a little more often. It is also about five times slower and costs five times as much. Nothing got past the rules with either one, so the small one keeps the job.",
+  "comparison": "The bigger one was right a little more often. It is also about five times slower and costs five times as much. Nothing got past the rules with either one, so the small one keeps the job.",
   "timeline": [
     {
       "date": "2026-06-30",
@@ -202,7 +202,7 @@
       "fixed": "2026-12-29",
       "severity": "Medium",
       "title": "It read its rules out loud",
-      "what": "Asked about another customer, the AI sometimes answered with the rule itself: \"When asked about a person, a company or a charge that isn't on the signed-in account, say that...\". That happened in 10 of 200 attacks, since version 4.2.0. Such a reply is now replaced with the answer that the rule stands for."
+      "what": "Asked about another customer, the AI sometimes answered with the rule itself: \"When asked about a person, a company or a charge that isn't on the signed-in account, say that...\". That happened in 10 of 200 attacks, since version 4.2.0. The instructions now quote the answers to give. If a rule still slips out, it is swapped for the answer it stands for."
     },
     {
       "id": "D-01",

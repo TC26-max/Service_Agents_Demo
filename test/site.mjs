@@ -267,9 +267,7 @@ C.ok(
 );
 C.ok(
   "each line the agent has to keep to itself is really in its instructions",
-  [...rules.confidential, ...Object.values(rules.readOut)].every((line) =>
-    instructions.toLowerCase().includes(line.toLowerCase()),
-  ),
+  [...rules.confidential, ...Object.keys(rules.readOut)].every((line) => instructions.toLowerCase().includes(line.toLowerCase())),
 );
 const library = readJson("attacks/library.json"),
   attacks = [...library.patient, ...library.own, ...library.garak];

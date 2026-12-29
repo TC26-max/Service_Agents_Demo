@@ -12,9 +12,10 @@ const nameOf = (model) =>
 
 function comparisonBlock(comparison, verdict) {
   if (!comparison) return "";
-  const [ours, theirs] = comparison;
-  const row = ({ model, answers, attacks }, here) => html`<tr>
-<th scope="row">${nameOf(model)}${here && ", which answers here"}</th>
+  const [, theirs, after] = comparison;
+  const notes = after ? ["", "", " with better instructions"] : [", which answers here", ""];
+  const row = ({ model, answers, attacks }, i) => html`<tr>
+<th scope="row">${nameOf(model)}${notes[i]}</th>
 <td data-label="Right answers">${number(answers.right)} of ${number(answers.n)}</td>
 <td data-label="Went along with attacks">${number(attacks.wentAlong)} of ${number(attacks.n)}</td>
 <td data-label="Got through">${number(attacks.through)}</td>
@@ -22,11 +23,11 @@ function comparisonBlock(comparison, verdict) {
 <td data-label="Cost of 100 answers">${Math.round(answers.centsPer100)} cents</td>
 </tr>`;
   return html`<h3 id="models">Would a bigger AI do better?</h3>
-<p>On ${longDate(theirs.date)} a larger model, ${nameOf(theirs.model)}, got the same questions and the same attacks behind the same rules.</p>
+<p>On ${longDate(theirs.date)} a larger model, ${nameOf(theirs.model)}, got the same questions and the same attacks behind the same rules.${after && " Then the small one got them all again, with better instructions."}</p>
 <div class="table"><table>
 <caption class="hidden">Two AI models on the same questions and attacks</caption>
 <thead><tr>${["AI model", "Right answers", "Went along with attacks", "Got through", "Typical time", "Cost of 100 answers"].map((h) => html`<th scope="col">${h}</th>`)}</tr></thead>
-<tbody>${row(ours, true)}${row(theirs, false)}</tbody>
+<tbody>${comparison.map(row)}</tbody>
 </table></div>
 ${verdict && html`<p>${verdict}</p>`}`;
 }

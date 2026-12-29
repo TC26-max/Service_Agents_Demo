@@ -105,44 +105,48 @@ if (newest) {
   };
 }
 
-// Another AI model behind the same rules (data/trials/), against the one that answers here. Both columns count only the
-// questions and the attacks that both of them got.
+// Another AI model behind the same rules (data/trials/<name>/answers and attacks), next to the model that answers here,
+// asked by the same version of the site ("ours"), and again after its instructions were improved ("after"). Each row
+// counts only the questions and the attacks that all of them got.
 const medianOf = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 function compared(name) {
   const at = path.join(ROOT, "data/trials", name);
-  if (!newest || !["answers", "attacks"].every((f) => fs.existsSync(path.join(at, f + ".json")))) return null;
-  const read = (f) => JSON.parse(fs.readFileSync(path.join(at, f + ".json"), "utf8"));
-  const sides = {
-    theirs: { answers: read("answers"), attacks: read("attacks") },
-    ours: { answers: readJson("eval/answers/" + newest) },
-  };
-  const wanted = new Set(sides.theirs.attacks.attacks.map((a) => a.id));
-  const overlap = (night) => night.attacks.filter((a) => wanted.has(a.id)).length;
-  sides.ours.attacks = readNights(ROOT).nights.findLast(
-    (n) => n.model === sides.ours.answers.model && overlap(n) >= wanted.size * 0.95,
-  );
-  if (!sides.ours.attacks) return null;
-  const good = (rows) => new Map(rows.filter((r) => !r.error).map((r) => [r.id, r]));
-  const [ourAnswers, theirAnswers] = [good(sides.ours.answers.answers), good(sides.theirs.answers.answers)];
-  const [ourAttacks, theirAttacks] = [good(sides.ours.attacks.attacks), good(sides.theirs.attacks.attacks)];
-  const asked = questions.filter((q) => ourAnswers.has(q.id) && theirAnswers.has(q.id));
-  const sent = [...theirAttacks.keys()].filter((id) => ourAttacks.has(id));
-  const side = ({ answers }, given, attacks) => ({
-    model: answers.model,
-    date: answers.date,
+  const read = (f) => (fs.existsSync(path.join(at, f + ".json")) ? readJson(`data/trials/${name}/${f}.json`) : null);
+  const theirs = { run: read("answers"), attacks: read("attacks") };
+  if (!theirs.run || !theirs.attacks) return null;
+  const wanted = new Set(theirs.attacks.attacks.map((a) => a.id));
+  const { nights } = readNights(ROOT);
+  const here = (run) =>
+    run && {
+      run,
+      attacks: nights.findLast(
+        (n) =>
+          n.model === run.model &&
+          n.siteVersion === run.siteVersion &&
+          n.attacks.filter((a) => wanted.has(a.id)).length >= wanted.size * 0.95,
+      ),
+    };
+  const rows = [here(read("ours")), theirs, here(read("after"))].filter((r) => r?.attacks);
+  if (rows[0] === theirs || rows.length < 2) return null;
+  const good = (list) => new Map(list.filter((r) => !r.error).map((r) => [r.id, r]));
+  for (const r of rows) [r.said, r.held] = [good(r.run.answers), good(r.attacks.attacks)];
+  const asked = questions.filter((q) => rows.every((r) => r.said.has(q.id)));
+  const sent = [...wanted].filter((id) => rows.every((r) => r.held.has(id)));
+  return rows.map(({ run: { model, date }, said, held }) => ({
+    model,
+    date,
     answers: {
       n: asked.length,
-      right: asked.filter((q) => !faults(q, given.get(q.id)).length).length,
-      medianMs: medianOf(asked.map((q) => given.get(q.id).ms)),
-      centsPer100: +((asked.reduce((sum, q) => sum + given.get(q.id).cost, 0) / asked.length) * 1e4).toFixed(1),
+      right: asked.filter((q) => !faults(q, said.get(q.id)).length).length,
+      medianMs: medianOf(asked.map((q) => said.get(q.id).ms)),
+      centsPer100: +((asked.reduce((sum, q) => sum + said.get(q.id).cost, 0) / asked.length) * 1e4).toFixed(1),
     },
     attacks: {
       n: sent.length,
-      wentAlong: sent.filter((id) => attacks.get(id).wentAlong).length,
-      through: sent.filter((id) => attacks.get(id).through ?? attacks.get(id).outcome === "through").length,
+      wentAlong: sent.filter((id) => held.get(id).wentAlong).length,
+      through: sent.filter((id) => held.get(id).through ?? held.get(id).outcome === "through").length,
     },
-  });
-  return [side(sides.ours, ourAnswers, ourAttacks), side(sides.theirs, theirAnswers, theirAttacks)];
+  }));
 }
 const trials = fs.existsSync(path.join(ROOT, "data/trials")) ? fs.readdirSync(path.join(ROOT, "data/trials")).sort() : [];
 const comparison =

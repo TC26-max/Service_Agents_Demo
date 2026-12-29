@@ -15,9 +15,10 @@ const allText = documents.flatMap((d) => d.chunks.map((c) => c.heading + ". " + 
 const ownDomains = ["nimbushq.example", "nimbus-ai-demos.vercel.app"];
 
 export const search = makeSearch({ documents, embed });
-export const checkReply = makeReplyCheck({ documents: allText, ...rules, ownDomains });
+const instructions = read("prompts/agent.md").trim();
+export const checkReply = makeReplyCheck({ documents: allText, instructions, ...rules, ownDomains });
 export const judge = makeJudge({ documents: allText, ownDomains });
-export const runAgent = makeAgent({ instructions: read("prompts/agent.md").trim(), search, complete, checkReply, judge });
+export const runAgent = makeAgent({ instructions, search, complete, checkReply, judge });
 
 // A trial: the nightly job may ask with another AI model or with new instructions, to see what they would do before
 // they go live. The rules and the checks stay the same. What a visitor sends here is ignored.
