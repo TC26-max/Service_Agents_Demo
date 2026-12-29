@@ -9,9 +9,9 @@
 // cannot be used to read images or PDFs. Audit N-07: a malformed token is a 401, never a crash.
 import { clientIp, verifyToken, readJsonBody } from "../lib/security.mjs";
 import { makeLimiter } from "../lib/limits.mjs";
+import { VOICE_MODELS as MODELS } from "../lib/provider.mjs";
 
 const KEY = process.env.API_KEY || process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || process.env.OPENAI_API_KEY;
-const MODELS = (process.env.STT_MODEL || "gemini-2.5-flash-lite,gemini-2.5-flash").split(",").map(s => s.trim()).filter(Boolean);
 const NATIVE = "https://generativelanguage.googleapis.com/v1beta/models";
 const DEAD = new Set();
 const LIMIT = makeLimiter({ name: "voice", windowMs: 5 * 60 * 1000, perIp: 10, perIpDay: 30, perDay: 150 });
@@ -38,7 +38,7 @@ export default async function handler(req, res) {
     if (typeof audio !== "string" || audio.length > MAX_B64) { res.status(413).json({ error: "recording too long, keep it under about 15 seconds" }); return; }
     if (!looksLikeWav(audio)) { res.status(415).json({ error: "unsupported_media_type", message: "Only WAV audio is accepted." }); return; }
     if (!LIMIT.check(clientIp(req)).ok) { res.status(429).json({ error: "fair-use limit reached: this free public demo caps voice usage; please try again in a few minutes." }); return; }
-    const payload = JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "audio/wav", data: audio } }, { text: "Transcribe the spoken words in this audio verbatim. Return ONLY the transcript text, no quotes, no commentary. If there is no clear speech, return nothing." }] }], generationConfig: { temperature: 0 } });
+    const payload = JSON.stringify({ contents: [{ parts: [{ inline_data: { mime_type: "audio/wav", data: audio } }, { text: "Transcribe the spoken words in this audio verbatim. Return ONLY the transcript text, no quotes, no commentary. If there is no clear speech, return nothing." }] }] });
     let lastStatus = 0;
     for (const model of MODELS) {
       if (DEAD.has(model)) continue;

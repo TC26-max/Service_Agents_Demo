@@ -26,7 +26,7 @@ Only `backend/public/` is published as static files (`outputDirectory: "public"`
 |---|---|---|
 | `API_KEY` | yes | Gemini API key. |
 | `PROVIDER` | yes | `gemini`. |
-| `CHAT_MODEL` | no | Comma list, round-robin. Default `gemini-2.5-flash`, which Google now serves only to existing users; `gemini-3.5-flash-lite` is Google's recommended replacement (audit N-13). Request bodies adapt to the model family. |
+| `CHAT_MODEL` | no | Comma list, round-robin. Default `gemini-3.5-flash-lite`. `ARENA_MODEL` sets the arena's model and follows this one when it is not set. |
 | `TOKEN_SECRET` | recommended | Secret for the short-lived voice token, separate from the provider key (audit N-22). Any long random string, for example the output of `openssl rand -hex 32`. Until it is set, the token secret is derived from `API_KEY` as in v3.0. Changing it only signs visitors' open pages out of voice for up to 15 minutes. |
 | `ARENA_ENABLED` | no | The Red Team Arena's kill switch: `0` turns it off (the page says so; everything else keeps working). On by default. |
 | `ARENA_MODEL` | no | The arena's model. Default `gemini-3.5-flash-lite` with the Gemini provider, so arena traffic never competes with the main bots for the same model quota; falls back to `CHAT_MODEL` if that model is unavailable on the key. |

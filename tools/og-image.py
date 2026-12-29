@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """tools/og-image.py: generates backend/public/og-image.png (1200x627) for link previews.
 
-Deterministic for a given version.json (no timestamps). Requires Pillow (pip install pillow) and the
+Deterministic: no timestamps and no version number, so the card cannot go out of date. Requires Pillow (pip install pillow) and the
 DejaVu fonts (present on most Linux images; on macOS: brew install --cask font-dejavu, or set FONT_DIR).
 Run from the repo root: python3 tools/og-image.py
 """
-import json, os, sys
+import os
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VERSION = json.load(open(os.path.join(ROOT, "version.json")))["version"]
 FONT_DIR = os.environ.get("FONT_DIR", "/usr/share/fonts/truetype/dejavu")
 W, H = 1200, 627
 ink = (15, 23, 42); white = (255, 255, 255); accent = (37, 99, 235); soft = (238, 243, 255)
@@ -29,7 +28,7 @@ cx, cy, s = 76, 78, 16
 d.polygon([(cx, cy - s), (cx + 5, cy - 5), (cx + s, cy), (cx + 5, cy + 5), (cx, cy + s), (cx - 5, cy + 5), (cx - s, cy), (cx - 5, cy - 5)], fill=(96, 165, 250))
 d.text((104, 58), "GROUNDED", font=font(30, True), fill=white)
 gw = tw("GROUNDED", font(30, True))
-d.text((104 + gw + 18, 66), "· live portfolio demonstration · v" + VERSION, font=font(22), fill=muted)
+d.text((104 + gw + 18, 66), "· live since June 2026", font=font(22), fill=muted)
 d.text((64, 150), "Provable ", font=font(62, True), fill=white)
 d.text((64 + tw("Provable ", font(62, True)), 150), "RAG.", font=font(62, True), fill=(96, 165, 250))
 d.text((64, 236), "Retrieval you can watch.", font=font(29), fill=light)
@@ -58,4 +57,4 @@ d.rounded_rectangle([bx0, sy, bx0 + tw(st, sf) + 36, sy + 42], 21, fill=soft); d
 d.text((bx0, cy1 - 46), "Click the citation: see the exact source.", font=font(21), fill=(91, 102, 119))
 out = os.path.join(ROOT, "backend", "public", "og-image.png")
 img.save(out, optimize=False)
-print("wrote", out, "for v" + VERSION)
+print("wrote", out)

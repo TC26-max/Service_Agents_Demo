@@ -1,7 +1,11 @@
 {
-  "version": "3.4.0",
-  "buildDate": "2026-11-27",
-  "sisterUrl": "https://github.com/TC26-max",
-  "sisterName": "Harlan & West IT Service Desk",
-  "_about": "Single source for the version stamp, the build date shown on the page, and the sister-project link. Bump version and buildDate together; build.mjs reads only this file so builds are deterministic."
+  "_about": "Single source for the version stamp, the dates, the author and the links shown on the page. Bump version and buildDate together. build.mjs reads only this file for them, so builds are deterministic.",
+  "version": "3.5.0",
+  "buildDate": "2026-12-28",
+  "liveSince": "2026-06-30",
+  "author": "Emilio Rigales",
+  "linkedin": "https://www.linkedin.com/in/emiliorigales",
+  "repo": "https://github.com/TC26-max/Service_Agents_Demo",
+  "trustCenter": "https://nimbus-trust-center.vercel.app",
+  "trustCenterName": "Nimbus Trust Center"
 }

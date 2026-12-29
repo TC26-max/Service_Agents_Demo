@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { issueToken, clientIp } from "../lib/security.mjs";
 import { makeLimiter } from "../lib/limits.mjs";
-import { canary, PROVIDER, CHAT_MODELS } from "../lib/provider.mjs";
+import { canary, PROVIDER, CHAT_MODELS, ARENA_MODEL, VOICE_MODELS, EMBED_MODEL } from "../lib/provider.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 let VERSION = "dev";
@@ -30,6 +30,7 @@ export default async function handler(req, res) {
     ok: keySet && (check ? check.ok : true), version: VERSION,
     provider: PROVIDER,
     model: CHAT_MODELS[0] || null,
+    models: { chat: CHAT_MODELS, arena: ARENA_MODEL || null, voice: VOICE_MODELS[0] || null, embeddings: EMBED_MODEL || null }, // v3.5: what the daily model watch checks
     streaming: true, retrieval: "hybrid",
     canary: check,
     token: keySet ? issueToken() : null,

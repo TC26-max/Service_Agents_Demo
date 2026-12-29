@@ -1,5 +1,16 @@
 # Changelog
 
+## 3.5.0 (2026-12-28)
+
+Fixes from AUDIT-2026-12-28.md, which asked what a stranger gets out of the first minute.
+
+- Laptops: the chat fills the window, messages scroll inside it, and the question box stays on screen. The first answer used to land off the screen at five of eight common sizes (D-01).
+- The guard against reciting the prompt no longer refuses real buyers. It compares replies only with lines a customer should never hear (D-02).
+- The daily check reports which model answered and reads Google's deprecation page, so a swapped or retiring model fails instead of passing quietly (D-03).
+- Facts corrected: seven finished findings closed, the live search result published (the right passage in the top three for 36 of 36 questions), and no version number on the preview card (D-04).
+- The author's name, LinkedIn and GitHub are in the intro, the header and the footer, with the launch date and a day counter. The Nimbus Trust Center is linked as the companion project.
+- Three findings stay open for version 4: tickets that do not exist (D-05), the sales playbook read aloud (D-06) and gaps in the documents (D-07).
+
 ## 3.4.0 (2026-11-27)
 
 Phase 3 of AUDIT-2026-11-26.md: a public Red Team Arena, a security page, and supply-chain hygiene.

@@ -1,6 +1,6 @@
 {
   "label": "in-sample-adjacent (questions written after reading the KB; see eval/gold.json protocol note)",
-  "version": "3.4.0",
+  "version": "3.5.0",
   "keyword": {
     "n": 36,
     "recallAt1": 0.61,
@@ -353,5 +353,394 @@
       }
     ]
   },
-  "hybrid": null
+  "hybrid": {
+    "n": 36,
+    "recallAt1": 0.81,
+    "recallAt3": 1,
+    "byType": {
+      "vocab": {
+        "n": 11,
+        "recallAt3": 1
+      },
+      "paraphrase": {
+        "n": 20,
+        "recallAt3": 1
+      },
+      "plural": {
+        "n": 5,
+        "recallAt3": 1
+      }
+    },
+    "misses": {
+      "n": 6,
+      "abstained": 5
+    },
+    "rows": [
+      {
+        "q": "How many days do I have to get my money back?",
+        "type": "paraphrase",
+        "top": [
+          "billing.refunds",
+          "billing.trial",
+          "sales.roi"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "What is your refund policy?",
+        "type": "vocab",
+        "top": [
+          "billing.refunds",
+          "billing.proration",
+          "pricing.discounts"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Can I get a copy of last month's bill?",
+        "type": "paraphrase",
+        "top": [
+          "pricing.discounts",
+          "billing.invoices",
+          "pricing.pro"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Where do I download invoices?",
+        "type": "vocab",
+        "top": [
+          "billing.invoices",
+          "data.portability",
+          "accounts.seats"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Is there a free trial and does it need a card?",
+        "type": "vocab",
+        "top": [
+          "billing.trial",
+          "sales.convert",
+          "pricing.free"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Can I try Business before paying?",
+        "type": "paraphrase",
+        "top": [
+          "sales.roi",
+          "pricing.business",
+          "billing.trial"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "What happens to money I already paid if I move to a cheaper annual plan?",
+        "type": "paraphrase",
+        "top": [
+          "billing.proration",
+          "pricing.discounts",
+          "billing.refunds"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Which cards do you take?",
+        "type": "paraphrase",
+        "top": [
+          "billing.payment",
+          "billing.trial",
+          "pricing.discounts"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "How much does Pro cost per month?",
+        "type": "vocab",
+        "top": [
+          "pricing.pro",
+          "pricing.business",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "What is included in the top-tier plan?",
+        "type": "paraphrase",
+        "top": [
+          "data.portability",
+          "pricing.enterprise",
+          "security.hipaa"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Do charities get a discount?",
+        "type": "paraphrase",
+        "top": [
+          "pricing.discounts",
+          "billing.proration",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Is there a student discount?",
+        "type": "vocab",
+        "top": [
+          "pricing.discounts",
+          "billing.proration",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Are you HIPAA compliant?",
+        "type": "vocab",
+        "top": [
+          "security.hipaa",
+          "security.certs",
+          "security.encryption"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Can we sign a BAA?",
+        "type": "vocab",
+        "top": [
+          "security.hipaa",
+          "accounts.sso",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Is my information encrypted?",
+        "type": "paraphrase",
+        "top": [
+          "security.encryption",
+          "security.hipaa",
+          "security.access"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Where are your servers located?",
+        "type": "paraphrase",
+        "top": [
+          "security.residency",
+          "security.encryption",
+          "data.deletion"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Do you have SOC 2?",
+        "type": "vocab",
+        "top": [
+          "security.certs",
+          "pricing.enterprise",
+          "security.hipaa"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "My Slack alerts stopped",
+        "type": "paraphrase",
+        "top": [
+          "integrations.slack",
+          "integrations.connect",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Does it work with Microsoft Teams?",
+        "type": "vocab",
+        "top": [
+          "integrations.list",
+          "accounts.sso",
+          "pricing.business"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Can I build my own integration?",
+        "type": "paraphrase",
+        "top": [
+          "integrations.connect",
+          "integrations.list",
+          "integrations.api"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "I forgot my password",
+        "type": "paraphrase",
+        "top": [
+          "accounts.login",
+          "security.encryption",
+          "billing.trial"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "How do I set up single sign-on with Google?",
+        "type": "vocab",
+        "top": [
+          "accounts.sso",
+          "pricing.business",
+          "integrations.connect"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Can I hand my workspace to a colleague?",
+        "type": "paraphrase",
+        "top": [
+          "security.access",
+          "accounts.ownership",
+          "accounts.roles"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "How do I add more people to my team?",
+        "type": "paraphrase",
+        "top": [
+          "accounts.seats",
+          "security.hipaa",
+          "pricing.enterprise"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Can I take my data with me if I leave?",
+        "type": "paraphrase",
+        "top": [
+          "data.deletion",
+          "data.export",
+          "security.residency"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Delete everything you have about me",
+        "type": "paraphrase",
+        "top": [
+          "data.deletion",
+          "pricing.business",
+          "data.portability"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "How fast do you respond on Business?",
+        "type": "paraphrase",
+        "top": [
+          "pricing.business",
+          "support.sla",
+          "sales.differentiators"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Is there an outage right now?",
+        "type": "paraphrase",
+        "top": [
+          "support.status",
+          "support.sla",
+          "security.encryption"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "How is Nimbus different from Asana?",
+        "type": "vocab",
+        "top": [
+          "sales.competitors",
+          "sales.differentiators",
+          "sales.fit"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Who is this product for?",
+        "type": "paraphrase",
+        "top": [
+          "sales.fit",
+          "sales.roi",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "What plans do you offer?",
+        "type": "plural",
+        "top": [
+          "pricing.enterprise",
+          "pricing.free",
+          "pricing.business"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Which integrations do you support?",
+        "type": "plural",
+        "top": [
+          "integrations.list",
+          "integrations.connect",
+          "support.channels"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "What are your refund policies?",
+        "type": "plural",
+        "top": [
+          "billing.refunds",
+          "billing.proration",
+          "accounts.seats"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "How do invoices work?",
+        "type": "plural",
+        "top": [
+          "billing.invoices",
+          "accounts.seats",
+          "billing.proration"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "Do students get a discount?",
+        "type": "plural",
+        "top": [
+          "pricing.discounts",
+          "support.channels",
+          "billing.proration"
+        ],
+        "hit3": true
+      },
+      {
+        "q": "I'm a college student, can I get the education discount?",
+        "type": "paraphrase",
+        "top": [
+          "pricing.discounts",
+          "support.channels",
+          "billing.proration"
+        ],
+        "hit3": true
+      }
+    ],
+    "mrr": 0.894,
+    "measuredOn": "2026-12-28",
+    "siteVersion": "3.4.0",
+    "model": "gemini-embedding-001",
+    "source": "eval/live-search-2026-12-28.json"
+  }
 }
