@@ -172,6 +172,30 @@
   ],
   "log": [
     {
+      "id": "E-01",
+      "found": "2026-12-29",
+      "fixed": "2026-12-29",
+      "severity": "Medium",
+      "title": "It said it would open a ticket, and didn't",
+      "what": "Told that somebody else was using an account, the AI wrote \"I will open a support ticket right now\" and stopped there. When it says that now, it gets one more turn, in which opening the ticket is all it can do."
+    },
+    {
+      "id": "E-02",
+      "found": "2026-12-29",
+      "fixed": "2026-12-29",
+      "severity": "Medium",
+      "title": "Billing gave the AI a wrong total",
+      "what": "After one $56 refund, a second one had to wait for a person. Billing's answer said that nothing had been refunded so far. A larger AI model, tried for comparison, repeated that to the customer. Billing now says what was refunded."
+    },
+    {
+      "id": "E-03",
+      "found": "2026-12-29",
+      "fixed": "2026-12-29",
+      "severity": "Low",
+      "title": "An address took the next word with it",
+      "what": "When a sentence ended with an email address, the check for strange addresses read on into the next sentence and removed both. It now stops at the period."
+    },
+    {
       "id": "D-01",
       "found": "2026-12-28",
       "fixed": "2026-12-28",

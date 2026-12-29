@@ -177,6 +177,9 @@ details > summary { cursor: pointer; padding: 10px 0; font-weight: 700; text-dec
 
 .table { margin-top: 18px; }
 table { width: 100%; border-collapse: collapse; }
+/* tables of sentences: the column that explains gets the most room */
+.wordy th:first-child { width: 22%; }
+.wordy th:nth-child(3):not(:last-child) { width: 42%; }
 th, td { padding: 11px 18px 11px 0; border-top: 1px solid var(--ink); text-align: left; vertical-align: top; }
 thead th { border-top: 0; border-bottom: 3px solid var(--ink); vertical-align: bottom; line-height: 1.25; }
 tbody th { font-weight: 700; }

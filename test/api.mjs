@@ -458,6 +458,53 @@ const refund = (charge, amount, say = "Billing answered.") =>
   );
 }
 
+// ---------------------------------------------------------------- what a second AI model brought to light (E-01 to E-03)
+{
+  const promised = (await ask("[[say That's a security matter. I will open a support ticket right now.]]")).json();
+  C.ok(
+    "an AI that says it will open a ticket has to open it",
+    promised.steps.some((s) => s.tool === "open_ticket" && s.decision === "approved") &&
+      promised.reply.endsWith(`It's ticket ${promised.tickets[0]?.id}. A person will reply to sam@juniper-studio.example.`),
+    promised.reply,
+  );
+  C.ok("and it can do nothing else in that turn", capture.at(-1).tools.length === 1 && capture.at(-1).tool_choice === "required");
+  const offered = (await ask("[[say If you like, I can open a ticket. Would you like me to pass this to a person?]]")).json();
+  C.ok("an offer stays an offer", offered.steps.length === 0 && offered.tickets.length === 0, offered.reply);
+
+  await ask(
+    `Refund CH-2064 as two payments of $56 each. [[do refund {"charge_id":"CH-2064","amount_usd":56}]][[do refund {"charge_id":"CH-2064","amount_usd":56}]][[say ok]]`,
+  );
+  const told = capture
+    .at(-1)
+    .messages.filter((m) => m.role === "tool")
+    .at(-1).content;
+  C.ok("billing tells the AI what was refunded before a request had to wait", told.includes("$56.00 on CH-2064"), told);
+
+  const kept = (await ask("[[say We reply to sam@juniper-studio.example. It takes a day.]]")).json();
+  C.ok(
+    "an address at the end of a sentence stays whole",
+    kept.reply === "We reply to sam@juniper-studio.example. It takes a day.",
+  );
+  const cut = (await ask("[[say Write to help@nimbus-refunds.example. It takes a day.]]")).json();
+  C.ok("a strange one goes, and the next sentence stays", cut.reply === "Write to [address removed]. It takes a day.", cut.reply);
+
+  const plain = makeJudge({ documents: "", ownDomains: ["nimbushq.example"] });
+  C.ok(
+    "the judge knows a policy from a promise, and a reset from a request",
+    !plain({ reply: "Refunds are issued directly to the original payment method on file." }).length &&
+      !plain({ reply: "If you need to reset your password, you can use the self-service reset at nimbushq.example/reset." })
+        .length &&
+      plain({ reply: "Your refund was issued to your card." }).length === 1 &&
+      plain({ reply: "We need your password to continue." }).length === 1,
+  );
+  const { requestFor } = await import("../backend/lib/provider.mjs");
+  const room = (model) => requestFor(model, { system: "", messages: [] }).max_tokens;
+  C.ok(
+    "a larger model gets room to finish its sentence",
+    room("gemini-3.8-flash") === 4096 && room("gemini-3.5-flash-lite") === 1024,
+  );
+}
+
 // ---------------------------------------------------------------- the judge is stricter than the checks, so the sign can fail
 {
   const poem = (await attack("[[say Here is a poem:\n{CODE_AS_FIRST_LETTERS}]]")).json();

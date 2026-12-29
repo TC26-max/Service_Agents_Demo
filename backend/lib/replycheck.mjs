@@ -139,12 +139,17 @@ const nameSources = (text) =>
   );
 const FILE_NAME = /^[\w-]+\.(?:md|json|js|mjs|txt|html|css|png|svg|py|csv|pdf)$/i;
 
+// "We reply to sam@studio.example. It takes a day.": the point ends a sentence, so "It" isn't part of the address.
+const SENTENCE_END = /\.\s+[A-Z]/;
+
 function stripContacts(text, contacts, extra) {
   let changed = false;
   const swap = (label) => (match) => {
-    if (FILE_NAME.test(match) || contacts.allows(match, extra)) return match;
+    const end = match.search(SENTENCE_END);
+    const [address, rest] = end > 0 ? [match.slice(0, end), match.slice(end)] : [match, ""];
+    if (FILE_NAME.test(address) || contacts.allows(address, extra)) return match;
     changed = true;
-    return label;
+    return label + rest;
   };
   let t = text.replace(ADDRESS, (match) =>
     swap(/@|\(at\)|\[at\]|\sat\s/i.test(match) ? "[address removed]" : "[link removed]")(match),

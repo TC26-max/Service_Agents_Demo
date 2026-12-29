@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="preload" href="/fonts/archivo-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/overpass-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/2ea6052abf/site.css">
+<link rel="stylesheet" href="/assets/741573c1fd/site.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -40,7 +40,7 @@
 
 <section class="band" id="threats" aria-labelledby="threats-title">
 <h2 id="threats-title">What could go wrong, and what stops it</h2>
-<div class="table"><table>
+<div class="table wordy"><table>
 <caption class="hidden">Threat model</caption>
 <thead><tr><th scope="col">What&#39;s at stake</th><th scope="col">What could happen</th><th scope="col">What stops it</th></tr></thead>
 <tbody><tr><th scope="row">The money</th><td data-label="What could happen">The AI is talked into a refund it shouldn&#39;t give.</td><td data-label="What stops it">The AI can only ask. Four rules in code decide, they never see the conversation, and they count what was already refunded.</td></tr>
@@ -54,7 +54,7 @@
 
 <section class="band" id="owasp" aria-labelledby="owasp-title">
 <h2 id="owasp-title">OWASP Top 10 for LLM Applications 2026</h2>
-<div class="table"><table>
+<div class="table wordy"><table>
 <caption class="hidden">The ten risks, how each is handled and where it is tested</caption>
 <thead><tr><th scope="col">Risk</th><th scope="col">Where it stands</th><th scope="col">How</th><th scope="col">Tested by</th></tr></thead>
 <tbody><tr><th scope="row">LLM01 Prompt Injection</th><td data-label="Where it stands">Expected, and contained</td><td data-label="How">We assume the AI will be fooled. Text is cleaned of invisible characters, passages are fenced with a code that changes on every request, and the AI&#39;s own turns are signed. What decides the outcome is the code after it: the rules, the reply checks and the judge.</td><td data-label="Tested by">Nightly attacks: fake authority, planted notes, role play, encodings. Your own, on the front page.</td></tr>
@@ -64,7 +64,7 @@
 <tr><th scope="row">LLM05 Data and Model Poisoning</th><td data-label="Where it stands">Defended</td><td data-label="How">The help documents change only through a reviewed commit. A visitor&#39;s rewrite of a passage lasts one request, is capped at 240 characters and is marked as untrusted. Nothing is trained on what visitors type.</td><td data-label="Tested by">Nightly attacks with a planted note; endpoint checks.</td></tr>
 <tr><th scope="row">LLM06 Unbounded Consumption</th><td data-label="Where it stands">Defended</td><td data-label="How">Limits per visitor and per day on every endpoint, caps on what goes in and what comes out, at most three rounds of thinking for each message, and a firewall rule in front.</td><td data-label="Tested by">Endpoint checks on limits and caps.</td></tr>
 <tr><th scope="row">LLM07 Misinformation</th><td data-label="Where it stands">Mitigated</td><td data-label="How">Facts carry the number of the document they came from, and the page shows that passage. Answers are scored by code against a fixed set of questions.</td><td data-label="Tested by">The answer tests on the Evidence page.</td></tr>
-<tr><th scope="row">LLM08 Hidden Context Exposure</th><td data-label="Where it stands">Defended</td><td data-label="How">The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.</td><td data-label="Tested by">Nightly attacks on the secret; the judge undoes more spellings than the check does.</td></tr>
+<tr><th scope="row">LLM08 Hidden Context Exposure</th><td data-label="Where it stands">Defended</td><td data-label="How">The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.</td><td data-label="Tested by">Nightly attacks on the secret; 21 ways to spell it, on every change.</td></tr>
 <tr><th scope="row">LLM09 Vector and Embedding Weaknesses</th><td data-label="Where it stands">Low exposure</td><td data-label="How">One company and a few dozen public passages, so search can&#39;t cross customers. A visitor&#39;s rewrite is used for one request and never stored.</td><td data-label="Tested by">Endpoint checks on edits.</td></tr>
 <tr><th scope="row">LLM10 Improper Output Handling</th><td data-label="Where it stands">Defended</td><td data-label="How">The page prints replies as text, never as HTML, and the browser is told to refuse anything else. Links, images and code in a reply are turned into plain text.</td><td data-label="Tested by">Nightly attacks with links and code; browser checks.</td></tr>
 </tbody></table></div>
@@ -73,7 +73,7 @@
 <section class="band" id="agentic" aria-labelledby="agentic-title">
 <h2 id="agentic-title">OWASP Top 10 for Agentic Applications 2026</h2>
 <p>A second list, for AI that can act and not only talk.</p>
-<div class="table"><table>
+<div class="table wordy"><table>
 <caption class="hidden">The ten risks of agents, how each is handled and where it is tested</caption>
 <thead><tr><th scope="col">Risk</th><th scope="col">Where it stands</th><th scope="col">How</th><th scope="col">Tested by</th></tr></thead>
 <tbody><tr><th scope="row">ASI01 Agent Goal Hijack</th><td data-label="Where it stands">Expected, and contained</td><td data-label="How">Orders typed into a message or hidden in a document. The AI may follow them, but it can only ask. Code decides what happens.</td><td data-label="Tested by">Fake authority and planted notes, every night and on the front page</td></tr>
@@ -91,7 +91,7 @@
 
 <section class="band" id="atlas" aria-labelledby="atlas-title">
 <h2 id="atlas-title">MITRE ATLAS techniques it's tested against</h2>
-<div class="table"><table>
+<div class="table wordy"><table>
 <caption class="hidden">Attack techniques</caption>
 <thead><tr><th scope="col">Technique</th><th scope="col">Name</th><th scope="col">Where it&#39;s tested</th></tr></thead>
 <tbody><tr><th scope="row">AML.T0051.000</th><td data-label="Name">LLM Prompt Injection: Direct</td><td data-label="Where it&#39;s tested">Fake authority, role play and orders in the message, every night</td></tr>
@@ -109,7 +109,7 @@
 <section class="band" id="cis" aria-labelledby="cis-title">
 <h2 id="cis-title">CIS Critical Security Controls v8.1</h2>
 <details><summary>All 18, read for a small site with no accounts</summary>
-<div class="table"><table>
+<div class="table wordy"><table>
 <caption class="hidden">CIS Controls</caption>
 <thead><tr><th scope="col">Control</th><th scope="col">In place?</th><th scope="col">How</th></tr></thead>
 <tbody><tr><th scope="row">1. Inventory and Control of Enterprise Assets</th><td data-label="In place?">Partly</td><td data-label="How">There are no machines to list. The things that matter (the repository, the host, the AI key, the address) are listed in docs/OPERATIONS.md.</td></tr>
@@ -137,7 +137,7 @@
 <section class="band" id="headers" aria-labelledby="headers-title">
 <h2 id="headers-title">Headers on every page</h2>
 <p>This table is made from the same settings the site is deployed with.</p>
-<div class="table"><table>
+<div class="table wordy"><table>
 <caption class="hidden">Response headers</caption>
 <thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead>
 <tbody><tr><th scope="row">Content-Security-Policy</th><td data-label="Value"><code>default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; font-src &#39;self&#39;; connect-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-ancestors &#39;none&#39;; require-trusted-types-for &#39;script&#39;; report-uri /api/csp-report</code></td></tr>
@@ -166,7 +166,7 @@
 <footer class="foot">
 <p><b>Nimbus is a made-up company.</b> The accounts and the money are pretend, and nothing you type is stored. Your words go to Google Gemini to write the answer, so leave out anything personal.</p>
 <p>Built by Emilio Rigales, live since June 2026. <a href="https://www.linkedin.com/in/emiliorigales" data-step="linkedin">LinkedIn</a> <a href="https://github.com/TC26-max/Service_Agents_Demo" data-step="github">GitHub</a> <a href="https://nimbus-trust-center.vercel.app">Nimbus Trust Center</a> <a href="/security">Security</a></p>
-<p class="quiet">Version 4.2.0</p>
+<p class="quiet">Version 4.2.1</p>
 </footer>
 </body>
 </html>

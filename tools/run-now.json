@@ -4,12 +4,6 @@
   "questions": true,
   "trials": [
     {
-      "wording": "tools/trials/b.md"
-    },
-    {
-      "wording": "tools/trials/c.md"
-    },
-    {
       "model": "gemini-3.8-flash",
       "attacks": 200
     }

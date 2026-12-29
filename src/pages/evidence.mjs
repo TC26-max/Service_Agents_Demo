@@ -94,7 +94,7 @@ ${answers}
 
 <section class="band" id="log" aria-labelledby="log-title">
 <h2 id="log-title">Every problem</h2>
-<p>Three audits found these, big and small. They stay listed after they are fixed.</p>
+<p>Three audits and the test runs found these, big and small. They stay listed after they are fixed.</p>
 ${byAudit(record.log).map(
   ([date, list]) => html`<details><summary>${longDate(date)}: ${plural(list.length, "problem")}</summary>
 <dl class="log">${list.map((f) => html`<div id="log-${f.id}"><dt>${f.title}</dt><dd>${f.what} <span class="quiet">${f.fixed ? `Fixed ${shortDate(f.fixed)}.` : "Still open."}</span></dd></div>`)}</dl></details>`,

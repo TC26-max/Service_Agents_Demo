@@ -2,7 +2,7 @@
 import { html, longDate } from "../html.mjs";
 import { layout } from "../layout.mjs";
 
-const table = (caption, heads, rows) => html`<div class="table"><table>
+const table = (caption, heads, rows) => html`<div class="table wordy"><table>
 <caption class="hidden">${caption}</caption>
 <thead><tr>${heads.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead>
 <tbody>${rows.map(

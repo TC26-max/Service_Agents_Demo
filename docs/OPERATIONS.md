@@ -26,6 +26,17 @@ GitHub opens an issue and sends an email. The sign is already at zero.
 4. Fix it. Add a test that fails without the fix.
 5. Write the report in `content/record.json`, under `stories`, with the break's id in `covers`.
 
+## Changing what the AI is told
+
+New wording can make the answers worse without anything looking broken (R-03), so try it before visitors get it.
+
+1. Copy `backend/prompts/agent.md` to `tools/trials/<name>.md` and change the copy.
+2. Set `tools/run-now.json` to `{ "attacks": 0, "trials": [{ "wording": "tools/trials/<name>.md" }] }` and merge. The night job asks the live site every question with the new wording. Visitors keep the old one.
+3. Run `node eval/run.mjs --trial <name>` for the score and every wrong answer. Read a few of the right ones too: a score doesn't notice a rude tone.
+4. Better? Copy the text into `backend/prompts/agent.md` and release it.
+
+Another AI model is tried the same way, with `{ "model": "...", "attacks": 200 }`. It has to be in the list in `backend/lib/provider.mjs`. The comparison then shows on the Evidence page.
+
 ## Switches
 
 These are environment variables in Vercel, under Settings. A change needs a redeploy.

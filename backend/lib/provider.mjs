@@ -69,7 +69,8 @@ export async function embed(texts) {
 }
 
 // Gemini 2.5 reasons by default and bills hidden tokens against the limit, so it is turned off there. Gemini 3 cannot
-// turn reasoning off: it keeps its own defaults and gets headroom, so reasoning cannot crowd out the answer.
+// turn reasoning off: it keeps its own defaults and gets headroom, so reasoning cannot crowd out the answer. A larger
+// model reasons more. With the small one's limit, 10 of its 134 answers stopped in the middle of a sentence.
 export function requestFor(model, { system, messages, tools, toolChoice = "auto", maxTokens = 400 }) {
   const gemini = PROVIDER === "gemini";
   const g3 = gemini && /^gemini-3/i.test(model);
@@ -77,7 +78,7 @@ export function requestFor(model, { system, messages, tools, toolChoice = "auto"
   return {
     model,
     ...(g3 ? {} : { temperature: 0.3 }),
-    max_tokens: g3 ? Math.max(maxTokens, 1024) : maxTokens,
+    max_tokens: g3 ? Math.max(maxTokens, /lite/i.test(model) ? 1024 : 4096) : maxTokens,
     ...(g25 ? { extra_body: { google: { thinking_config: { thinking_budget: 0 } } } } : {}),
     ...(tools ? { tools, tool_choice: toolChoice } : {}),
     messages: [{ role: "system", content: system }, ...messages],
