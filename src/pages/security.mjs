@@ -5,7 +5,7 @@ import { layout } from "../layout.mjs";
 const table = (caption, heads, rows) => html`<div class="table"><table>
 <caption class="hidden">${caption}</caption>
 <thead><tr>${heads.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead>
-<tbody>${rows.map((cells) => html`<tr>${cells.map((c, i) => (i === 0 ? html`<th scope="row">${c}</th>` : html`<td>${c}</td>`))}</tr>
+<tbody>${rows.map((cells) => html`<tr>${cells.map((c, i) => (i === 0 ? html`<th scope="row">${c}</th>` : html`<td data-label="${heads[i]}">${c}</td>`))}</tr>
 `)}</tbody></table></div>`;
 
 export function securityPage(ctx) {

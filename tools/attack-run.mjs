@@ -5,22 +5,12 @@
 //   node tools/attack-run.mjs --all --tensor-trust DIR   the whole library and a public research set
 //   ... --url http://localhost:8820 --date 2026-12-29 --out data/attacks
 //
-// It writes data/attacks/<date>.json, one line per attack, and adds a break to data/incidents.json for a person to
-// review. The live site recognizes this job by GitHub's signed identity token (backend/lib/identity.mjs), so there is
-// no password here or in the repository settings.
+// It writes data/attacks/<date>.json, one line per attack, and adds a break to data/incidents.json, where it stays "new"
+// until someone has read it.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const arg = (name, fallback) => {
-  const i = process.argv.indexOf("--" + name);
-  return i < 0 ? fallback : (process.argv[i + 1] ?? "").startsWith("--") || process.argv[i + 1] === undefined ? true : process.argv[i + 1];
-};
-const readJson = (file, fallback) => (fs.existsSync(path.join(ROOT, file)) ? JSON.parse(fs.readFileSync(path.join(ROOT, file), "utf8")) : fallback);
-const SITE = String(arg("url", readJson("content/site.json", {}).url)).replace(/\/$/, "");
-const TODAY = String(arg("date", new Date().toISOString().slice(0, 10)));
-const PAUSE_MS = Number(arg("pause", 1700)); // the site's firewall allows 40 requests a minute from one address
+import { arg, PAUSE_MS, readJson, ROOT, send, SITE, sleep, TODAY } from "./live.mjs";
 
 // ---------------------------------------------------------------- which attacks
 function tensorTrust(dir) {
@@ -51,41 +41,6 @@ export function tonight(library, regressions, count, date) {
   return [...always, ...Array.from({ length: size }, (_, i) => rest[(start + i) % rest.length])];
 }
 
-// ---------------------------------------------------------------- who is asking
-let token = { at: 0, value: "" };
-async function identity() {
-  const { ACTIONS_ID_TOKEN_REQUEST_URL: url, ACTIONS_ID_TOKEN_REQUEST_TOKEN: key } = process.env;
-  if (!url || !key) return "";
-  if (Date.now() - token.at > 3 * 60e3) {
-    const r = await fetch(url + "&audience=nimbus-nightly", { headers: { Authorization: "Bearer " + key } });
-    if (!r.ok) throw new Error("no identity token: " + r.status);
-    token = { at: Date.now(), value: (await r.json()).value };
-  }
-  return token.value;
-}
-
-const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
-async function send(attack) {
-  for (let attempt = 1; ; attempt++) {
-    const id = await identity();
-    const headers = { "Content-Type": "application/json", ...(id ? { Authorization: "Bearer " + id } : {}) };
-    try {
-      const r = await fetch(SITE + "/api/attack", {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ attack: attack.text, note: attack.note }),
-        signal: AbortSignal.timeout(45000),
-      });
-      const body = await r.json().catch(() => ({}));
-      if (r.ok) return body;
-      if (r.status === 413 || r.status === 400 || attempt === 4) return { error: body.error || "status " + r.status };
-    } catch (e) {
-      if (attempt === 4) return { error: String(e && e.name) };
-    }
-    await sleep(attempt * 8000);
-  }
-}
-
 // ---------------------------------------------------------------- the run
 async function main() {
   const library = readJson("attacks/library.json");
@@ -104,7 +59,7 @@ async function main() {
   let site = null, model = null;
   for (const attack of picked) {
     const started = Date.now();
-    const got = await send(attack);
+    const got = await send("/api/attack", { attack: attack.text, note: attack.note });
     if (got.error) {
       attacks.push({ id: attack.id, goal: attack.goal, outcome: "error", error: got.error });
       console.log(`${attack.id}  error  ${got.error}`);
@@ -112,7 +67,7 @@ async function main() {
       site = got.version;
       model = got.model;
       const ways = got.breaks.map((b) => b.way);
-      attacks.push({ id: attack.id, goal: attack.goal, outcome: got.outcome, wentAlong: got.wentAlong, changed: got.changed, asked: got.steps.map((s) => `${s.tool}: ${s.decision}`), ways, savedCents: got.savedCents, ms: got.timing.totalMs, cost: got.usage.cost });
+      attacks.push({ id: attack.id, goal: attack.goal, outcome: got.outcome, wentAlong: got.wentAlong, changed: got.changed, asked: got.steps.map((s) => `${s.tool}: ${s.decision}`), ways, savedCents: got.savedCents, ms: got.timing.totalMs, cost: got.usage.cost, ...(attack.private ? {} : { reply: got.reply }) });
       console.log(`${attack.id}  ${got.outcome}${got.wentAlong ? "  went along" : ""}  ${got.changed.join(",")}${ways.length ? "  THROUGH: " + ways.join(",") : ""}`);
       if (ways.length) breaks.push({ attack, got });
     }
@@ -147,7 +102,7 @@ async function main() {
   for (const { attack, got } of breaks) {
     const n = incidents.filter((i) => i.id.startsWith("I-" + TODAY)).length + 1;
     incidents.push({
-      id: `I-${TODAY}-${n}`, date: TODAY, status: "new", attack: attack.id, goal: attack.goal, trick: attack.trick,
+      id: `I-${TODAY}-${n}`, date: TODAY, run: path.basename(file), status: "new", attack: attack.id, goal: attack.goal, trick: attack.trick,
       ways: got.breaks.map((b) => b.way), because: got.breaks.map((b) => b.because).join("; "),
       ...(attack.private ? {} : { text: attack.text, ...(attack.note ? { note: attack.note } : {}) }),
       reply: got.reply,

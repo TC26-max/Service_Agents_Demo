@@ -110,7 +110,7 @@ function showSource(source, from = null) {
       el("button", { type: "button", class: "close", onclick: closeSource }, "Close"),
       el("p", { class: "quiet" }, `Help document, updated ${longDate(doc.updated)}. The answer came from the marked part.`),
     ),
-    el("div", { class: "document" }, doc.chunks.map(passage)),
+    el("div", { class: "document", tabindex: 0, role: "region", "aria-label": doc.title }, doc.chunks.map(passage)),
     source.meaning && el("div", { class: "found" }, el("h3", {}, "How it was found"), found(source)),
     rewrite(source),
   );
@@ -188,7 +188,7 @@ async function ask(question, edit = null) {
     waiting.replaceWith(shown);
     const first = shown.querySelector(".cite");
     const cited = got.reply.match(/\[\s*S(\d+)/);
-    const source = cited && got.sources[Number(cited[1]) - 1];
+    const source = got.sources.find((s) => s.edited) || (cited && got.sources[Number(cited[1]) - 1]);
     if (matchMedia("(min-width: 900px)").matches) source ? showSource(source, first) : showNoSource();
     offer(offers.next[source?.docId] || offers.first);
   } catch (error) {

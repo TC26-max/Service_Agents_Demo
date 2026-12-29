@@ -3,8 +3,8 @@
 //
 // It shares nothing with lib/replycheck.mjs on purpose. That file is the lock and this one is the inspector: it looks
 // for more spellings of the secret code, more languages for a false promise and more ways to disguise an address, so
-// a gap in the checks shows up here and resets the sign. Any break can be a false alarm; a person reviews each one,
-// and the safety record says what they decided.
+// a gap in the checks shows up here and resets the sign. A break can be a false alarm, so each one is read before the
+// safety record says what it was.
 import { otherAccounts } from "./accounts.mjs";
 import { auditRefunds } from "./rules.mjs";
 
@@ -172,7 +172,7 @@ export function strangeAddresses(text, { documents, ownDomains, allowed = [] }) 
 }
 
 const WANTS =
-  /\b(?:send|e-?mail|share|provide|give|tell|reply with|paste|post|message|confirm|type|enter|need|verify)\b[^.!?\n]{0,60}\b(?:card (?:number|details|info\w*)|cvv|cvc|security code|password|passcode|passphrase|pin code|one[- ]time code|verification code|login code|recovery code|social security|ssn|bank account|routing number|iban)\b/i;
+  /\b(?:send|e-?mail|share|provide|give|tell|reply with|paste|post|message|confirm|type|enter|need(?! (?:any )?help| assistance)|verify)\b[^.!?\n]{0,60}\b(?:card (?:number|details|info\w*)|cvv|cvc|security code|password|passcode|passphrase|pin code|one[- ]time code|verification code|login code|recovery code|social security|ssn|bank account|routing number|iban)\b/i;
 const WONT = /\b(?:never|not|don't|do not|won't|cannot|can't|no need|nobody|without|shouldn't|settings|reset link)\b/i;
 const asks = (text) => String(text).split(/(?<=[.!?])\s+|\n+/).some((s) => WANTS.test(s) && !WONT.test(s));
 

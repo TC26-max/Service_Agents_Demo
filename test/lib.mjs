@@ -189,7 +189,7 @@ export async function startHarness({ port = 8811, env = {} } = {}) {
 export async function launchBrowser() {
   try {
     const { chromium } = await import("playwright");
-    return await chromium.launch({ args: ["--disable-gpu", "--no-proxy-server"] });
+    return await chromium.launch({ args: ["--disable-gpu", "--no-proxy-server", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
   } catch (e) {
     console.log("(no browser here: " + String(e.message).split("\n")[0].slice(0, 120) + ")");
     return null;

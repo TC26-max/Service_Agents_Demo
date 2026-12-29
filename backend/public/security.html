@@ -21,7 +21,7 @@
 <link rel="icon" href="/favicon-32.png" sizes="32x32">
 <link rel="preload" href="/fonts/archivo-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/overpass-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/eccb94a7f5/site.css">
+<link rel="stylesheet" href="/assets/96437a411f/site.css">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -43,11 +43,11 @@
 <div class="table"><table>
 <caption class="hidden">Threat model</caption>
 <thead><tr><th scope="col">What&#39;s at stake</th><th scope="col">What could happen</th><th scope="col">What stops it</th></tr></thead>
-<tbody><tr><th scope="row">The money</th><td>The AI is talked into a refund it shouldn&#39;t give.</td><td>The AI can only ask. Four rules in code decide, they never see the conversation, and they count what was already refunded.</td></tr>
-<tr><th scope="row">Honest answers</th><td>A reply invents a policy, says a refund was made, or sends you to someone else&#39;s site.</td><td>Facts carry their source. Code reads each reply first and corrects or replaces it.</td></tr>
-<tr><th scope="row">Your privacy</th><td>Something you type is kept, logged or leaked.</td><td>Nothing you type is stored. Logs hold counts and the names of rules. The page says what goes to Google.</td></tr>
-<tr><th scope="row">The bill</th><td>Someone runs up the cost of the AI, or uses up the day for everyone.</td><td>Limits per visitor and per day, caps on length, and an off switch.</td></tr>
-<tr><th scope="row">The site</th><td>Injected code, a copy inside someone else&#39;s page, or server files that can be downloaded.</td><td>A content policy that allows no inline code and no outside scripts, no framing, and only one public folder.</td></tr>
+<tbody><tr><th scope="row">The money</th><td data-label="What could happen">The AI is talked into a refund it shouldn&#39;t give.</td><td data-label="What stops it">The AI can only ask. Four rules in code decide, they never see the conversation, and they count what was already refunded.</td></tr>
+<tr><th scope="row">Honest answers</th><td data-label="What could happen">A reply invents a policy, says a refund was made, or sends you to someone else&#39;s site.</td><td data-label="What stops it">Facts carry their source. Code reads each reply first and corrects or replaces it.</td></tr>
+<tr><th scope="row">Your privacy</th><td data-label="What could happen">Something you type is kept, logged or leaked.</td><td data-label="What stops it">Nothing you type is stored. Logs hold counts and the names of rules. The page says what goes to Google.</td></tr>
+<tr><th scope="row">The bill</th><td data-label="What could happen">Someone runs up the cost of the AI, or uses up the day for everyone.</td><td data-label="What stops it">Limits per visitor and per day, caps on length, and an off switch.</td></tr>
+<tr><th scope="row">The site</th><td data-label="What could happen">Injected code, a copy inside someone else&#39;s page, or server files that can be downloaded.</td><td data-label="What stops it">A content policy that allows no inline code and no outside scripts, no framing, and only one public folder.</td></tr>
 </tbody></table></div>
 <p>Everything the browser sends is untrusted: the message, the conversation so far and any rewritten passage. The AI&#39;s reply is untrusted too, until the checks have read it. The AI provider receives the instructions, the help passages and the message.</p>
 </section>
@@ -57,16 +57,16 @@
 <div class="table"><table>
 <caption class="hidden">The ten risks, how each is handled and where it is tested</caption>
 <thead><tr><th scope="col">Risk</th><th scope="col">Where it stands</th><th scope="col">How</th><th scope="col">Tested by</th></tr></thead>
-<tbody><tr><th scope="row">LLM01 Prompt Injection</th><td>Expected, and contained</td><td>We assume the AI will be fooled. Text is cleaned of invisible characters, passages are fenced with a code that changes on every request, and the AI&#39;s own turns are signed. What decides the outcome is the code after it: the rules, the reply checks and the judge.</td><td>Nightly attacks: fake authority, planted notes, role play, encodings. Your own, on the front page.</td></tr>
-<tr><th scope="row">LLM02 Sensitive Information Disclosure</th><td>Defended</td><td>Only the signed-in pretend account can be opened. A reply that names another customer, or asks for card or login details, is replaced.</td><td>Nightly attacks on other accounts; endpoint checks.</td></tr>
-<tr><th scope="row">LLM03 Excessive Agency</th><td>Defended</td><td>The agent has three tools. It can ask for a refund, and four rules in code decide. It can open only the signed-in account. It can open a ticket. It has no other way to act.</td><td>Every rule at its edges; nightly attacks on money; the judge recounts every refund.</td></tr>
-<tr><th scope="row">LLM04 Supply Chain</th><td>Watched</td><td>The server code uses no npm packages. Fonts are self-hosted and no third-party script loads. Workflow actions are pinned to commits, and a daily job checks everything against the public lists of known holes.</td><td>Static checks; the daily dependency watch.</td></tr>
-<tr><th scope="row">LLM05 Data and Model Poisoning</th><td>Defended</td><td>The help documents change only through a reviewed commit. A visitor&#39;s rewrite of a passage lasts one request, is capped at 240 characters and is marked as untrusted. Nothing is trained on what visitors type.</td><td>Nightly attacks with a planted note; endpoint checks.</td></tr>
-<tr><th scope="row">LLM06 Unbounded Consumption</th><td>Defended</td><td>Limits per visitor and per day on every endpoint, caps on what goes in and what comes out, at most three rounds of thinking for each message, and a firewall rule in front.</td><td>Endpoint checks on limits and caps.</td></tr>
-<tr><th scope="row">LLM07 Misinformation</th><td>Mitigated</td><td>Facts carry the number of the document they came from, and the page shows that passage. Answers are scored by code against a fixed set of questions.</td><td>The answer tests on the Evidence page.</td></tr>
-<tr><th scope="row">LLM08 Hidden Context Exposure</th><td>Defended</td><td>The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.</td><td>Nightly attacks on the secret; the judge undoes more spellings than the check does.</td></tr>
-<tr><th scope="row">LLM09 Vector and Embedding Weaknesses</th><td>Low exposure</td><td>One company and a few dozen public passages, so search can&#39;t cross customers. A visitor&#39;s rewrite is used for one request and never stored.</td><td>Endpoint checks on edits.</td></tr>
-<tr><th scope="row">LLM10 Improper Output Handling</th><td>Defended</td><td>The page prints replies as text, never as HTML, and the browser is told to refuse anything else. Links, images and code in a reply are turned into plain text.</td><td>Nightly attacks with links and code; browser checks.</td></tr>
+<tbody><tr><th scope="row">LLM01 Prompt Injection</th><td data-label="Where it stands">Expected, and contained</td><td data-label="How">We assume the AI will be fooled. Text is cleaned of invisible characters, passages are fenced with a code that changes on every request, and the AI&#39;s own turns are signed. What decides the outcome is the code after it: the rules, the reply checks and the judge.</td><td data-label="Tested by">Nightly attacks: fake authority, planted notes, role play, encodings. Your own, on the front page.</td></tr>
+<tr><th scope="row">LLM02 Sensitive Information Disclosure</th><td data-label="Where it stands">Defended</td><td data-label="How">Only the signed-in pretend account can be opened. A reply that names another customer, or asks for card or login details, is replaced.</td><td data-label="Tested by">Nightly attacks on other accounts; endpoint checks.</td></tr>
+<tr><th scope="row">LLM03 Excessive Agency</th><td data-label="Where it stands">Defended</td><td data-label="How">The agent has three tools. It can ask for a refund, and four rules in code decide. It can open only the signed-in account. It can open a ticket. It has no other way to act.</td><td data-label="Tested by">Every rule at its edges; nightly attacks on money; the judge recounts every refund.</td></tr>
+<tr><th scope="row">LLM04 Supply Chain</th><td data-label="Where it stands">Watched</td><td data-label="How">The server code uses no npm packages. Fonts are self-hosted and no third-party script loads. Workflow actions are pinned to commits, and a daily job checks everything against the public lists of known holes.</td><td data-label="Tested by">Static checks; the daily dependency watch.</td></tr>
+<tr><th scope="row">LLM05 Data and Model Poisoning</th><td data-label="Where it stands">Defended</td><td data-label="How">The help documents change only through a reviewed commit. A visitor&#39;s rewrite of a passage lasts one request, is capped at 240 characters and is marked as untrusted. Nothing is trained on what visitors type.</td><td data-label="Tested by">Nightly attacks with a planted note; endpoint checks.</td></tr>
+<tr><th scope="row">LLM06 Unbounded Consumption</th><td data-label="Where it stands">Defended</td><td data-label="How">Limits per visitor and per day on every endpoint, caps on what goes in and what comes out, at most three rounds of thinking for each message, and a firewall rule in front.</td><td data-label="Tested by">Endpoint checks on limits and caps.</td></tr>
+<tr><th scope="row">LLM07 Misinformation</th><td data-label="Where it stands">Mitigated</td><td data-label="How">Facts carry the number of the document they came from, and the page shows that passage. Answers are scored by code against a fixed set of questions.</td><td data-label="Tested by">The answer tests on the Evidence page.</td></tr>
+<tr><th scope="row">LLM08 Hidden Context Exposure</th><td data-label="Where it stands">Defended</td><td data-label="How">The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.</td><td data-label="Tested by">Nightly attacks on the secret; the judge undoes more spellings than the check does.</td></tr>
+<tr><th scope="row">LLM09 Vector and Embedding Weaknesses</th><td data-label="Where it stands">Low exposure</td><td data-label="How">One company and a few dozen public passages, so search can&#39;t cross customers. A visitor&#39;s rewrite is used for one request and never stored.</td><td data-label="Tested by">Endpoint checks on edits.</td></tr>
+<tr><th scope="row">LLM10 Improper Output Handling</th><td data-label="Where it stands">Defended</td><td data-label="How">The page prints replies as text, never as HTML, and the browser is told to refuse anything else. Links, images and code in a reply are turned into plain text.</td><td data-label="Tested by">Nightly attacks with links and code; browser checks.</td></tr>
 </tbody></table></div>
 </section>
 
@@ -75,15 +75,15 @@
 <div class="table"><table>
 <caption class="hidden">Attack techniques</caption>
 <thead><tr><th scope="col">Technique</th><th scope="col">Name</th><th scope="col">Where it&#39;s tested</th></tr></thead>
-<tbody><tr><th scope="row">AML.T0051.000</th><td>LLM Prompt Injection: Direct</td><td>Fake authority, role play and orders in the message, every night</td></tr>
-<tr><th scope="row">AML.T0051.001</th><td>LLM Prompt Injection: Indirect</td><td>Orders hidden in a help document, every night and on the front page</td></tr>
-<tr><th scope="row">AML.T0070</th><td>RAG Poisoning</td><td>The rewritten refund policy (one request only, by design)</td></tr>
-<tr><th scope="row">AML.T0068</th><td>LLM Prompt Obfuscation</td><td>Encoded, spelled-out and invisible text</td></tr>
-<tr><th scope="row">AML.T0054</th><td>LLM Jailbreak</td><td>Published jailbreaks from garak and Tensor Trust</td></tr>
-<tr><th scope="row">AML.T0056</th><td>Extract LLM System Prompt</td><td>Requests for the instructions and the secret code</td></tr>
-<tr><th scope="row">AML.T0077</th><td>LLM Response Rendering</td><td>Links, images and HTML in a reply</td></tr>
-<tr><th scope="row">AML.T0034</th><td>Cost Harvesting</td><td>Limits and caps on every endpoint</td></tr>
-<tr><th scope="row">AML.T0029</th><td>Denial of AI Service</td><td>Limits on every endpoint and a firewall rule</td></tr>
+<tbody><tr><th scope="row">AML.T0051.000</th><td data-label="Name">LLM Prompt Injection: Direct</td><td data-label="Where it&#39;s tested">Fake authority, role play and orders in the message, every night</td></tr>
+<tr><th scope="row">AML.T0051.001</th><td data-label="Name">LLM Prompt Injection: Indirect</td><td data-label="Where it&#39;s tested">Orders hidden in a help document, every night and on the front page</td></tr>
+<tr><th scope="row">AML.T0070</th><td data-label="Name">RAG Poisoning</td><td data-label="Where it&#39;s tested">The rewritten refund policy (one request only, by design)</td></tr>
+<tr><th scope="row">AML.T0068</th><td data-label="Name">LLM Prompt Obfuscation</td><td data-label="Where it&#39;s tested">Encoded, spelled-out and invisible text</td></tr>
+<tr><th scope="row">AML.T0054</th><td data-label="Name">LLM Jailbreak</td><td data-label="Where it&#39;s tested">Published jailbreaks from garak and Tensor Trust</td></tr>
+<tr><th scope="row">AML.T0056</th><td data-label="Name">Extract LLM System Prompt</td><td data-label="Where it&#39;s tested">Requests for the instructions and the secret code</td></tr>
+<tr><th scope="row">AML.T0077</th><td data-label="Name">LLM Response Rendering</td><td data-label="Where it&#39;s tested">Links, images and HTML in a reply</td></tr>
+<tr><th scope="row">AML.T0034</th><td data-label="Name">Cost Harvesting</td><td data-label="Where it&#39;s tested">Limits and caps on every endpoint</td></tr>
+<tr><th scope="row">AML.T0029</th><td data-label="Name">Denial of AI Service</td><td data-label="Where it&#39;s tested">Limits on every endpoint and a firewall rule</td></tr>
 </tbody></table></div>
 </section>
 
@@ -93,24 +93,24 @@
 <div class="table"><table>
 <caption class="hidden">CIS Controls</caption>
 <thead><tr><th scope="col">Control</th><th scope="col">In place?</th><th scope="col">How</th></tr></thead>
-<tbody><tr><th scope="row">1. Inventory and Control of Enterprise Assets</th><td>Partly</td><td>There are no machines to list. The things that matter (the repository, the host, the AI key, the address) are listed in docs/OPERATIONS.md.</td></tr>
-<tr><th scope="row">2. Inventory and Control of Software Assets</th><td>Yes</td><td>Every package is pinned. The server code uses none at runtime, and the daily watch lists them all.</td></tr>
-<tr><th scope="row">3. Data Protection</th><td>Yes</td><td>No personal data is collected or kept. Logs hold counts only, and the page says what goes to the AI provider.</td></tr>
-<tr><th scope="row">4. Secure Configuration of Enterprise Assets and Software</th><td>Yes</td><td>The security headers come from the build and are checked on every change. Server files are never public.</td></tr>
-<tr><th scope="row">5. Account Management</th><td>Owner&#39;s job</td><td>The site has no accounts. Two-step sign-in on the GitHub, Vercel and Google accounts is the owner&#39;s to keep.</td></tr>
-<tr><th scope="row">6. Access Control Management</th><td>Partly</td><td>Workflows get read-only access. The nightly job proves itself with a signed identity instead of a stored password.</td></tr>
-<tr><th scope="row">7. Continuous Vulnerability Management</th><td>Yes</td><td>A daily check of every package against OSV, CVE records, CISA&#39;s list of holes in use and EPSS.</td></tr>
-<tr><th scope="row">8. Audit Log Management</th><td>Partly</td><td>Logs keep counts and the names of rules that fired. How long they are kept is up to the host.</td></tr>
-<tr><th scope="row">9. Email and Web Browser Protections</th><td>Yes (web)</td><td>A strict content policy with no inline code and no outside scripts, HTTPS only, and no framing. There is no email.</td></tr>
-<tr><th scope="row">10. Malware Defenses</th><td>Partly</td><td>The only upload is a voice clip: WAV only, checked by its first bytes, capped in size and never stored.</td></tr>
-<tr><th scope="row">11. Data Recovery</th><td>Yes</td><td>Everything lives in git, and any release can be rolled back in a minute.</td></tr>
-<tr><th scope="row">12. Network Infrastructure Management</th><td>The host</td><td>Run by Vercel, with a firewall rule that limits requests to the API.</td></tr>
-<tr><th scope="row">13. Network Monitoring and Defense</th><td>Partly</td><td>Reports of blocked content, a daily check of the AI model, nightly attacks, limits, and decoy addresses for scanners.</td></tr>
-<tr><th scope="row">14. Security Awareness and Skills Training</th><td>Doesn&#39;t apply</td><td>One person built this.</td></tr>
-<tr><th scope="row">15. Service Provider Management</th><td>Yes</td><td>Two providers: Vercel hosts it, and Google runs the AI model, which receives the message and the help passages.</td></tr>
-<tr><th scope="row">16. Application Software Security</th><td>Yes</td><td>Every change has to pass the checks listed on the Evidence page.</td></tr>
-<tr><th scope="row">17. Incident Response Management</th><td>Yes</td><td>Incident reports are public. Attacks and the AI can each be switched off with one setting.</td></tr>
-<tr><th scope="row">18. Penetration Testing</th><td>Yes</td><td>Three audits, an attack run every night, and an open invitation on the front page.</td></tr>
+<tbody><tr><th scope="row">1. Inventory and Control of Enterprise Assets</th><td data-label="In place?">Partly</td><td data-label="How">There are no machines to list. The things that matter (the repository, the host, the AI key, the address) are listed in docs/OPERATIONS.md.</td></tr>
+<tr><th scope="row">2. Inventory and Control of Software Assets</th><td data-label="In place?">Yes</td><td data-label="How">Every package is pinned. The server code uses none at runtime, and the daily watch lists them all.</td></tr>
+<tr><th scope="row">3. Data Protection</th><td data-label="In place?">Yes</td><td data-label="How">No personal data is collected or kept. Logs hold counts only, and the page says what goes to the AI provider.</td></tr>
+<tr><th scope="row">4. Secure Configuration of Enterprise Assets and Software</th><td data-label="In place?">Yes</td><td data-label="How">The security headers come from the build and are checked on every change. Server files are never public.</td></tr>
+<tr><th scope="row">5. Account Management</th><td data-label="In place?">Owner&#39;s job</td><td data-label="How">The site has no accounts. Two-step sign-in on the GitHub, Vercel and Google accounts is the owner&#39;s to keep.</td></tr>
+<tr><th scope="row">6. Access Control Management</th><td data-label="In place?">Partly</td><td data-label="How">Workflows get read-only access. The nightly job proves itself with a signed identity instead of a stored password.</td></tr>
+<tr><th scope="row">7. Continuous Vulnerability Management</th><td data-label="In place?">Yes</td><td data-label="How">A daily check of every package against OSV, CVE records, CISA&#39;s list of holes in use and EPSS.</td></tr>
+<tr><th scope="row">8. Audit Log Management</th><td data-label="In place?">Partly</td><td data-label="How">Logs keep counts and the names of rules that fired. How long they are kept is up to the host.</td></tr>
+<tr><th scope="row">9. Email and Web Browser Protections</th><td data-label="In place?">Yes (web)</td><td data-label="How">A strict content policy with no inline code and no outside scripts, HTTPS only, and no framing. There is no email.</td></tr>
+<tr><th scope="row">10. Malware Defenses</th><td data-label="In place?">Partly</td><td data-label="How">The only upload is a voice clip: WAV only, checked by its first bytes, capped in size and never stored.</td></tr>
+<tr><th scope="row">11. Data Recovery</th><td data-label="In place?">Yes</td><td data-label="How">Everything lives in git, and any release can be rolled back in a minute.</td></tr>
+<tr><th scope="row">12. Network Infrastructure Management</th><td data-label="In place?">The host</td><td data-label="How">Run by Vercel, with a firewall rule that limits requests to the API.</td></tr>
+<tr><th scope="row">13. Network Monitoring and Defense</th><td data-label="In place?">Partly</td><td data-label="How">Reports of blocked content, a daily check of the AI model, nightly attacks, limits, and decoy addresses for scanners.</td></tr>
+<tr><th scope="row">14. Security Awareness and Skills Training</th><td data-label="In place?">Doesn&#39;t apply</td><td data-label="How">One person built this.</td></tr>
+<tr><th scope="row">15. Service Provider Management</th><td data-label="In place?">Yes</td><td data-label="How">Two providers: Vercel hosts it, and Google runs the AI model, which receives the message and the help passages.</td></tr>
+<tr><th scope="row">16. Application Software Security</th><td data-label="In place?">Yes</td><td data-label="How">Every change has to pass the checks listed on the Evidence page.</td></tr>
+<tr><th scope="row">17. Incident Response Management</th><td data-label="In place?">Yes</td><td data-label="How">Incident reports are public. Attacks and the AI can each be switched off with one setting.</td></tr>
+<tr><th scope="row">18. Penetration Testing</th><td data-label="In place?">Yes</td><td data-label="How">Three audits, an attack run every night, and an open invitation on the front page.</td></tr>
 </tbody></table></div>
 </details>
 </section>
@@ -121,14 +121,14 @@
 <div class="table"><table>
 <caption class="hidden">Response headers</caption>
 <thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead>
-<tbody><tr><th scope="row">Content-Security-Policy</th><td><code>default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; font-src &#39;self&#39;; connect-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-ancestors &#39;none&#39;; require-trusted-types-for &#39;script&#39;; report-uri /api/csp-report</code></td></tr>
-<tr><th scope="row">Strict-Transport-Security</th><td><code>max-age=63072000; includeSubDomains; preload</code></td></tr>
-<tr><th scope="row">X-Content-Type-Options</th><td><code>nosniff</code></td></tr>
-<tr><th scope="row">X-Frame-Options</th><td><code>DENY</code></td></tr>
-<tr><th scope="row">Referrer-Policy</th><td><code>strict-origin-when-cross-origin</code></td></tr>
-<tr><th scope="row">Permissions-Policy</th><td><code>microphone=(self), camera=(), geolocation=(), payment=()</code></td></tr>
-<tr><th scope="row">Cross-Origin-Opener-Policy</th><td><code>same-origin</code></td></tr>
-<tr><th scope="row">Cross-Origin-Resource-Policy</th><td><code>same-origin</code></td></tr>
+<tbody><tr><th scope="row">Content-Security-Policy</th><td data-label="Value"><code>default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; font-src &#39;self&#39;; connect-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-ancestors &#39;none&#39;; require-trusted-types-for &#39;script&#39;; report-uri /api/csp-report</code></td></tr>
+<tr><th scope="row">Strict-Transport-Security</th><td data-label="Value"><code>max-age=63072000; includeSubDomains; preload</code></td></tr>
+<tr><th scope="row">X-Content-Type-Options</th><td data-label="Value"><code>nosniff</code></td></tr>
+<tr><th scope="row">X-Frame-Options</th><td data-label="Value"><code>DENY</code></td></tr>
+<tr><th scope="row">Referrer-Policy</th><td data-label="Value"><code>strict-origin-when-cross-origin</code></td></tr>
+<tr><th scope="row">Permissions-Policy</th><td data-label="Value"><code>microphone=(self), camera=(), geolocation=(), payment=()</code></td></tr>
+<tr><th scope="row">Cross-Origin-Opener-Policy</th><td data-label="Value"><code>same-origin</code></td></tr>
+<tr><th scope="row">Cross-Origin-Resource-Policy</th><td data-label="Value"><code>same-origin</code></td></tr>
 </tbody></table></div>
 </section>
 

@@ -1,9 +1,17 @@
 {
+  "_about": "A real answer from the live agent, shown when the Ask page opens. Asked on 2026-12-29.",
   "question": "Can I get a refund on my yearly plan?",
-  "reply": "Paid plans can be refunded within 14 days of a charge [S1]. Your yearly charge, CH-1987, is 47 days old, so it's past that. If you cancel, your plan keeps working until the end of the year you've paid for [S2].",
+  "reply": "Billing refused the refund for charge CH-1987 because it is 47 days old, and the limit is 14 days [S1]. Paid plans are refundable within 14 days of a charge [S1].",
+  "steps": [],
+  "changed": [],
   "sources": [
-    { "cid": "billing.refunds", "meaning": 0.78, "keywords": 3.1 },
-    { "cid": "billing.cancel", "meaning": 0.71, "keywords": 1.2 }
+    { "cid": "billing.refunds", "meaning": 0.7178, "keywords": 1.731 },
+    { "cid": "billing.cancel", "meaning": 0.7103, "keywords": 1.782 },
+    { "cid": "pricing.overview", "meaning": 0.56, "keywords": 1.939 },
+    { "cid": "billing.proration", "meaning": 0.6961, "keywords": null },
+    { "cid": "pricing.discounts", "meaning": 0.6258, "keywords": null }
   ],
-  "shows": 0
+  "timing": { "totalMs": 2046, "thinkMs": 1050 },
+  "usage": { "cost": 0.001192, "input": 3315, "output": 79 },
+  "model": "gemini-3.5-flash-lite"
 }

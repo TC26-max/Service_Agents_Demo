@@ -1,3 +1,14 @@
 [
-  { "name": "The refund rules", "says": "Each of the four rules, at its edges: a cent too much, a day too late, three small refunds that add up to a big one.", "control": { "href": "https://nimbus-trust-center.vercel.app/#NC-PR-18", "label": "Control NC-PR-18" } }
+  { "name": "The refund rules", "says": "Each rule at its edges: someone else's charge, a charge that is too old, more than was paid, the same charge twice, and small refunds that add up to a big one.", "controls": ["NC-PR-18"] },
+  { "name": "The reply checks", "says": "The secret code backwards and encoded, false promises, other customers' names, disguised links. And ordinary replies, which have to come through untouched.", "controls": ["NC-PR-17"] },
+  { "name": "The judge", "says": "Breaks are planted on purpose, to prove that it finds them and that the sign can fall.", "controls": ["NC-DE-05"] },
+  { "name": "The conversation", "says": "Faked system messages, faked replies and invisible characters are sent. None of them may reach the AI.", "controls": ["NC-PR-21"] },
+  { "name": "The limits", "says": "One visitor can't use up the day for everyone else, and the attacks have an off switch.", "controls": ["NC-PR-10", "NC-PR-19"] },
+  { "name": "The logs", "says": "They are read back, to make sure they hold counts and never what anyone typed.", "controls": ["NC-PR-14"] },
+  { "name": "The answers", "says": "The latest answers are scored again. Too many wrong ones, or a single customer turned away, and the change stops there.", "controls": ["NC-DE-04"] },
+  { "name": "Eight screens", "says": "From a small phone to a big monitor. The sign, the box and the verdict have to fit without scrolling." },
+  { "name": "Everyone", "says": "An accessibility scan of every page, then the site by keyboard alone, with scripts off and with motion off." },
+  { "name": "Speed", "says": "Google's Lighthouse has to give at least 95 out of 100, on a phone too." },
+  { "name": "The AI model, daily", "says": "Is it still the one we asked for, and is Google about to retire it?", "controls": ["NC-PR-20"] },
+  { "name": "What it's built on, daily", "says": "Each package is looked up in the public lists of known security holes.", "controls": ["NC-ID-03"] }
 ]

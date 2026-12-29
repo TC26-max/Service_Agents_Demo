@@ -72,7 +72,7 @@
     {
       "date": "2026-09-01",
       "title": "First audit: 24 problems",
-      "text": "Two were critical, and there were no tests. After it, nothing goes live unless the tests pass."
+      "text": "Two were critical, and there were no tests. After it, every change had to pass them."
     },
     {
       "date": "2026-11-27",
@@ -105,14 +105,14 @@
     },
     {
       "title": "Replies wait for the checks",
-      "text": "They used to appear word by word. A reply can only be checked whole, so now it takes a second or two and you see only what passed."
+      "text": "They used to appear word by word. A reply can only be checked whole, so now you wait about a second and see only what passed."
     },
     {
       "title": "Nothing you type is kept",
       "text": "The site counts attacks. It doesn't store them. I can't see what you tried unless you tell me."
     }
   ],
-  "ai": "I decide what gets built, what counts as broken and what goes live. Claude, an AI, writes most of the code and the tests, and runs the audits I ask for. Nothing goes live until the automatic checks pass.",
+  "ai": "I decide what gets built, what counts as broken and what goes live. Claude, an AI, writes most of the code and the tests, and runs the audits I ask for. I don't merge a change until every automatic check passes.",
   "limits": [
     "Nimbus, its customers and its money are made up. A real help desk also needs a real sign-in, a billing system and people behind the tickets.",
     "Each nightly attack is a single message. Someone patient, building up over many messages, is a harder test that isn't automated yet.",

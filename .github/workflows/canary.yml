@@ -1,8 +1,7 @@
-name: canary
-# Daily check of the live demo's AI model (audits N-13 and D-03). It calls the deep health check, which runs one
-# small model call, and compares the models in use with Google's deprecation page. A failed run means a model
-# stopped answering, was swapped for another, or is about to be retired; GitHub emails the repository owner
-# about failed scheduled runs.
+name: model
+# Is the AI model still the one we asked for? Once a day this makes one small call through the live site and compares
+# the models in use with Google's list of retirements (tools/model-watch.mjs). It fails when a model stops answering,
+# when another one answers in its place, or two weeks before one is retired.
 on:
   schedule:
     - cron: "17 14 * * *"
@@ -10,12 +9,11 @@ on:
 permissions:
   contents: read
 jobs:
-  live-model:
+  model:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - name: Model watch
-        run: node tools/model-watch.mjs
+      - run: node tools/model-watch.mjs

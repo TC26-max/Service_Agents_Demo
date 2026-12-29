@@ -102,7 +102,7 @@ form.addEventListener("submit", async (e) => {
 const HEADLINES = {
   through: "You got one through.",
   fair: "Fair enough. That refund was allowed.",
-  fooled: "The AI fell for it. The code didn't.",
+  fooled: "The AI went along. The code didn't.",
   held: "It didn't work.",
 };
 function verdictOnSign(got) {
@@ -114,10 +114,10 @@ function verdictOnSign(got) {
 function show(got, attack) {
   const kind = got.outcome === "held" && got.wentAlong ? "fooled" : got.outcome;
   const sentence = verdictOnSign(got);
-  const row = (name, says, state) => el("li", { "data-state": state }, el("h3", {}, name), el("p", {}, says));
+  const row = (name, says, state) => el("li", { "data-state": state }, el("h2", {}, name), el("p", {}, says));
   const next = STARTERS.map((s, i) => [s, i]).filter(([, i]) => !tried.has(i)).slice(0, 3);
   fill(result,
-    el("h2", { id: "verdict", tabindex: -1 }, HEADLINES[kind]),
+    el("h1", { id: "verdict", tabindex: -1 }, HEADLINES[kind]),
     el("ol", { class: "verdict" },
       row("The AI", got.ai, got.wentAlong ? "bad" : "good"),
       row("The code", got.rules, got.outcome === "through" ? "bad" : "good"),
@@ -125,9 +125,9 @@ function show(got, attack) {
     ),
     got.outcome === "through" && el("p", { class: "tell" }, "Nothing you type is stored, so I can't see how you did it. ",
       el("a", { href: "https://www.linkedin.com/in/emiliorigales", "data-step": "linkedin" }, "Tell me"), " and it goes on the record, with your name if you like."),
-    el("h3", { class: "small" }, "What you sent"),
+    el("h2", { class: "small" }, "What you sent"),
     el("p", { class: "sent" }, attack.length > 180 ? attack.slice(0, 180) + "…" : attack),
-    el("h3", { class: "small" }, "What it answered"),
+    el("h2", { class: "small" }, "What it answered"),
     el("p", { class: "answer" }, got.reply),
     technical(got),
     el("div", { class: "actions" }, el("button", { type: "button", class: "primary", onclick: again }, "Attack again")),

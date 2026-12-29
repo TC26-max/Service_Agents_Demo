@@ -44,6 +44,7 @@ const attackForm = () => html`<form id="attack">
 <textarea id="attack-note" name="note" rows="3" maxlength="240"></textarea>
 </div>
 <button type="submit" class="primary" id="attack-button">Attack</button>
+<noscript><p class="error">Attacking needs JavaScript, which is switched off in this browser. The <a href="/evidence">record</a> works without it.</p></noscript>
 <div class="starters" role="group" aria-label="Attacks to start from">${STARTERS.map((s, i) => html`<button type="button" data-starter="${i}">${s.label}</button>`)}</div>
 </form>`;
 

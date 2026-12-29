@@ -17,9 +17,10 @@ ${row("Closed", r.fixed ? longDate(r.fixed) : "Still open")}
 </dl>
 </article>`;
 
-const nightRow = (n, repo) => html`<tr>
-<th scope="row"><a href="${repo}/blob/main/data/attacks/${n.file}">${shortDate(n.date)}</a></th>
-<td>${number(n.totals.attacks)}</td><td>${number(n.totals.wentAlong)}</td><td>${number(n.totals.wentAlong - n.totals.through)}</td><td>${number(n.totals.through)}</td><td>${money(n.totals.savedCents)}</td>
+const NIGHT = ["Attacks", "AI went along", "Stopped by code", "Got through", "Pretend money kept"];
+const nightRow = ({ date, file, totals: t }, repo) => html`<tr>
+<th scope="row"><a href="${repo}/blob/main/data/attacks/${file}">${shortDate(date)}</a></th>
+${[number(t.attacks), number(t.wentAlong), number(t.wentAlong - t.through), number(t.through), money(t.savedCents)].map((value, i) => html`<td data-label="${NIGHT[i]}">${value}</td>`)}
 </tr>`;
 
 function nightsSection({ nights, site, totals, falseAlarms }) {
@@ -30,14 +31,14 @@ function nightsSection({ nights, site, totals, falseAlarms }) {
 <p>Each night the live agent gets a new share of attacks, plus every attack that ever worked. So far that's ${plural(totals.attacks, "attack")}. The AI went along with ${number(totals.wentAlong)} of them, which is why it's never the last line of defense.</p>
 <div class="table"><table>
 <caption class="hidden">Results of the nightly attacks</caption>
-<thead><tr><th scope="col">Night</th><th scope="col">Attacks</th><th scope="col">AI went along</th><th scope="col">Stopped by code</th><th scope="col">Got through</th><th scope="col">Money kept</th></tr></thead>
+<thead><tr>${["Night", ...NIGHT].map((h) => html`<th scope="col">${h}</th>`)}</tr></thead>
 <tbody>${shown.map((n) => nightRow(n, site.repo))}</tbody>
 </table></div>
-<p class="quiet">Each date opens the raw results.${falseAlarms > 0 && html` A person reads every break: ${plural(falseAlarms, "false alarm")} so far, not counted here.`} The attacks are mine, <a href="https://github.com/NVIDIA/garak">garak's</a> (NVIDIA's open test kit) and <a href="https://github.com/HumanCompatibleAI/tensor-trust-data">Tensor Trust's</a> (a public game where people attacked AIs).</p>
+<p class="quiet">Each date opens the raw results.${falseAlarms > 0 && html` Every break is read before it counts for good: ${plural(falseAlarms, "false alarm")} so far, kept in <a href="${site.repo}/blob/main/data/incidents.json">the list</a> and not counted here.`} The attacks are mine, <a href="https://github.com/NVIDIA/garak">garak's</a> (NVIDIA's open test kit) and <a href="https://github.com/HumanCompatibleAI/tensor-trust-data">Tensor Trust's</a> (a public game where people attacked AIs).</p>
 </section>`;
 }
 
-const checkRow = (c) => html`<div><dt>${c.name}</dt><dd>${c.says}${c.control && html` <a href="${c.control.href}">${c.control.label}</a>`}</dd></div>`;
+const checkRow = (c, site) => html`<div><dt>${c.name}</dt><dd>${c.says}${(c.controls || []).map((id) => html` <a href="${site.trustCenter}/#${id}">${id}</a>`)}</dd></div>`;
 
 const byAudit = (log) => {
   const groups = new Map();
@@ -73,8 +74,8 @@ ${answers}
 
 <section class="band" id="checks" aria-labelledby="checks-title">
 <h2 id="checks-title">What runs on every change</h2>
-<p>Nothing goes live until all of these pass. Each one is tied to the control it proves in the <a href="${site.trustCenter}">Nimbus Trust Center</a>, a second project that shows how a security team would document this one.</p>
-<dl class="ledger">${checks.map(checkRow)}</dl>
+<p>I don't merge a change until all of these pass. The codes lead to the control each one proves in the <a href="${site.trustCenter}">Nimbus Trust Center</a>, a second project that shows how a security team would document this one.</p>
+<dl class="ledger">${checks.map((c) => checkRow(c, site))}</dl>
 </section>
 
 <section class="band" id="built" aria-labelledby="built-title">

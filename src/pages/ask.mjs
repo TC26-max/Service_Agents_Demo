@@ -34,7 +34,7 @@ export function askPage(ctx) {
 <h1 id="ask-title">Ask Nimbus</h1>
 <p>You're signed in as a pretend customer, Sam Rivera. Click a number in an answer to see where it came from.</p>
 </div>
-<div class="turns" id="turns" role="log" aria-label="Conversation" tabindex="0"></div>
+<div class="turns" id="turns" role="log" aria-label="Conversation" tabindex="0"><noscript><p class="error">Asking needs JavaScript, which is switched off in this browser. The <a href="/evidence">record</a> works without it.</p></noscript></div>
 <div class="suggestions" id="suggestions" role="group" aria-label="Questions to try"></div>
 <form class="composer" id="composer">
 <label class="hidden" for="question">Your question</label>

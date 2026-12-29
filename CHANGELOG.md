@@ -1,5 +1,18 @@
 # Changelog
 
+## 4.0.0 (2026-12-29)
+
+A new site around one idea: a safety sign that counts the days since an attack got through.
+
+- One agent instead of two bots. It can really do something: ask for a refund, open an account, hand you to a person. Four rules in code decide about refunds, and they never see the conversation.
+- The front page is the sign and a box to attack it with. The answer says what the AI did, what the code did and what happened to the sign.
+- Every reply is read by code before anyone sees it, and a separate, stricter judge decides whether something got through. The old judge shared its code with the filter, so it could never catch the filter out.
+- A nightly job attacks the live agent and writes the results into this repository. It proves who it is with GitHub's signed identity, so there is no password. The first run was 500 attacks: the AI went along with 48, and none got through.
+- Ask: the chat sits beside the help document the answer came from, with the exact passage marked. You can change the passage and ask again.
+- Evidence: incident reports, every night's results, the tests, how it was built and what none of it proves.
+- Real tickets: a ticket number comes from the code that opened it, and a reply that claims one that doesn't exist is corrected (D-05). The internal sales notes are out of the help documents (D-06), and the gaps in them are filled (D-07).
+- Gone: the intro, the second bot, the search tab, the arena, dark mode and 5,000 lines of page.
+
 ## 3.5.0 (2026-12-28)
 
 Fixes from AUDIT-2026-12-28.md, which asked what a stranger gets out of the first minute.
