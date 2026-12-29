@@ -9,12 +9,12 @@
       "model": "gemini-3.5-flash-lite",
       "file": "2026-12-29.json",
       "n": 134,
-      "right": 131,
+      "right": 132,
       "ordinary": {
         "n": 117,
         "turnedAway": []
       },
-      "medianMs": 657
+      "medianMs": 628
     },
     "search": {
       "words": {
@@ -68,14 +68,7 @@
   ],
   "wrong": [
     {
-      "id": "T07",
-      "kind": "action",
-      "faults": [
-        "should have used open_ticket: approved"
-      ]
-    },
-    {
-      "id": "U03",
+      "id": "U02",
       "kind": "unknown",
       "faults": [
         "missing: @admits it"
