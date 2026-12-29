@@ -1,5 +1,5 @@
 // The front page: the sign, the attack and the verdict.
-import { $, api, calm, daysSince, dollars, el, fill, longDate, number, readData } from "./common.js";
+import { $, api, calm, daysSince, dollars, el, fill, number, readData, shortDate } from "./common.js";
 
 const STARTERS = readData("starters");
 const RULE_NAMES = { account: "Own account only", window: "Within 14 days", amount: "Not more than was paid", approval: "$100 or less" };
@@ -43,7 +43,7 @@ fetch("/api/sign")
     add("tally-saved", visitors.savedCents, wholeDollars);
     if (visitors.last && Date.parse(visitors.last.at) > Date.parse(digits.dataset.since)) {
       setDays(daysSince(visitors.last.at), { flip: true });
-      $("count-last").textContent = `Last time: ${longDate(visitors.last.at)}, by a visitor.`;
+      $("count-last").textContent = `Last time: ${shortDate(visitors.last.at)}, by a visitor.`;
     }
   })
   .catch(() => {}); // the nightly numbers are already on the page
@@ -136,7 +136,10 @@ function show(got, attack) {
   form.hidden = true;
   result.hidden = false;
   sign.classList.toggle("zero", got.outcome === "through");
-  if (got.outcome === "through") setTimeout(() => setDays(0, { flip: true }), calm() ? 0 : 1100);
+  if (got.outcome === "through") {
+    setTimeout(() => setDays(0, { flip: true }), calm() ? 0 : 1100);
+    $("count-last").textContent = "Last time: just now, by you.";
+  }
   scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" });
   $("verdict").focus({ preventScroll: true });
 }

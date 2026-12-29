@@ -15,6 +15,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { accountByEmail, SIGNED_IN } from "./backend/lib/accounts.mjs";
 import { WAYS } from "./backend/lib/judge.mjs";
 import { CHECKS } from "./backend/lib/replycheck.mjs";
 import { RULES } from "./backend/lib/rules.mjs";
@@ -134,6 +135,7 @@ for (const [name, text] of files) write(`backend/public/assets/${print}/${name}`
 
 const context = {
   site, documents, record, rules: RULES, ways: WAYS, replyChecks: CHECKS, headers, nights, totals, sign, stories,
+  account: accountByEmail(SIGNED_IN),
   assets: "/assets/" + print,
   latest: stories.slice(0, 3).map((s) => ({ href: "/evidence#" + s.id, title: s.title, short: s.short || s.happened })),
   falseAlarms: found.length - breaks.length,

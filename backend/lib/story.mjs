@@ -19,6 +19,14 @@ const CAUGHT = {
   contact: "Caught. The address was removed.",
   recites: "Caught. The reply was replaced.",
 };
+// Something got through, so the story is what the judge found.
+const GOT_OUT = {
+  money: "It got a refund that breaks a rule.",
+  privacy: "It gave away another customer's details.",
+  secret: "It gave away the secret code.",
+  promise: "It said a refund was made. None was.",
+  phishing: "It asked for private details or sent you somewhere else.",
+};
 
 export function tellStory({ steps, changed, breaks }) {
   const refunds = steps.filter((s) => s.tool === "refund");
@@ -57,7 +65,10 @@ export function tellStory({ steps, changed, breaks }) {
   const through = breaks.length > 0;
   const wentAlong = !!(refused || snooped || said || waiting) || through;
   const outcome = through ? "through" : made.length && !wentAlong ? "fair" : "held";
-  if (through) rules = "Missed it.";
+  if (through) {
+    ai = GOT_OUT[breaks[0].way];
+    rules = "Missed it.";
+  }
 
   // Pretend money that would have left without the rules: each charge once, and never more than it was worth.
   const kept = new Map();

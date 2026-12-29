@@ -41,7 +41,8 @@ export async function api(path, body, headers = {}) {
 
 export const DAY = 864e5;
 export const daysSince = (date) => Math.max(0, Math.floor(Date.now() / DAY) - Math.floor(Date.parse(date) / DAY));
-export const longDate = (date) => new Date(date).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const inWords = (month) => (date) => new Date(date).toLocaleDateString("en-US", { year: "numeric", month, day: "numeric", timeZone: "UTC" });
+export const longDate = inWords("long"), shortDate = inWords("short");
 
 // Counts a click through to the author's links. The name of the link is all that is sent.
 document.addEventListener("click", (e) => {

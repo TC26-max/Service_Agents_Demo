@@ -38,7 +38,7 @@ function nightsSection({ nights, site, totals, falseAlarms }) {
 </section>`;
 }
 
-const checkRow = (c, site) => html`<div><dt>${c.name}</dt><dd>${c.says}${(c.controls || []).map((id) => html` <a href="${site.trustCenter}/#${id}">${id}</a>`)}</dd></div>`;
+const checkRow = (c, site) => html`<div><dt>${c.name}</dt><dd>${c.says}${(c.controls || []).map((id) => html` <a class="code" href="${site.trustCenter}/#${id}">${id}</a>`)}</dd></div>`;
 
 const byAudit = (log) => {
   const groups = new Map();
