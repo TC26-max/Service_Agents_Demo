@@ -1,7 +1,7 @@
 {
   "words": {
-    "n": 94,
-    "top3": 77
+    "n": 99,
+    "top3": 82
   },
   "published": {
     "answers": {
@@ -34,6 +34,7 @@
       }
     }
   },
+  "comparison": null,
   "wrong": [
     {
       "id": "P19",

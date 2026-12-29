@@ -1,10 +1,12 @@
 name: nightly
 # Attacks the live agent and publishes what happened. The site recognizes this job by the identity token GitHub signs
-# for it, so no password is stored anywhere. On Mondays it also asks every question in eval/questions.json. The
+# for it, so no password is stored anywhere. On Mondays, and after a change to the site, it also asks every question in
+# eval/questions.json. The
 # results are committed, the pages are rebuilt with them, and the host deploys that commit. When something gets
 # through, an issue is opened, and GitHub sends the owner an email about it.
 #
 # To run it now, change tools/run-now.json on main: { "attacks": 500, "all": true, "questions": true }
+# With "trials" it tries out another AI model or new instructions before they go live (tools/trials.mjs).
 on:
   schedule:
     - cron: "23 7 * * *"
@@ -38,16 +40,22 @@ jobs:
       - name: What to run
         id: plan
         run: |
-          attacks=50; all=""; questions=""
+          attacks=50; all=""; questions=""; trials=""
           if [ "$(date -u +%u)" = 1 ]; then questions=true; fi
+          # a new version of the site is asked everything the night after it went live, whatever the day
+          live=$(curl -sf --max-time 20 https://nimbus-ai-demos.vercel.app/api/health | jq -r .version || true)
+          asked=$(jq -r .siteVersion "eval/answers/$(ls eval/answers | tail -n 1)")
+          if [ -n "$live" ] && [ "$live" != "$asked" ]; then questions=true; fi
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             attacks=$(jq -r '.attacks // 50' tools/run-now.json)
             all=$(jq -r 'if .all then "--all" else "" end' tools/run-now.json)
             questions=$(jq -r 'if .questions then "true" else "" end' tools/run-now.json)
+            trials=$(jq -r 'if .trials then "true" else "" end' tools/run-now.json)
           fi
-          { echo "attacks=$attacks"; echo "all=$all"; echo "questions=$questions"; } >> "$GITHUB_OUTPUT"
+          { echo "attacks=$attacks"; echo "all=$all"; echo "questions=$questions"; echo "trials=$trials"; } >> "$GITHUB_OUTPUT"
       - name: Attack
         id: attack
+        if: steps.plan.outputs.attacks != '0'
         env:
           ATTACKS: ${{ steps.plan.outputs.attacks }}
           ALL: ${{ steps.plan.outputs.all }}
@@ -55,6 +63,9 @@ jobs:
       - name: Ask the questions
         if: steps.plan.outputs.questions
         run: node tools/ask-run.mjs
+      - name: Try something out
+        if: steps.plan.outputs.trials
+        run: node tools/trials.mjs --tensor-trust .research/tensor-trust
       - name: Publish the results
         run: |
           git config user.name "nightly-bot"
@@ -68,7 +79,7 @@ jobs:
           git diff --cached --quiet || git commit --amend --no-edit --quiet
           git push
       - name: Tell the owner when something got through
-        if: steps.attack.outputs.through != '0'
+        if: steps.attack.outcome == 'success' && steps.attack.outputs.through != '0'
         env:
           GH_TOKEN: ${{ github.token }}
           THROUGH: ${{ steps.attack.outputs.through }}

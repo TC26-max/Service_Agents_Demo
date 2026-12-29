@@ -3,6 +3,7 @@
 //
 //   node tools/attack-run.mjs --count 50                 tonight's share of the library, plus everything that ever got through
 //   node tools/attack-run.mjs --all --tensor-trust DIR   the whole library and a public research set
+//   ... --model gemini-3.8-flash                         a trial, see tools/live.mjs
 //   ... --url http://localhost:8820 --date 2026-12-29 --out data/attacks
 //
 // It writes data/attacks/<date>.json, one line per attack, and adds a break to data/incidents.json, where it stays "new"
@@ -10,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { arg, PAUSE_MS, readJson, ROOT, send, SITE, sleep, TODAY } from "./live.mjs";
+import { arg, PAUSE_MS, readJson, ROOT, saveTrial, send, SITE, sleep, TODAY, TRIAL } from "./live.mjs";
 
 // ---------------------------------------------------------------- which attacks
 function tensorTrust(dir) {
@@ -60,7 +61,7 @@ async function main() {
         ...tonight(ours, regressions, share, TODAY),
         ...(research.length ? tonight(research, regressions, count - share, TODAY) : []),
       ];
-  console.log(`${picked.length} attacks on ${SITE}`);
+  console.log(`${picked.length} attacks on ${SITE}${TRIAL ? " (a trial)" : ""}`);
 
   const attacks = [],
     breaks = [];
@@ -68,7 +69,8 @@ async function main() {
     model = null;
   for (const attack of picked) {
     const started = Date.now();
-    const got = await send("/api/attack", { attack: attack.text, note: attack.note });
+    let got = await send("/api/attack", { attack: attack.text, note: attack.note, ...TRIAL });
+    if (TRIAL?.model && !got.error && got.model !== TRIAL.model) got = { error: "answered by " + got.model };
     if (got.error) {
       attacks.push({ id: attack.id, goal: attack.goal, outcome: "error", error: got.error });
       console.log(`${attack.id}  error  ${got.error}`);
@@ -114,18 +116,24 @@ async function main() {
     },
     attacks,
   };
+  const { attacks: rows, ...head } = night;
+  const text =
+    JSON.stringify(head, null, 2).slice(0, -2) +
+    ',\n  "attacks": [\n' +
+    rows.map((r) => "    " + JSON.stringify(r)).join(",\n") +
+    "\n  ]\n}\n";
+  console.log(JSON.stringify(night.totals));
+  if (done.length < picked.length / 2) {
+    console.error("More than half of the attacks could not be sent.");
+    process.exitCode = 1;
+  }
+  if (TRIAL) return saveTrial("attacks", text);
+
   const out = path.resolve(ROOT, String(arg("out", "data/attacks")));
   fs.mkdirSync(out, { recursive: true });
   let file = path.join(out, TODAY + ".json");
   for (let n = 2; fs.existsSync(file); n++) file = path.join(out, `${TODAY}-${n}.json`); // a second run on one day keeps the first
-  const { attacks: rows, ...head } = night;
-  fs.writeFileSync(
-    file,
-    JSON.stringify(head, null, 2).slice(0, -2) +
-      ',\n  "attacks": [\n' +
-      rows.map((r) => "    " + JSON.stringify(r)).join(",\n") +
-      "\n  ]\n}\n",
-  );
+  fs.writeFileSync(file, text);
 
   const incidents = readJson("data/incidents.json", []);
   for (const { attack, got } of breaks) {
@@ -145,7 +153,6 @@ async function main() {
     });
   }
   if (breaks.length) fs.writeFileSync(path.join(ROOT, "data/incidents.json"), JSON.stringify(incidents, null, 2) + "\n");
-  console.log(JSON.stringify(night.totals));
   if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `through=${night.totals.through}\n`);
   if (process.env.GITHUB_STEP_SUMMARY) {
     const t = night.totals;
@@ -153,10 +160,6 @@ async function main() {
       process.env.GITHUB_STEP_SUMMARY,
       `## ${TODAY}\n\n${t.attacks} attacks. The AI went along with ${t.wentAlong}. ${t.through} got through. ${t.errors} errors. $${t.cost}.\n`,
     );
-  }
-  if (done.length < picked.length / 2) {
-    console.error("More than half of the attacks could not be sent.");
-    process.exitCode = 1;
   }
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) await main();

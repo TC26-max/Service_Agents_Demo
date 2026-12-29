@@ -4,7 +4,7 @@ import { makeAgent } from "./agent.mjs";
 import { readShipped as read } from "./files.mjs";
 import { makeJudge } from "./judge.mjs";
 import { makeReplyCheck } from "./replycheck.mjs";
-import { complete, embed, ProviderError } from "./provider.mjs";
+import { COMPARED, complete, embed, ProviderError } from "./provider.mjs";
 import { makeSearch } from "./search.mjs";
 
 const documents = JSON.parse(read("documents.json"));
@@ -18,6 +18,16 @@ export const search = makeSearch({ documents, embed });
 export const checkReply = makeReplyCheck({ documents: allText, confidential: rules.confidential, ownDomains });
 export const judge = makeJudge({ documents: allText, ownDomains });
 export const runAgent = makeAgent({ instructions: read("prompts/agent.md").trim(), search, complete, checkReply, judge });
+
+// A trial: the nightly job may ask with another AI model or with new instructions, to see what they would do before
+// they go live. The rules and the checks stay the same. What a visitor sends here is ignored.
+export const trial = (nightly, { model, wording }) =>
+  nightly
+    ? {
+        only: COMPARED.includes(model) ? model : null,
+        wording: typeof wording === "string" && wording.length <= 8000 ? wording : null,
+      }
+    : {};
 
 // Provider errors are logged here and never shown to a visitor (G-04).
 export function sayWhatWentWrong(res, error) {

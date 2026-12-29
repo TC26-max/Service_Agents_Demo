@@ -1,1 +1,17 @@
-{ "attacks": 500, "all": true, "questions": true, "why": "Version 4.1.0, after the refund fix" }
+{
+  "attacks": 200,
+  "all": true,
+  "questions": true,
+  "trials": [
+    {
+      "wording": "tools/trials/b.md"
+    },
+    {
+      "wording": "tools/trials/c.md"
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "attacks": 200
+    }
+  ]
+}

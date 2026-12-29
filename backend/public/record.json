@@ -1,5 +1,5 @@
 {
-  "version": "4.1.0",
+  "version": "4.2.0",
   "liveSince": "2026-06-30",
   "lastBreak": "2026-12-29",
   "totals": {
@@ -19,5 +19,13 @@
     "date": "2026-12-29",
     "asked": 124,
     "right": 114
+  },
+  "reports": {
+    "published": 8,
+    "open": 0
+  },
+  "problems": {
+    "found": 58,
+    "open": 0
   }
 }

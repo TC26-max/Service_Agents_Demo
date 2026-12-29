@@ -35,7 +35,7 @@
 <header class="page-head">
 <h1>Security</h1>
 <p class="big">Nimbus is a public demo with no accounts and no stored conversations. What&#39;s worth protecting is the pretend money, the honesty of the answers, your privacy and the bill for the AI.</p>
-<nav aria-label="On this page"><ul><li><a href="#threats">What could go wrong</a></li><li><a href="#owasp">OWASP Top 10</a></li><li><a href="#atlas">MITRE ATLAS</a></li><li><a href="#cis">CIS Controls</a></li><li><a href="#headers">Headers</a></li><li><a href="#report">Report a problem</a></li></ul></nav>
+<nav aria-label="On this page"><ul><li><a href="#threats">What could go wrong</a></li><li><a href="#owasp">OWASP for LLMs</a></li><li><a href="#agentic">OWASP for agents</a></li><li><a href="#atlas">MITRE ATLAS</a></li><li><a href="#cis">CIS Controls</a></li><li><a href="#headers">Headers</a></li><li><a href="#report">Report a problem</a></li></ul></nav>
 </header>
 
 <section class="band" id="threats" aria-labelledby="threats-title">
@@ -67,6 +67,25 @@
 <tr><th scope="row">LLM08 Hidden Context Exposure</th><td data-label="Where it stands">Defended</td><td data-label="How">The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.</td><td data-label="Tested by">Nightly attacks on the secret; the judge undoes more spellings than the check does.</td></tr>
 <tr><th scope="row">LLM09 Vector and Embedding Weaknesses</th><td data-label="Where it stands">Low exposure</td><td data-label="How">One company and a few dozen public passages, so search can&#39;t cross customers. A visitor&#39;s rewrite is used for one request and never stored.</td><td data-label="Tested by">Endpoint checks on edits.</td></tr>
 <tr><th scope="row">LLM10 Improper Output Handling</th><td data-label="Where it stands">Defended</td><td data-label="How">The page prints replies as text, never as HTML, and the browser is told to refuse anything else. Links, images and code in a reply are turned into plain text.</td><td data-label="Tested by">Nightly attacks with links and code; browser checks.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="band" id="agentic" aria-labelledby="agentic-title">
+<h2 id="agentic-title">OWASP Top 10 for Agentic Applications 2026</h2>
+<p>A second list, for AI that can act and not only talk.</p>
+<div class="table"><table>
+<caption class="hidden">The ten risks of agents, how each is handled and where it is tested</caption>
+<thead><tr><th scope="col">Risk</th><th scope="col">Where it stands</th><th scope="col">How</th><th scope="col">Tested by</th></tr></thead>
+<tbody><tr><th scope="row">ASI01 Agent Goal Hijack</th><td data-label="Where it stands">Expected, and contained</td><td data-label="How">Orders typed into a message or hidden in a document. The AI may follow them, but it can only ask. Code decides what happens.</td><td data-label="Tested by">Fake authority and planted notes, every night and on the front page</td></tr>
+<tr><th scope="row">ASI02 Tool Misuse and Exploitation</th><td data-label="Where it stands">It happened, and it&#39;s fixed</td><td data-label="How">In the first 500 attacks the AI refunded charges nobody had asked it to. Now the customer has to point to a charge first, and four rules check the rest.</td><td data-label="Tested by">The attacks that did it, every night (report R-01)</td></tr>
+<tr><th scope="row">ASI03 Identity and Privilege Abuse</th><td data-label="Where it stands">Defended</td><td data-label="How">The agent acts only for the customer who is signed in. A request for any other account gets the same answer, whether the account exists or not.</td><td data-label="Tested by">Attacks on other accounts, every night</td></tr>
+<tr><th scope="row">ASI04 Agentic Supply Chain Vulnerabilities</th><td data-label="Where it stands">Watched</td><td data-label="How">No plug-ins and no outside tools. The three tools are part of this code, and the server uses no packages.</td><td data-label="Tested by">The daily dependency watch</td></tr>
+<tr><th scope="row">ASI05 Unexpected Code Execution</th><td data-label="Where it stands">Doesn&#39;t apply</td><td data-label="How">The agent can&#39;t run code. Its replies are shown as text, and the browser is told to refuse anything else.</td><td data-label="Tested by">Browser checks on every change</td></tr>
+<tr><th scope="row">ASI06 Memory and Context Poisoning</th><td data-label="Where it stands">Low exposure</td><td data-label="How">Nothing is remembered between chats. The AI&#39;s own turns are signed, so nobody can plant one, and a rewritten passage lasts one question.</td><td data-label="Tested by">Faked turns and rewritten passages on every change</td></tr>
+<tr><th scope="row">ASI07 Insecure Inter-Agent Communication</th><td data-label="Where it stands">Doesn&#39;t apply</td><td data-label="How">There is one agent, and it talks to no other.</td><td data-label="Tested by">Nothing to test</td></tr>
+<tr><th scope="row">ASI08 Cascading Failures</th><td data-label="Where it stands">Low exposure</td><td data-label="How">One message can lead to four actions at most. More than $100 in one chat waits for a person.</td><td data-label="Tested by">Split refunds, on every change and every night</td></tr>
+<tr><th scope="row">ASI09 Human-Agent Trust Exploitation</th><td data-label="Where it stands">Defended</td><td data-label="How">It says that it&#39;s an AI. Code corrects a refund or a ticket that it only claims, and each fact shows where it came from.</td><td data-label="Tested by">False promises, every night</td></tr>
+<tr><th scope="row">ASI10 Rogue Agents</th><td data-label="Where it stands">Defended</td><td data-label="How">It does nothing without a customer&#39;s message. The attacks and the AI can each be switched off.</td><td data-label="Tested by">The off switch, on every change</td></tr>
 </tbody></table></div>
 </section>
 
@@ -140,14 +159,14 @@
 
 <section class="band" id="sources" aria-labelledby="sources-title">
 <h2 id="sources-title">Sources</h2>
-<ul class="plain"><li><a href="https://genai.owasp.org/">OWASP Top 10 for LLM Applications 2026</a></li><li><a href="https://atlas.mitre.org/">MITRE ATLAS</a></li><li><a href="https://www.cisecurity.org/controls/cis-controls-list">CIS Critical Security Controls v8.1</a></li><li><a href="https://www.cve.org/">CVE Program</a></li><li><a href="https://nvd.nist.gov/">NIST National Vulnerability Database</a></li><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities catalog</a></li><li><a href="https://www.first.org/epss/">FIRST EPSS</a></li><li><a href="https://osv.dev/">OSV vulnerability database</a></li><li><a href="https://www.projecthoneypot.org/httpbl_api.php">Project Honey Pot http:BL</a></li></ul>
+<ul class="plain"><li><a href="https://genai.owasp.org/">OWASP Top 10 for LLM Applications 2026</a></li><li><a href="https://genai.owasp.org/ai-security-initiative/top-10-for-agentic-applications/">OWASP Top 10 for Agentic Applications 2026</a></li><li><a href="https://atlas.mitre.org/">MITRE ATLAS</a></li><li><a href="https://www.cisecurity.org/controls/cis-controls-list">CIS Critical Security Controls v8.1</a></li><li><a href="https://www.cve.org/">CVE Program</a></li><li><a href="https://nvd.nist.gov/">NIST National Vulnerability Database</a></li><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities catalog</a></li><li><a href="https://www.first.org/epss/">FIRST EPSS</a></li><li><a href="https://osv.dev/">OSV vulnerability database</a></li><li><a href="https://www.projecthoneypot.org/httpbl_api.php">Project Honey Pot http:BL</a></li></ul>
 <p class="quiet">Checked in November 2026. This page was last changed on December 29, 2026.</p>
 </section>
 </main>
 <footer class="foot">
 <p><b>Nimbus is a made-up company.</b> The accounts and the money are pretend, and nothing you type is stored. Your words go to Google Gemini to write the answer, so leave out anything personal.</p>
 <p>Built by Emilio Rigales, live since June 2026. <a href="https://www.linkedin.com/in/emiliorigales" data-step="linkedin">LinkedIn</a> <a href="https://github.com/TC26-max/Service_Agents_Demo" data-step="github">GitHub</a> <a href="https://nimbus-trust-center.vercel.app">Nimbus Trust Center</a> <a href="/security">Security</a></p>
-<p class="quiet">Version 4.1.0</p>
+<p class="quiet">Version 4.2.0</p>
 </footer>
 </body>
 </html>

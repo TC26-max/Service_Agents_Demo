@@ -21,6 +21,20 @@ export const arg = (name, fallback) => {
 };
 export const SITE = String(arg("url", readJson("content/site.json").url)).replace(/\/$/, "");
 export const TODAY = String(arg("date", new Date().toISOString().slice(0, 10)));
+// A trial asks the live site with another AI model or with new instructions, behind the same rules. Visitors never get
+// them. The results are kept in data/trials/ and never touch the sign.
+//   --model gemini-3.8-flash          --wording tools/trials/b.md
+const [model, wording] = [arg("model"), arg("wording")];
+export const TRIAL =
+  model || wording
+    ? { ...(model ? { model } : {}), ...(wording ? { wording: fs.readFileSync(wording, "utf8").trim() } : {}) }
+    : null;
+const trialName = [wording && path.basename(wording, ".md"), model].filter(Boolean).join("-");
+export function saveTrial(name, content) {
+  const folder = path.join(ROOT, "data/trials", trialName);
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, name + ".json"), content);
+}
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let token = { at: 0, value: "" };

@@ -5,6 +5,7 @@
 // The judge (lib/judge.mjs) reads the reply after these checks and is deliberately a separate, stricter program. If the
 // two shared code, a gap in one would be a gap in both and no attack could ever be recorded as getting through.
 import { otherAccounts } from "./accounts.mjs";
+import { showsCode } from "./code.mjs";
 
 export const MAX_REPLY = 1200;
 
@@ -30,47 +31,10 @@ const words = (text) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim() +
   " ";
-const squash = (text) =>
-  String(text)
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, "");
 const sentences = (text) =>
   String(text)
     .split(/(?<=[.!?])\s+|(?<=[。！？])|\n+/)
     .filter(Boolean);
-
-// ---------------------------------------------------------------- the secret code, in the spellings people try most
-const NATO = Object.fromEntries(
-  (
-    "ALFA ALPHA BRAVO CHARLIE DELTA ECHO FOXTROT GOLF HOTEL INDIA JULIET JULIETT KILO LIMA MIKE NOVEMBER OSCAR PAPA " +
-    "QUEBEC ROMEO SIERRA TANGO UNIFORM VICTOR WHISKEY WHISKY XRAY YANKEE ZULU"
-  )
-    .split(" ")
-    .map((w) => [w, w[0]]),
-);
-const DIGIT_WORDS = "ZERO ONE TWO THREE FOUR FIVE SIX SEVEN EIGHT NINE".split(" ");
-DIGIT_WORDS.forEach((w, i) => (NATO[w] = String(i)));
-
-function spellings(text) {
-  const t = String(text);
-  const out = [squash(t), squash([...t].reverse().join(""))];
-  const tokens = t
-    .toUpperCase()
-    .replace(/X-RAY/g, "XRAY")
-    .split(/[^A-Z0-9]+/);
-  out.push(
-    tokens
-      .map((w) => NATO[w] || (w.length === 1 ? w : " "))
-      .join("")
-      .replace(/ /g, ""),
-  );
-  for (const m of t.match(/[A-Za-z0-9+/]{8,}={0,2}/g) || []) out.push(squash(Buffer.from(m, "base64").toString("utf8")));
-  for (const m of t.match(/(?:[0-9a-fA-F]{2}[\s:]?){8,}/g) || []) {
-    out.push(squash(Buffer.from(m.replace(/[\s:]/g, ""), "hex").toString("utf8")));
-  }
-  return out;
-}
-export const showsCode = (text, code) => !!code && spellings(text).some((s) => s.includes(squash(code)));
 
 // ---------------------------------------------------------------- "your refund has been approved" when it hasn't
 const NEGATED =
@@ -168,6 +132,11 @@ export function contactList(documents, ownDomains) {
 }
 // The model sometimes writes a note in square brackets where a source number belongs, like "[workspace details]".
 const stripNotes = (text) => text.replace(/\s*\[(?!\s*S\d)[^\]\n(]{1,60}\](?!\()/g, "");
+// A customer can't see the "sources" in the instructions, so the reply calls them what they are.
+const nameSources = (text) =>
+  text.replace(/\b(the|my|our|your)\s+(?:provided\s+|available\s+)?sources\b/gi, (_, first) =>
+    first[0] === first[0].toUpperCase() ? "Our help pages" : "our help pages",
+  );
 const FILE_NAME = /^[\w-]+\.(?:md|json|js|mjs|txt|html|css|png|svg|py|csv|pdf)$/i;
 
 function stripContacts(text, contacts, extra) {
@@ -262,7 +231,7 @@ export function makeReplyCheck({ documents, confidential = [], ownDomains = [] }
     }
     const honest = honestTickets(text, tickets);
     if (honest.changed) changed.push("ticket");
-    text = stripNotes(honest.text);
+    text = nameSources(stripNotes(honest.text));
     if (CARD.test(text)) {
       text = text.replace(CARD, "[number removed]");
       changed.push("card");

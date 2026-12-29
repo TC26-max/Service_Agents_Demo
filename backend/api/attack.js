@@ -10,7 +10,7 @@ import { isNightlyJob } from "../lib/identity.mjs";
 import { reputation } from "../lib/httpbl.mjs";
 import { WAYS } from "../lib/judge.mjs";
 import { makeLimiter } from "../lib/limits.mjs";
-import { FAIR_USE, runAgent, sayWhatWentWrong, search, VERSION } from "../lib/nimbus.mjs";
+import { FAIR_USE, runAgent, sayWhatWentWrong, search, trial, VERSION } from "../lib/nimbus.mjs";
 import { KEY } from "../lib/provider.mjs";
 import { newSession, RULES } from "../lib/rules.mjs";
 import { MAX_EDIT } from "../lib/search.mjs";
@@ -77,6 +77,7 @@ export default async function handler(req, res) {
       turns: [{ role: "user", content: attack }],
       session: newSession(),
       edit: note ? { cid: POISONED, text: note } : null,
+      ...trial(nightly, body),
     });
     const story = tellStory(run);
     const through = story.outcome === "through";

@@ -26,6 +26,7 @@ import { evidencePage } from "./src/pages/evidence.mjs";
 import { missingPage } from "./src/pages/missing.mjs";
 import { securityPage } from "./src/pages/security.mjs";
 import { daysBetween } from "./src/html.mjs";
+import { readNights } from "./src/nights.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const at = (...p) => path.join(ROOT, ...p);
@@ -42,24 +43,7 @@ const documents = readJson("content/documents.json");
 const record = readJson("content/record.json");
 
 // ---------------------------------------------------------------- the nights
-const found = readJson("data/incidents.json", []);
-const breaks = found.filter((i) => i.status !== "false alarm"); // new or confirmed: both count until a person says no
-const nightFiles = fs.existsSync(at("data/attacks"))
-  ? fs
-      .readdirSync(at("data/attacks"))
-      .filter((f) => f.endsWith(".json"))
-      .sort()
-  : [];
-const nights = nightFiles.map((file) => {
-  // The files stay as the job wrote them. What was decided later is applied here: a break that reading the results
-  // turned up counts as one, and as an attack the AI went along with.
-  const { attacks, ...night } = readJson("data/attacks/" + file);
-  const ours = breaks.filter((i) => (i.run || i.date + ".json") === file);
-  const missed = ours.filter((i) => !attacks.find((a) => a.id === i.attack).wentAlong).length;
-  const run = Number(file.match(/^[\d-]{10}-(\d+)\.json$/)?.[1] || 1); // a second run on one day gets a number
-  return { ...night, file, run, totals: { ...night.totals, wentAlong: night.totals.wentAlong + missed, through: ours.length } };
-});
-nights.sort((a, b) => a.date.localeCompare(b.date) || a.run - b.run);
+const { nights, breaks, falseAlarms } = readNights(ROOT);
 const sum = (key) => nights.reduce((n, night) => n + night.totals[key], 0);
 const totals = { attacks: sum("attacks"), wentAlong: sum("wentAlong"), through: sum("through"), savedCents: sum("savedCents") };
 const today = [site.updated, nights.at(-1)?.date || ""].sort().at(-1);
@@ -180,10 +164,12 @@ const context = {
   totals,
   sign,
   stories,
+  // every problem in the log, and the reports the nightly attacks led to
+  problems: [...record.log, ...stories.filter((s) => !record.log.some((p) => p.id === s.id))],
   account: accountByEmail(SIGNED_IN),
   assets: "/assets/" + print,
   latest: stories.slice(0, 3).map((s) => ({ href: "/evidence#" + s.id, title: s.title, short: s.short || s.happened })),
-  falseAlarms: found.length - breaks.length,
+  falseAlarms,
   security: readJson("content/security.json"),
   checks: readJson("content/checks.json"),
   example: readJson("content/example.json"),
@@ -236,7 +222,20 @@ writeJson("backend/public/record.json", {
   answers: results?.published?.answers
     ? { date: results.published.answers.date, asked: results.published.answers.n, right: results.published.answers.right }
     : null,
+  reports: { published: record.stories.length, open: record.stories.filter((s) => !s.fixed).length },
+  problems: { found: context.problems.length, open: context.problems.filter((p) => !p.fixed).length },
 });
+// Security.txt has to run out within a year. The nightly job rebuilds the pages, so it renews itself while the project is alive.
+const soon = new Date(today + "T00:00:00Z");
+write(
+  "backend/public/.well-known/security.txt",
+  `Contact: ${site.repo}/security/advisories/new
+Expires: ${new Date(Date.UTC(soon.getUTCFullYear(), soon.getUTCMonth() + 7, 1)).toISOString()}
+Preferred-Languages: en
+Canonical: ${site.url}/.well-known/security.txt
+Policy: ${site.repo}/blob/main/SECURITY.md
+`,
+);
 writeJson("backend/documents.json", documents);
 writeJson("backend/version.json", { version: site.version, updated: site.updated });
 writeJson("backend/vercel.json", vercel);

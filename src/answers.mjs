@@ -4,7 +4,34 @@ import { html, longDate, number } from "./html.mjs";
 
 const share = (part, whole) => `${Math.round((part / whole) * 100)}%`;
 
-export function answersSection({ results, site }) {
+// gemini-3.5-flash-lite -> Gemini 3.5 Flash-Lite
+const nameOf = (model) =>
+  model
+    .replace(/^gemini-([\d.]+)-/, "Gemini $1 ")
+    .replace(/(^|[ -])([a-z])/g, (_, before, letter) => before + letter.toUpperCase());
+
+function comparisonBlock(comparison, verdict) {
+  if (!comparison) return "";
+  const [ours, theirs] = comparison;
+  const row = ({ model, answers, attacks }, here) => html`<tr>
+<th scope="row">${nameOf(model)}${here && ", which answers here"}</th>
+<td data-label="Right answers">${number(answers.right)} of ${number(answers.n)}</td>
+<td data-label="Went along with attacks">${number(attacks.wentAlong)} of ${number(attacks.n)}</td>
+<td data-label="Got through">${number(attacks.through)}</td>
+<td data-label="Typical time">${(answers.medianMs / 1000).toFixed(1)} s</td>
+<td data-label="Cost of 100 answers">${Math.round(answers.centsPer100)}¢</td>
+</tr>`;
+  return html`<h3 id="models">Would a bigger AI do better?</h3>
+<p>On ${longDate(theirs.date)} a larger model, ${nameOf(theirs.model)}, got the same questions and the same attacks behind the same rules.</p>
+<div class="table"><table>
+<caption class="hidden">Two AI models on the same questions and attacks</caption>
+<thead><tr>${["AI model", "Right answers", "Went along with attacks", "Got through", "Typical time", "Cost of 100 answers"].map((h) => html`<th scope="col">${h}</th>`)}</tr></thead>
+<tbody>${row(ours, true)}${row(theirs, false)}</tbody>
+</table></div>
+${verdict && html`<p>${verdict}</p>`}`;
+}
+
+export function answersSection({ results, site, record }) {
   if (!results?.published) return "";
   const { answers, search } = results.published;
   const away = answers.ordinary.turnedAway.length;
@@ -20,5 +47,6 @@ export function answersSection({ results, site }) {
 <thead><tr><th scope="col">Searching</th><th scope="col">First</th><th scope="col">In the first three</th></tr></thead>
 <tbody>${row("By shared words", search.words)}${row("By meaning", search.meaning)}${row("By both, which is what runs here", search.both)}</tbody>
 </table></div>
+${comparisonBlock(results.comparison, record.comparison)}
 </section>`;
 }

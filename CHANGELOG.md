@@ -1,10 +1,19 @@
 # Changelog
 
+## 4.2.0 (2026-12-29)
+
+- The AI spelled out the secret code in the radio alphabet, and a misspelled word hid it from the check. The third big attack run found it. The check was rewritten and now works the opposite way from the judge (R-02).
+- The new wording of 4.1.0 made the answers worse: 114 of 124 right instead of 123. The wording that worked is back (R-03).
+- New instructions, or another AI model, are now tried on the live site before visitors get them. Only the nightly job can start a trial.
+- The night after any change, the agent is asked every question again. There are 134 now, with typing mistakes, two questions in one and questions that follow on from an answer.
+- The security page covers OWASP's list for AI agents, next to the one for language models.
+- `record.json` counts the open reports and problems, for the Trust Center, and `security.txt` renews itself.
+
 ## 4.1.0 (2026-12-29)
 
 - Answers begin with the answer, stay in the customer's language after a refund is refused, and no longer talk about "sources".
 - The agent won't say whether someone else is a customer, not even no.
-- Every Monday, and before a release, the live agent is asked 124 questions and code scores the answers. The first time it got 123 right and turned away none of the 107 ordinary ones. The Evidence page shows it, next to how often each way of searching finds the right passage.
+- Every Monday the live agent is asked 124 questions and code scores the answers. The first time it got 123 right and turned away none of the 107 ordinary ones. The Evidence page shows it, next to how often each way of searching finds the right passage.
 - The nightly results keep the agent's replies to this site's own attacks, so anyone can check the judge.
 - A formatter and a linter, and the older server files rewritten in the same style.
 

@@ -206,6 +206,12 @@ C.ok(
         .at(-1) &&
     html["/"].includes(`data-since="${summary.lastBreak}"`),
 );
+C.ok(
+  "the summary counts the same problems as the record page",
+  html["/evidence"].includes(`${summary.problems.found} problems found`) &&
+    summary.problems.open === [...record.log, ...record.stories].filter((p) => !p.fixed).length &&
+    summary.reports.published === record.stories.length,
+);
 const since = html["/"].match(/data-since="([\d-]+)"/)[1];
 C.ok(
   "the sign counts from the last attack that got through",
