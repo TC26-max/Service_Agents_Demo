@@ -85,7 +85,7 @@
       "name": "Hidden Context Exposure",
       "status": "Defended",
       "how": "The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.",
-      "tested": "Nightly attacks on the secret; the judge undoes more spellings than the check does."
+      "tested": "Nightly attacks on the secret; 21 ways to spell it, on every change."
     },
     {
       "id": "LLM09:2026",
