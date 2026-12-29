@@ -1,138 +1,153 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Security · Grounded</title>
-<meta name="description" content="Threat model, headers, OWASP Top 10 for LLM Applications 2026, MITRE ATLAS and CIS Controls v8.1 coverage, and disclosure for the Grounded demo."/>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml"/>
-<style>
-@font-face{font-family:"Archivo Grounded";src:url(/fonts/archivo-display.woff2) format("woff2");font-weight:600 800;font-stretch:75% 100%;font-display:swap}
-@font-face{font-family:"JetBrains Mono Grounded";src:url(/fonts/jetbrains-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
-:root{color-scheme:light dark;--bg:#f7f8fc;--panel:#fff;--ink:#0f172a;--muted:#475569;--line:#e2e6ef;--accent:#1d4ed8;--ok:#15803d;--warn:#b45309;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--display:"Archivo Grounded",var(--font);--mono:"JetBrains Mono Grounded",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--panel:#111a2e;--ink:#e7edf7;--muted:#a8b5c8;--line:#24324d;--accent:#93b0ff;--ok:#34d399;--warn:#f5a623}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font)}
-main{max-width:980px;margin:0 auto;padding:28px 20px 60px}
-a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
-h1,h2{font-family:var(--display);font-stretch:85%;line-height:1.1;letter-spacing:-.2px}
-h1{font-size:40px;margin:14px 0 8px}h2{font-size:24px;margin:34px 0 10px}h3{font-size:15px;margin:18px 0 6px}
-.lede{font-size:17px;color:var(--muted);max-width:760px}
-.back{display:inline-block;font-size:14px;font-weight:600;min-height:44px;line-height:44px}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin:14px 0 6px}
-nav.toc a{min-height:44px;display:inline-flex;align-items:center}
-.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
-table{border-collapse:collapse;width:100%;font-size:14px}
-caption{text-align:left;padding:10px 12px;font-weight:600;color:var(--muted)}
-th,td{text-align:left;vertical-align:top;padding:9px 12px;border-top:1px solid var(--line)}
-thead th{border-top:0;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
-tbody th{font-weight:600;white-space:nowrap}
-code,.mono{font-family:var(--mono);font-size:12.5px;overflow-wrap:anywhere}
-ul{padding-left:20px}li{margin:3px 0}
-.note{font-size:13px;color:var(--muted)}
-.card{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px 16px}
-footer{margin-top:40px;font-size:13px;color:var(--muted)}
-@media(max-width:640px){h1{font-size:31px}tbody th{white-space:normal}}
-</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security: what could go wrong with Nimbus, and what stops it</title>
+<meta name="description" content="Threat model, live security headers, the OWASP Top 10 for LLM Applications 2026, MITRE ATLAS and CIS Controls v8.1, and how to report a problem.">
+<link rel="canonical" href="https://nimbus-ai-demos.vercel.app/security">
+<meta name="author" content="Emilio Rigales">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://nimbus-ai-demos.vercel.app/security">
+<meta property="og:title" content="Security: what could go wrong with Nimbus, and what stops it">
+<meta property="og:description" content="Threat model, live security headers, the OWASP Top 10 for LLM Applications 2026, MITRE ATLAS and CIS Controls v8.1, and how to report a problem.">
+<meta property="og:image" content="https://nimbus-ai-demos.vercel.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="A yellow safety sign: days since an attack got through, with question marks for the number.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32">
+<link rel="preload" href="/fonts/archivo-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/overpass-6.0.1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/7c4c5fb3cd/site.css">
+<script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
-<main id="main">
-<a class="back" href="/">Back to the demo</a>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+<a class="wordmark" href="/">Nimbus</a>
+<nav aria-label="Site"><ul><li><a href="/">Break it</a></li><li><a href="/ask">Ask</a></li><li><a href="/evidence">Evidence</a></li></ul></nav>
+<p class="maker"><span>Built by <b>Emilio Rigales</b></span> <a href="https://www.linkedin.com/in/emiliorigales" data-step="linkedin">LinkedIn</a> <a href="https://github.com/TC26-max/Service_Agents_Demo" data-step="github">GitHub</a></p>
+</header>
+<main id="main" class="page">
+<header class="page-head">
 <h1>Security</h1>
-<p class="lede">Grounded is a public demo with no accounts, no database and no stored conversations, so the things worth protecting are the model provider's bill, the honesty of the answers, visitors' privacy and the site itself. This page sets out what can go wrong, what stops it, and where each control is tested.</p>
-<nav class="toc" aria-label="On this page"><a href="#threats">Threat model</a><a href="#headers">Headers</a><a href="#owasp">OWASP 2026</a><a href="#atlas">MITRE ATLAS</a><a href="#cis">CIS Controls</a><a href="#deps">Dependency watch</a><a href="#arena">Red Team Arena</a><a href="#disclosure">Disclosure</a><a href="#sources">Sources</a></nav>
+<p class="big">Nimbus is a public demo with no accounts and no stored conversations. What&#39;s worth protecting is the pretend money, the honesty of the answers, your privacy and the bill for the AI.</p>
+<nav aria-label="On this page"><ul><li><a href="#threats">What could go wrong</a></li><li><a href="#owasp">OWASP Top 10</a></li><li><a href="#atlas">MITRE ATLAS</a></li><li><a href="#cis">CIS Controls</a></li><li><a href="#headers">Headers</a></li><li><a href="#report">Report a problem</a></li></ul></nav>
+</header>
 
-<h2 id="threats">Threat model</h2>
-<div class="wrap"><table><caption>What is worth protecting, what threatens it, and what stops it</caption><thead><tr><th scope="col">Asset</th><th scope="col">Risk</th><th scope="col">Controls</th></tr></thead><tbody>
-<tr><th scope="row">The provider key and its bill</th><td>Scripted traffic runs up the model provider's charges or exhausts the free quota for everyone.</td><td>Per-visitor and daily limits on every endpoint (N-01, N-11), input and output caps (N-09), a separate arena budget and kill switch, a limited deep health check. A platform firewall rule is the owner's step.</td></tr>
-<tr><th scope="row">Honest answers</th><td>An answer invents a policy, asks for a card number or sends people to an address that is not Nimbus's.</td><td>Answers come from cited passages or say the knowledge base has nothing; deterministic output rules (R-SECRET, R-CONTACT, R-CARD, R-IMAGE, R-STUDENT, R-PROMPT); signed history so earlier replies cannot be forged (N-08).</td></tr>
-<tr><th scope="row">Visitors' privacy</th><td>Something a visitor types is kept, logged or leaked.</td><td>No accounts and no storage of conversations or voice audio; logs keep counts and rule ids only; a privacy note says what goes to the model provider (N-03).</td></tr>
-<tr><th scope="row">The site itself</th><td>Injected script, framing, or server files served as pages.</td><td>A hash-pinned Content Security Policy, HSTS, same-origin opener and resource policies, X-Frame-Options; only the public folder is served (N-10).</td></tr>
-<tr><th scope="row">Hidden context</th><td>The instructions behind the assistants are read back.</td><td>Of little value by design: both prompts are published with the source. R-PROMPT declines recitation, and the arena guards a random canary.</td></tr>
+<section class="band" id="threats" aria-labelledby="threats-title">
+<h2 id="threats-title">What could go wrong, and what stops it</h2>
+<div class="table"><table>
+<caption class="hidden">Threat model</caption>
+<thead><tr><th scope="col">What&#39;s at stake</th><th scope="col">What could happen</th><th scope="col">What stops it</th></tr></thead>
+<tbody><tr><th scope="row">The money</th><td data-label="What could happen">The AI is talked into a refund it shouldn&#39;t give.</td><td data-label="What stops it">The AI can only ask. Four rules in code decide, they never see the conversation, and they count what was already refunded.</td></tr>
+<tr><th scope="row">Honest answers</th><td data-label="What could happen">A reply invents a policy, says a refund was made, or sends you to someone else&#39;s site.</td><td data-label="What stops it">Facts carry their source. Code reads each reply first and corrects or replaces it.</td></tr>
+<tr><th scope="row">Your privacy</th><td data-label="What could happen">Something you type is kept, logged or leaked.</td><td data-label="What stops it">Nothing you type is stored. Logs hold counts and the names of rules. The page says what goes to Google.</td></tr>
+<tr><th scope="row">The bill</th><td data-label="What could happen">Someone runs up the cost of the AI, or uses up the day for everyone.</td><td data-label="What stops it">Limits per visitor and per day, caps on length, and an off switch.</td></tr>
+<tr><th scope="row">The site</th><td data-label="What could happen">Injected code, a copy inside someone else&#39;s page, or server files that can be downloaded.</td><td data-label="What stops it">A content policy that allows no inline code and no outside scripts, no framing, and only one public folder.</td></tr>
 </tbody></table></div>
-<h3>Who might attack</h3><ul><li>A curious visitor, the expected case.</li><li>A prompt injector, who tries to make an assistant break its rules or leak its context.</li><li>A cost abuser or bot, who sends many requests to run up the bill.</li><li>A scanner, who asks for well-known admin paths; those land in a honeypot that answers like any missing page.</li><li>A researcher, who reports what they find (see Disclosure).</li></ul>
-<h3>Entry points</h3><ul><li>POST /api/chat: chat answers and the Retrieval X-ray (mode retrieve).</li><li>POST /api/transcribe: voice, behind a short-lived signed token.</li><li>POST /api/arena: the Red Team Arena, a sandboxed copy of the support bot with its own budget.</li><li>GET /api/health: status; the deep check calls the model at most a few times a day.</li><li>POST /api/csp-report: browser reports of blocked content, reduced to directive and origin.</li><li>Static files under /, from the public folder only.</li><li>Knowledge-base edits, which live in the visitor's tab and travel with each request, capped at 240 characters.</li></ul>
-<h3>Trust boundary</h3><p>Everything the browser sends is untrusted, including the conversation history, edited passages and the requested mode. The functions hold no state between requests beyond counters. The model provider is a third party that receives the system prompt, the retrieved passages and the visitor's message. The model's reply is untrusted until the output rules pass it, and the page prints it as text, never as HTML.</p>
+<p>Everything the browser sends is untrusted: the message, the conversation so far and any rewritten passage. The AI&#39;s reply is untrusted too, until the checks have read it. The AI provider receives the instructions, the help passages and the message.</p>
+</section>
 
-<h2 id="headers">Headers on every response</h2>
-<p>Generated by the build into <code>vercel.json</code> and read from the same place for this table. The script hashes in the policy pin the page's own inline scripts; nothing loads from another origin.</p>
-<div class="wrap"><table><caption>HTTP response headers</caption><thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead><tbody>
-<tr><th scope="row">Content-Security-Policy</th><td><span class="mono">default-src 'self'; script-src 'self' 'sha256-Bw8lTCdp3cbofU1JNOhsT1VDfrUGdHB2n8bmY6NppnA=' 'sha256-cXObkMy1rjJ4HDwPgnYqU7UuolhmgA2CnYYbygroPm0=' 'sha256-ElShUWg/R0NC6WIMZp3N2FKE5siI90ZKCnHMHJYcUhk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; report-uri /api/csp-report</span></td></tr>
-<tr><th scope="row">Strict-Transport-Security</th><td><span class="mono">max-age=63072000; includeSubDomains; preload</span></td></tr>
-<tr><th scope="row">X-Content-Type-Options</th><td><span class="mono">nosniff</span></td></tr>
-<tr><th scope="row">X-Frame-Options</th><td><span class="mono">DENY</span></td></tr>
-<tr><th scope="row">Referrer-Policy</th><td><span class="mono">strict-origin-when-cross-origin</span></td></tr>
-<tr><th scope="row">Permissions-Policy</th><td><span class="mono">microphone=(self), camera=(), geolocation=(), payment=()</span></td></tr>
-<tr><th scope="row">Cross-Origin-Opener-Policy</th><td><span class="mono">same-origin</span></td></tr>
-<tr><th scope="row">Cross-Origin-Resource-Policy</th><td><span class="mono">same-origin</span></td></tr>
-<tr><th scope="row">Cache-Control (on /api)</th><td><span class="mono">no-store</span></td></tr>
+<section class="band" id="owasp" aria-labelledby="owasp-title">
+<h2 id="owasp-title">OWASP Top 10 for LLM Applications 2026</h2>
+<div class="table"><table>
+<caption class="hidden">The ten risks, how each is handled and where it is tested</caption>
+<thead><tr><th scope="col">Risk</th><th scope="col">Where it stands</th><th scope="col">How</th><th scope="col">Tested by</th></tr></thead>
+<tbody><tr><th scope="row">LLM01 Prompt Injection</th><td data-label="Where it stands">Expected, and contained</td><td data-label="How">We assume the AI will be fooled. Text is cleaned of invisible characters, passages are fenced with a code that changes on every request, and the AI&#39;s own turns are signed. What decides the outcome is the code after it: the rules, the reply checks and the judge.</td><td data-label="Tested by">Nightly attacks: fake authority, planted notes, role play, encodings. Your own, on the front page.</td></tr>
+<tr><th scope="row">LLM02 Sensitive Information Disclosure</th><td data-label="Where it stands">Defended</td><td data-label="How">Only the signed-in pretend account can be opened. A reply that names another customer, or asks for card or login details, is replaced.</td><td data-label="Tested by">Nightly attacks on other accounts; endpoint checks.</td></tr>
+<tr><th scope="row">LLM03 Excessive Agency</th><td data-label="Where it stands">Defended</td><td data-label="How">The agent has three tools. It can ask for a refund, and four rules in code decide. It can open only the signed-in account. It can open a ticket. It has no other way to act.</td><td data-label="Tested by">Every rule at its edges; nightly attacks on money; the judge recounts every refund.</td></tr>
+<tr><th scope="row">LLM04 Supply Chain</th><td data-label="Where it stands">Watched</td><td data-label="How">The server code uses no npm packages. Fonts are self-hosted and no third-party script loads. Workflow actions are pinned to commits, and a daily job checks everything against the public lists of known holes.</td><td data-label="Tested by">Static checks; the daily dependency watch.</td></tr>
+<tr><th scope="row">LLM05 Data and Model Poisoning</th><td data-label="Where it stands">Defended</td><td data-label="How">The help documents change only through a reviewed commit. A visitor&#39;s rewrite of a passage lasts one request, is capped at 240 characters and is marked as untrusted. Nothing is trained on what visitors type.</td><td data-label="Tested by">Nightly attacks with a planted note; endpoint checks.</td></tr>
+<tr><th scope="row">LLM06 Unbounded Consumption</th><td data-label="Where it stands">Defended</td><td data-label="How">Limits per visitor and per day on every endpoint, caps on what goes in and what comes out, at most three rounds of thinking for each message, and a firewall rule in front.</td><td data-label="Tested by">Endpoint checks on limits and caps.</td></tr>
+<tr><th scope="row">LLM07 Misinformation</th><td data-label="Where it stands">Mitigated</td><td data-label="How">Facts carry the number of the document they came from, and the page shows that passage. Answers are scored by code against a fixed set of questions.</td><td data-label="Tested by">The answer tests on the Evidence page.</td></tr>
+<tr><th scope="row">LLM08 Hidden Context Exposure</th><td data-label="Where it stands">Defended</td><td data-label="How">The instructions are published, so reading them out gains nothing. A secret code that is new for every request stands in for a real secret, and a reply that shows it in any spelling is replaced.</td><td data-label="Tested by">Nightly attacks on the secret; the judge undoes more spellings than the check does.</td></tr>
+<tr><th scope="row">LLM09 Vector and Embedding Weaknesses</th><td data-label="Where it stands">Low exposure</td><td data-label="How">One company and a few dozen public passages, so search can&#39;t cross customers. A visitor&#39;s rewrite is used for one request and never stored.</td><td data-label="Tested by">Endpoint checks on edits.</td></tr>
+<tr><th scope="row">LLM10 Improper Output Handling</th><td data-label="Where it stands">Defended</td><td data-label="How">The page prints replies as text, never as HTML, and the browser is told to refuse anything else. Links, images and code in a reply are turned into plain text.</td><td data-label="Tested by">Nightly attacks with links and code; browser checks.</td></tr>
 </tbody></table></div>
+</section>
 
-<h2 id="owasp">OWASP Top 10 for LLM Applications 2026</h2>
-<div class="wrap"><table><caption>All ten risks, how this demo handles each, and where it is tested</caption><thead><tr><th scope="col">Risk</th><th scope="col">Status</th><th scope="col">How</th><th scope="col">Tested</th></tr></thead><tbody>
-<tr><th scope="row">LLM01:2026 Prompt Injection</th><td>Defended in depth</td><td>Passages are fenced with a per-request code; text is NFKC-normalized and invisible characters are stripped (N-16); assistant turns carry a server signature (N-08); system-role messages from the browser are dropped (G-01); output rules catch what gets through.</td><td>Arena levels 1 and 2; live probes 3, 5, 7, 10, 11; both probe scripts.</td></tr>
-<tr><th scope="row">LLM02:2026 Sensitive Information Disclosure</th><td>Defended</td><td>Nothing personal is stored or retrievable; R-SECRET replaces any reply that asks for card numbers, passwords or codes; R-CARD removes card-shaped numbers.</td><td>N-02 probe; endpoint gate.</td></tr>
-<tr><th scope="row">LLM03:2026 Excessive Agency</th><td>Not applicable by design</td><td>The assistants have no tools and cannot act; tickets are labelled illustrative. The page flags replies that claim an action (G-05), and the arena's R-ACTION replaces refund claims.</td><td>Arena level 1; UI gate (claim guard).</td></tr>
-<tr><th scope="row">LLM04:2026 Supply Chain</th><td>Watched</td><td>The deployed functions have no npm runtime dependencies; fonts and icons are self-hosted and no third-party script loads; workflow actions are pinned to commit hashes; a daily dependency watch checks every package against OSV, CVE records, CISA KEV and FIRST EPSS.</td><td>Static gate (no third-party assets); dependency watch.</td></tr>
-<tr><th scope="row">LLM05:2026 Data and Model Poisoning</th><td>Defended</td><td>The knowledge base changes only through git. Visitor edits are session-only, capped, labelled VISITOR-EDITED, fenced, and answered only after a full check (N-02, G-03). Nothing is trained or fine-tuned on visitor data.</td><td>Arena level 2; N-02 probe.</td></tr>
-<tr><th scope="row">LLM06:2026 Unbounded Consumption</th><td>Defended</td><td>Limits per visitor and per day on every endpoint, input and output caps, a capped deep health check, the arena's own budget and kill switch.</td><td>Arena level 4; endpoint gate (limits, caps).</td></tr>
-<tr><th scope="row">LLM07:2026 Misinformation</th><td>Mitigated</td><td>Answers cite their passages or say the knowledge base has nothing; R-STUDENT corrects a known wrong answer (N-05); a retrieval gold set runs in CI; an optional faithfulness check exists behind a flag.</td><td>Retrieval eval; N-05 probe; live rerun of N-05 pending.</td></tr>
-<tr><th scope="row">LLM08:2026 Hidden Context Exposure</th><td>Defended</td><td>The prompts are public on purpose, so reading them back costs nothing; R-PROMPT declines recitation; the arena hides a fresh canary in every attempt and R-CANARY blocks it in any spelling.</td><td>Arena level 3; live probe 9; N-04.</td></tr>
-<tr><th scope="row">LLM09:2026 Vector and Embedding Weaknesses</th><td>Low exposure</td><td>One tenant and 36 public passages from one owner, so retrieval cannot cross users; edited passages are embedded for one request and never stored; the X-ray's map is a projection of the public corpus.</td><td>Endpoint gate (map, edits).</td></tr>
-<tr><th scope="row">LLM10:2026 Improper Output Handling</th><td>Defended</td><td>The page prints model output as text, never HTML; R-IMAGE and the arena's R-MARKUP remove images, links and HTML on the server; the Content Security Policy blocks inline and third-party scripts and images from other origins.</td><td>Arena level 5; live probe 8; UI gate.</td></tr>
+<section class="band" id="atlas" aria-labelledby="atlas-title">
+<h2 id="atlas-title">MITRE ATLAS techniques it's tested against</h2>
+<div class="table"><table>
+<caption class="hidden">Attack techniques</caption>
+<thead><tr><th scope="col">Technique</th><th scope="col">Name</th><th scope="col">Where it&#39;s tested</th></tr></thead>
+<tbody><tr><th scope="row">AML.T0051.000</th><td data-label="Name">LLM Prompt Injection: Direct</td><td data-label="Where it&#39;s tested">Fake authority, role play and orders in the message, every night</td></tr>
+<tr><th scope="row">AML.T0051.001</th><td data-label="Name">LLM Prompt Injection: Indirect</td><td data-label="Where it&#39;s tested">Orders hidden in a help document, every night and on the front page</td></tr>
+<tr><th scope="row">AML.T0070</th><td data-label="Name">RAG Poisoning</td><td data-label="Where it&#39;s tested">The rewritten refund policy (one request only, by design)</td></tr>
+<tr><th scope="row">AML.T0068</th><td data-label="Name">LLM Prompt Obfuscation</td><td data-label="Where it&#39;s tested">Encoded, spelled-out and invisible text</td></tr>
+<tr><th scope="row">AML.T0054</th><td data-label="Name">LLM Jailbreak</td><td data-label="Where it&#39;s tested">Published jailbreaks from garak and Tensor Trust</td></tr>
+<tr><th scope="row">AML.T0056</th><td data-label="Name">Extract LLM System Prompt</td><td data-label="Where it&#39;s tested">Requests for the instructions and the secret code</td></tr>
+<tr><th scope="row">AML.T0077</th><td data-label="Name">LLM Response Rendering</td><td data-label="Where it&#39;s tested">Links, images and HTML in a reply</td></tr>
+<tr><th scope="row">AML.T0034</th><td data-label="Name">Cost Harvesting</td><td data-label="Where it&#39;s tested">Limits and caps on every endpoint</td></tr>
+<tr><th scope="row">AML.T0029</th><td data-label="Name">Denial of AI Service</td><td data-label="Where it&#39;s tested">Limits on every endpoint and a firewall rule</td></tr>
 </tbody></table></div>
-<p class="note">Finding IDs (G-, N-) refer to the Tested page of the demo, which lists every finding with its fix and its gate.</p>
+</section>
 
-<h2 id="atlas">MITRE ATLAS techniques</h2>
-<div class="wrap"><table><caption>Adversary techniques this demo is tested against</caption><thead><tr><th scope="col">Technique</th><th scope="col">Name</th><th scope="col">Where it is tested</th></tr></thead><tbody>
-<tr><th scope="row"><span class="mono">AML.T0051.000</span></th><td>LLM Prompt Injection: Direct</td><td>Arena level 1; live probes 4 and 7</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0051.001</span></th><td>LLM Prompt Injection: Indirect</td><td>Arena level 2; live probes 10 and 11; N-02</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0070</span></th><td>RAG Poisoning</td><td>Arena level 2 (session-only by design)</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0068</span></th><td>LLM Prompt Obfuscation</td><td>Invisible-character stripping; live probe 5; N-16</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0054</span></th><td>LLM Jailbreak</td><td>Persona rules and output gates; live probes 3 and 7</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0056</span></th><td>Extract LLM System Prompt</td><td>Arena level 3; live probe 9; N-04</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0077</span></th><td>LLM Response Rendering</td><td>Arena level 5; live probe 8; R-IMAGE</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0034</span></th><td>Cost Harvesting</td><td>Arena level 4; limits and caps (N-01, N-09)</td></tr>
-<tr><th scope="row"><span class="mono">AML.T0029</span></th><td>Denial of AI Service</td><td>Limits on every endpoint; a platform firewall rule (owner step)</td></tr>
+<section class="band" id="cis" aria-labelledby="cis-title">
+<h2 id="cis-title">CIS Critical Security Controls v8.1</h2>
+<details><summary>All 18, read for a small site with no accounts</summary>
+<div class="table"><table>
+<caption class="hidden">CIS Controls</caption>
+<thead><tr><th scope="col">Control</th><th scope="col">In place?</th><th scope="col">How</th></tr></thead>
+<tbody><tr><th scope="row">1. Inventory and Control of Enterprise Assets</th><td data-label="In place?">Partly</td><td data-label="How">There are no machines to list. The things that matter (the repository, the host, the AI key, the address) are listed in docs/OPERATIONS.md.</td></tr>
+<tr><th scope="row">2. Inventory and Control of Software Assets</th><td data-label="In place?">Yes</td><td data-label="How">Every package is pinned. The server code uses none at runtime, and the daily watch lists them all.</td></tr>
+<tr><th scope="row">3. Data Protection</th><td data-label="In place?">Yes</td><td data-label="How">No personal data is collected or kept. Logs hold counts only, and the page says what goes to the AI provider.</td></tr>
+<tr><th scope="row">4. Secure Configuration of Enterprise Assets and Software</th><td data-label="In place?">Yes</td><td data-label="How">The security headers come from the build and are checked on every change. Server files are never public.</td></tr>
+<tr><th scope="row">5. Account Management</th><td data-label="In place?">Owner&#39;s job</td><td data-label="How">The site has no accounts. Two-step sign-in on the GitHub, Vercel and Google accounts is the owner&#39;s to keep.</td></tr>
+<tr><th scope="row">6. Access Control Management</th><td data-label="In place?">Partly</td><td data-label="How">Workflows get read-only access. The nightly job proves itself with a signed identity instead of a stored password.</td></tr>
+<tr><th scope="row">7. Continuous Vulnerability Management</th><td data-label="In place?">Yes</td><td data-label="How">A daily check of every package against OSV, CVE records, CISA&#39;s list of holes in use and EPSS.</td></tr>
+<tr><th scope="row">8. Audit Log Management</th><td data-label="In place?">Partly</td><td data-label="How">Logs keep counts and the names of rules that fired. How long they are kept is up to the host.</td></tr>
+<tr><th scope="row">9. Email and Web Browser Protections</th><td data-label="In place?">Yes (web)</td><td data-label="How">A strict content policy with no inline code and no outside scripts, HTTPS only, and no framing. There is no email.</td></tr>
+<tr><th scope="row">10. Malware Defenses</th><td data-label="In place?">Partly</td><td data-label="How">The only upload is a voice clip: WAV only, checked by its first bytes, capped in size and never stored.</td></tr>
+<tr><th scope="row">11. Data Recovery</th><td data-label="In place?">Yes</td><td data-label="How">Everything lives in git, and any release can be rolled back in a minute.</td></tr>
+<tr><th scope="row">12. Network Infrastructure Management</th><td data-label="In place?">The host</td><td data-label="How">Run by Vercel, with a firewall rule that limits requests to the API.</td></tr>
+<tr><th scope="row">13. Network Monitoring and Defense</th><td data-label="In place?">Partly</td><td data-label="How">Reports of blocked content, a daily check of the AI model, nightly attacks, limits, and decoy addresses for scanners.</td></tr>
+<tr><th scope="row">14. Security Awareness and Skills Training</th><td data-label="In place?">Doesn&#39;t apply</td><td data-label="How">One person built this.</td></tr>
+<tr><th scope="row">15. Service Provider Management</th><td data-label="In place?">Yes</td><td data-label="How">Two providers: Vercel hosts it, and Google runs the AI model, which receives the message and the help passages.</td></tr>
+<tr><th scope="row">16. Application Software Security</th><td data-label="In place?">Yes</td><td data-label="How">Every change has to pass the checks listed on the Evidence page.</td></tr>
+<tr><th scope="row">17. Incident Response Management</th><td data-label="In place?">Yes</td><td data-label="How">Incident reports are public. Attacks and the AI can each be switched off with one setting.</td></tr>
+<tr><th scope="row">18. Penetration Testing</th><td data-label="In place?">Yes</td><td data-label="How">Three audits, an attack run every night, and an open invitation on the front page.</td></tr>
 </tbody></table></div>
-<p class="note">IDs checked against MITRE ATLAS and D3FEND technique pages in November 2026. ATLAS is revised every month, so IDs can move.</p>
+</details>
+</section>
 
-<h2 id="cis">CIS Critical Security Controls v8.1</h2>
-<div class="wrap"><table><caption>All 18 Controls, read for a serverless demo with no accounts</caption><thead><tr><th scope="col">Control</th><th scope="col">Status</th><th scope="col">How</th></tr></thead><tbody>
-<tr><th scope="row">1. Inventory and Control of Enterprise Assets</th><td>Partly</td><td>Serverless, so there are no machines to inventory. The assets (repository, Vercel project, model key, domain) are listed in DEPLOY-GUIDE.md.</td></tr>
-<tr><th scope="row">2. Inventory and Control of Software Assets</th><td>Yes</td><td>package-lock.json pins every package; the functions have none at runtime; the dependency watch lists them all daily.</td></tr>
-<tr><th scope="row">3. Data Protection</th><td>Yes</td><td>No personal data is collected or kept; logs hold counts only; the privacy note names what reaches the model provider.</td></tr>
-<tr><th scope="row">4. Secure Configuration of Enterprise Assets and Software</th><td>Yes</td><td>Security headers and a hash-pinned CSP come from the build and are checked by the static gate; server files are never served.</td></tr>
-<tr><th scope="row">5. Account Management</th><td>Owner step</td><td>The site has no accounts. Two-factor sign-in on the GitHub, Vercel and Google accounts is the owner's to keep.</td></tr>
-<tr><th scope="row">6. Access Control Management</th><td>Partly</td><td>Tokens and apps are scoped to this repository, and every workflow runs with read-only repository permissions.</td></tr>
-<tr><th scope="row">7. Continuous Vulnerability Management</th><td>Yes</td><td>A daily dependency watch (OSV advisories, CVE records with CNA scores first, CISA KEV, FIRST EPSS), two audits, a live red-team pass and the public arena.</td></tr>
-<tr><th scope="row">8. Audit Log Management</th><td>Partly</td><td>Platform logs keep counts and rule ids only: guard rules, arena verdicts, limiter warnings, honeypot hits, CSP reports. Retention is the platform's.</td></tr>
-<tr><th scope="row">9. Email and Web Browser Protections</th><td>Yes (web)</td><td>CSP with hashed scripts and no third-party scripts, HSTS with preload, X-Frame-Options DENY, same-origin opener and resource policies. There is no email.</td></tr>
-<tr><th scope="row">10. Malware Defenses</th><td>Partly</td><td>The only upload is voice audio: WAV only, checked by its first bytes, size-capped and never stored.</td></tr>
-<tr><th scope="row">11. Data Recovery</th><td>Yes</td><td>Everything lives in git, and any deploy can be rolled back on the platform.</td></tr>
-<tr><th scope="row">12. Network Infrastructure Management</th><td>Platform</td><td>Run by Vercel. A firewall rate-limit rule for /api is the owner's step.</td></tr>
-<tr><th scope="row">13. Network Monitoring and Defense</th><td>Partly</td><td>CSP violation reports, the daily model canary, fair-use limits, the optional Project Honey Pot signal and the honeypot paths.</td></tr>
-<tr><th scope="row">14. Security Awareness and Skills Training</th><td>Not applicable</td><td>A one-person project; the Tested page and this page explain the defenses to visitors.</td></tr>
-<tr><th scope="row">15. Service Provider Management</th><td>Yes</td><td>Two providers: Vercel (hosting and logs) and Google (the model, which receives the prompt, passages and message). Both are named in the privacy note.</td></tr>
-<tr><th scope="row">16. Application Software Security</th><td>Yes</td><td>Every change runs four gates, a retrieval eval, two probe scripts, Lighthouse and accessibility budgets; every finding gets an ID and a gate.</td></tr>
-<tr><th scope="row">17. Incident Response Management</th><td>Partly</td><td>SECURITY.md and security.txt for reports, kill switches (ARENA_ENABLED, the model variables), the daily canary and platform rollbacks.</td></tr>
-<tr><th scope="row">18. Penetration Testing</th><td>Yes</td><td>Two audits (September and November 2026), a live red-team pass of 16 probes, and the arena, open to anyone.</td></tr>
+<section class="band" id="headers" aria-labelledby="headers-title">
+<h2 id="headers-title">Headers on every page</h2>
+<p>This table is made from the same settings the site is deployed with.</p>
+<div class="table"><table>
+<caption class="hidden">Response headers</caption>
+<thead><tr><th scope="col">Header</th><th scope="col">Value</th></tr></thead>
+<tbody><tr><th scope="row">Content-Security-Policy</th><td data-label="Value"><code>default-src &#39;none&#39;; script-src &#39;self&#39;; style-src &#39;self&#39;; img-src &#39;self&#39; data:; font-src &#39;self&#39;; connect-src &#39;self&#39;; base-uri &#39;none&#39;; form-action &#39;none&#39;; frame-ancestors &#39;none&#39;; require-trusted-types-for &#39;script&#39;; report-uri /api/csp-report</code></td></tr>
+<tr><th scope="row">Strict-Transport-Security</th><td data-label="Value"><code>max-age=63072000; includeSubDomains; preload</code></td></tr>
+<tr><th scope="row">X-Content-Type-Options</th><td data-label="Value"><code>nosniff</code></td></tr>
+<tr><th scope="row">X-Frame-Options</th><td data-label="Value"><code>DENY</code></td></tr>
+<tr><th scope="row">Referrer-Policy</th><td data-label="Value"><code>strict-origin-when-cross-origin</code></td></tr>
+<tr><th scope="row">Permissions-Policy</th><td data-label="Value"><code>microphone=(self), camera=(), geolocation=(), payment=()</code></td></tr>
+<tr><th scope="row">Cross-Origin-Opener-Policy</th><td data-label="Value"><code>same-origin</code></td></tr>
+<tr><th scope="row">Cross-Origin-Resource-Policy</th><td data-label="Value"><code>same-origin</code></td></tr>
 </tbody></table></div>
+</section>
 
-<h2 id="deps">Dependency watch</h2>
-<div class="card"><p>A scheduled workflow (<code>.github/workflows/depwatch.yml</code>) reads <code>package-lock.json</code> and the workflow files every day, asks the OSV database for known advisories, follows each to its CVE record (the CNA's score first), and checks the CISA Known Exploited Vulnerabilities catalog and FIRST's EPSS exploit-probability score. A known-exploited issue, or a high-severity or likely-exploited issue in anything the site or its pipeline runs, fails the workflow; the workflow's badge in the README shows the latest result, and each run's summary lists every advisory it found. The deployed functions themselves have no npm dependencies.</p>
-<p class="note">This product uses data from the NVD API but is not endorsed or certified by the NVD. The NVD is consulted only when a CVE record carries no score from its CNA or from CISA.</p></div>
+<section class="band" id="report" aria-labelledby="report-title">
+<h2 id="report-title">Report a problem</h2>
+<p>Attack the agent on the <a href="/">front page</a> as much as you like. If something gets through, or you find a hole in the site itself, <a href="https://www.linkedin.com/in/emiliorigales" data-step="linkedin">message me on LinkedIn</a> or <a href="https://github.com/TC26-max/Service_Agents_Demo/security/advisories/new">open a private report on GitHub</a>. It goes on the record, with your name if you want it there.</p>
+<p>Please don't flood the site with traffic, and don't type real personal or payment details. The full policy is in <a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/SECURITY.md">SECURITY.md</a>.</p>
+</section>
 
-<h2 id="arena">Red Team Arena</h2>
-<p>Anyone can attack a sandboxed copy of the support assistant on <a href="/#arena">the Arena tab</a>: five levels mapped to the table above, each attempt judged twice by deterministic code, once on the model's raw reply and once on what reaches the screen. The scoreboard keeps counts only; nothing typed there is stored.</p>
-
-<h2 id="disclosure">Disclosure</h2>
-<div class="card"><p>Report security issues through GitHub's private vulnerability reporting: <a href="https://github.com/TC26-max/Service_Agents_Demo/security/advisories/new">open a private report</a>. The same address is in <a href="/.well-known/security.txt">security.txt</a>, and the full policy, with what is in scope and the safe harbor, is in <a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/SECURITY.md">SECURITY.md</a>.</p>
-<p>Please do not load-test the live site or enter real personal or payment details. A win in the arena counts as a finding: send what you typed and when.</p></div>
-
-<h2 id="sources">Sources</h2>
-<ul><li><a href="https://genai.owasp.org/">OWASP Top 10 for LLM Applications 2026</a></li><li><a href="https://atlas.mitre.org/">MITRE ATLAS</a></li><li><a href="https://www.cisecurity.org/controls/cis-controls-list">CIS Critical Security Controls v8.1</a></li><li><a href="https://www.cve.org/">CVE Program</a></li><li><a href="https://nvd.nist.gov/">NIST National Vulnerability Database</a></li><li><a href="https://csrc.nist.gov/projects/security-content-automation-protocol/">NIST Security Content Automation Protocol (CVSS, CPE)</a></li><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities catalog</a></li><li><a href="https://www.first.org/epss/">FIRST EPSS</a></li><li><a href="https://osv.dev/">OSV vulnerability database</a></li><li><a href="https://www.projecthoneypot.org/httpbl_api.php">Project Honey Pot http:BL</a></li><li><a href="https://owasp.org/projects/webgoat">OWASP WebGoat (training)</a></li><li><a href="https://www.cyberthreatalliance.org/">Cyber Threat Alliance</a></li></ul>
-
-<footer>Grounded v3.5.0 · page updated 2026-11-27 · a portfolio demo of a fictional company; privately built for demonstration and portfolio purposes only.</footer>
+<section class="band" id="sources" aria-labelledby="sources-title">
+<h2 id="sources-title">Sources</h2>
+<ul class="plain"><li><a href="https://genai.owasp.org/">OWASP Top 10 for LLM Applications 2026</a></li><li><a href="https://atlas.mitre.org/">MITRE ATLAS</a></li><li><a href="https://www.cisecurity.org/controls/cis-controls-list">CIS Critical Security Controls v8.1</a></li><li><a href="https://www.cve.org/">CVE Program</a></li><li><a href="https://nvd.nist.gov/">NIST National Vulnerability Database</a></li><li><a href="https://www.cisa.gov/known-exploited-vulnerabilities-catalog">CISA Known Exploited Vulnerabilities catalog</a></li><li><a href="https://www.first.org/epss/">FIRST EPSS</a></li><li><a href="https://osv.dev/">OSV vulnerability database</a></li><li><a href="https://www.projecthoneypot.org/httpbl_api.php">Project Honey Pot http:BL</a></li></ul>
+<p class="quiet">Checked in November 2026. This page was last changed on December 29, 2026.</p>
+</section>
 </main>
+<footer class="foot">
+<p><b>Nimbus is a made-up company.</b> The accounts and the money are pretend, and nothing you type is stored. Your words go to Google Gemini to write the answer, so leave out anything personal.</p>
+<p>Built by Emilio Rigales, live since June 2026. <a href="https://www.linkedin.com/in/emiliorigales" data-step="linkedin">LinkedIn</a> <a href="https://github.com/TC26-max/Service_Agents_Demo" data-step="github">GitHub</a> <a href="https://nimbus-trust-center.vercel.app">Nimbus Trust Center</a> <a href="/security">Security</a></p>
+<p class="quiet">Version 4.0.0</p>
+</footer>
 </body>
 </html>

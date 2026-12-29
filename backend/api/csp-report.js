@@ -45,7 +45,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") { res.status(405).json({ error: "POST only" }); return; }
   try {
     const raw = await readRaw(req);
-    if (LIMIT.check(clientIp(req)).ok) for (const s of summarize(raw)) console.warn("[grounded] csp-violation " + JSON.stringify(s));
+    if (LIMIT.check(clientIp(req)).ok) for (const s of summarize(raw)) console.warn("[nimbus] csp-violation " + JSON.stringify(s));
   } catch (e) { /* a report must never fail the page */ }
   res.status(204).end();
 }

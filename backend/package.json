@@ -1,10 +1,6 @@
 {
-  "name": "nimbus-rag-backend",
-  "version": "1.0.0",
+  "name": "nimbus-site",
   "private": true,
   "type": "module",
-  "description": "Full-semantic RAG backend (embeddings + cosine) for the Nimbus assistants",
-  "scripts": {
-    "ingest": "node ingest.mjs"
-  }
+  "description": "What gets deployed: the pages in public/ and the functions in api/. No runtime dependencies."
 }

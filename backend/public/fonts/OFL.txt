@@ -1,5 +1,5 @@
-archivo-display.woff2: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
-jetbrains-mono-500.woff2: Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+archivo-6.0.1.woff2: Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+overpass-6.0.1.woff2: Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
 
 Both files are subsets of the originals, rebuilt with tools/fonts.py. Neither font declares a Reserved Font Name.
 

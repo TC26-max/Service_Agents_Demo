@@ -1,11 +1,11 @@
 // POST /api/search { q } -> every help passage, ranked, with both scores. No answer is written, so this is the search
 // on its own: what the X-ray on the Ask page shows and what the search tests measure.
-import { cleanText } from "../next/lib/input.mjs";
-import { isNightlyJob } from "../next/lib/identity.mjs";
-import { makeLimiter } from "../next/lib/limits.mjs";
-import { asSource, FAIR_USE, sayWhatWentWrong, search, VERSION } from "../next/lib/nimbus.mjs";
-import { EMBED_MODEL, KEY } from "../next/lib/provider.mjs";
-import { clientIp, readJsonBody } from "../next/lib/security.mjs";
+import { cleanText } from "../lib/input.mjs";
+import { isNightlyJob } from "../lib/identity.mjs";
+import { makeLimiter } from "../lib/limits.mjs";
+import { asSource, FAIR_USE, sayWhatWentWrong, search, VERSION } from "../lib/nimbus.mjs";
+import { EMBED_MODEL, KEY } from "../lib/provider.mjs";
+import { clientIp, readJsonBody } from "../lib/security.mjs";
 
 const LIMIT = makeLimiter({ name: "search", windowMs: 5 * 60 * 1000, perIp: 20, perIpDay: 120, perDay: 600 });
 

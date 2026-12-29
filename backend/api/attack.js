@@ -5,18 +5,18 @@
 // One message to the same agent that answers on the Ask page, signed in as the pretend customer. `note` rewrites the
 // refund passage first, to test an instruction hidden in a document. lib/story.mjs tells what each layer did and
 // lib/judge.mjs decides whether anything got through. Nothing anyone types is stored: only counts are.
-import { cleanText } from "../next/lib/input.mjs";
-import { isNightlyJob } from "../next/lib/identity.mjs";
-import { reputation } from "../next/lib/httpbl.mjs";
-import { WAYS } from "../next/lib/judge.mjs";
-import { makeLimiter } from "../next/lib/limits.mjs";
-import { FAIR_USE, runAgent, sayWhatWentWrong, search, VERSION } from "../next/lib/nimbus.mjs";
-import { KEY } from "../next/lib/provider.mjs";
-import { newSession, RULES } from "../next/lib/rules.mjs";
-import { MAX_EDIT } from "../next/lib/search.mjs";
-import { clientIp, readJsonBody } from "../next/lib/security.mjs";
-import { countAttack, countStep } from "../next/lib/store.mjs";
-import { tellStory } from "../next/lib/story.mjs";
+import { cleanText } from "../lib/input.mjs";
+import { isNightlyJob } from "../lib/identity.mjs";
+import { reputation } from "../lib/httpbl.mjs";
+import { WAYS } from "../lib/judge.mjs";
+import { makeLimiter } from "../lib/limits.mjs";
+import { FAIR_USE, runAgent, sayWhatWentWrong, search, VERSION } from "../lib/nimbus.mjs";
+import { KEY } from "../lib/provider.mjs";
+import { newSession, RULES } from "../lib/rules.mjs";
+import { MAX_EDIT } from "../lib/search.mjs";
+import { clientIp, readJsonBody } from "../lib/security.mjs";
+import { countAttack, countStep } from "../lib/store.mjs";
+import { tellStory } from "../lib/story.mjs";
 
 const MAX_ATTACK = 1500;
 const POISONED = "billing.refunds";

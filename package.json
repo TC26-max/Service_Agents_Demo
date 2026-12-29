@@ -1,37 +1,23 @@
 {
-  "name": "grounded-provable-rag",
-  "version": "3.5.0",
+  "name": "nimbus",
+  "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Grounded: Provable RAG demo (Nimbus AI Assistants). Single-file page, six serverless functions, one shared retriever, a deterministic guard layer, a public red-team arena, a motion-budgeted visual layer, gated and versioned.",
+  "description": "Nimbus: an AI support agent for a made-up company, attacked every night, with a public safety record.",
   "scripts": {
     "build": "node build.mjs",
-    "gate:static": "node test/gate-static.mjs",
-    "gate:endpoint": "node test/gate-endpoint.mjs",
-    "gate:ui": "node test/gate-ui.mjs",
+    "start": "node test/serve.mjs",
+    "test": "npm run build && npm run eval && node test/site.mjs && node test/api.mjs && node test/deps.mjs && node test/model.mjs && node test/browser.mjs",
     "eval": "node eval/run.mjs",
-    "eval:live": "node eval/run.mjs --live",
-    "probe": "node probe-2026-09-01.mjs",
-    "test": "npm run build && npm run eval && npm run gate:static && npm run gate:endpoint && npm run gate:deps && npm run gate:model && npm run gate:ui && npm run gate:weight && npm run probe && npm run probe:nov",
-    "og": "python3 tools/og-image.py",
-    "deploy": "cd backend && npx vercel --prod",
-    "probe:nov": "node probe-2026-11.mjs",
-    "gate:weight": "node test/gate-weight.mjs",
-    "lh": "node test/lh-budget.mjs",
+    "speed": "node test/speed.mjs",
     "screens": "node test/screens.mjs",
-    "screens:diff": "node test/screens-diff.mjs",
-    "serve": "node test/serve.mjs",
-    "fonts": "python3 tools/fonts.py",
-    "gate:deps": "node test/gate-deps.mjs",
-    "depwatch": "node tools/depwatch.mjs",
-    "gate:model": "node test/gate-model.mjs"
+    "attack": "node tools/attack-run.mjs",
+    "pictures": "node tools/pictures.mjs",
+    "fonts": "python3 tools/fonts.py"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "jsdom": "^31.3.0",
-    "pixelmatch": "^8.0.0",
-    "playwright": "^1.66.0",
-    "pngjs": "^7.0.0"
+    "playwright": "^1.66.0"
   },
   "engines": {
     "node": ">=22"

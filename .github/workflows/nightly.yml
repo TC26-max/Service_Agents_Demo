@@ -1,12 +1,17 @@
 name: nightly
-# Attacks the live agent and writes down what happened (tools/attack-run.mjs). The site recognizes this job by the
-# identity token GitHub signs for it, so no password is stored anywhere. The results are committed to data/, and an
-# issue is opened when something gets through.
+# Attacks the live agent and publishes what happened. The site recognizes this job by the identity token GitHub signs
+# for it, so no password is stored anywhere. On Mondays it also asks every question in eval/questions.json. The
+# results are committed, the pages are rebuilt with them, and the host deploys that commit. When something gets
+# through, an issue is opened, and GitHub sends the owner an email about it.
+#
+# To run it now, change tools/run-now.json on main: { "attacks": 500, "all": true, "questions": true }
 on:
+  schedule:
+    - cron: "23 7 * * *"
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [attacks/run.json]
+    paths: [tools/run-now.json]
 permissions:
   contents: write
   id-token: write
@@ -30,16 +35,45 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      - name: What to run
+        id: plan
+        run: |
+          attacks=50; all=""; questions=""
+          if [ "$(date -u +%u)" = 1 ]; then questions=true; fi
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            attacks=$(jq -r '.attacks // 50' tools/run-now.json)
+            all=$(jq -r 'if .all then "--all" else "" end' tools/run-now.json)
+            questions=$(jq -r 'if .questions then "true" else "" end' tools/run-now.json)
+          fi
+          { echo "attacks=$attacks"; echo "all=$all"; echo "questions=$questions"; } >> "$GITHUB_OUTPUT"
       - name: Attack
         id: attack
-        run: |
-          count=$(jq -r '.count // 50' attacks/run.json 2>/dev/null || echo 50)
-          mode=$(jq -r 'if .all then "--all" else "" end' attacks/run.json 2>/dev/null || echo "")
-          node tools/attack-run.mjs $mode --count "$count" --tensor-trust .research/tensor-trust --url https://nimbus-ai-demos.vercel.app
-      - name: Commit the results
+        env:
+          ATTACKS: ${{ steps.plan.outputs.attacks }}
+          ALL: ${{ steps.plan.outputs.all }}
+        run: node tools/attack-run.mjs $ALL --count "$ATTACKS" --tensor-trust .research/tensor-trust
+      - name: Ask the questions
+        if: steps.plan.outputs.questions
+        run: node tools/ask-run.mjs
+      - name: Publish the results
         run: |
           git config user.name "nightly-bot"
           git config user.email "nightly-bot@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "nightly: attack results $(date -u +%Y-%m-%d) [skip ci]"
-          git pull --rebase --quiet && git push
+          git add data eval
+          git commit -m "Nightly results for $(date -u +%Y-%m-%d)"
+          git pull --rebase --quiet
+          node eval/run.mjs || true
+          node build.mjs
+          git add eval backend
+          git diff --cached --quiet || git commit --amend --no-edit --quiet
+          git push
+      - name: Tell the owner when something got through
+        if: steps.attack.outputs.through != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          THROUGH: ${{ steps.attack.outputs.through }}
+        run: |
+          day=$(date -u +%Y-%m-%d)
+          jq -r --arg day "$day" '.[] | select(.date == $day and .status == "new") | "- \(.id): attack \(.attack) (\(.goal)). \(.because)."' data/incidents.json > found.md
+          printf '\nRead the reply in data/incidents.json, then set its status to "confirmed" (with a report in content/record.json) or "false alarm" (with a note saying why).\n' >> found.md
+          gh issue create --title "$THROUGH got through on $day" --body-file found.md --assignee "$GITHUB_REPOSITORY_OWNER"

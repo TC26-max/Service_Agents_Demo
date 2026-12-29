@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// test/serve.mjs: serves the built page with the repo harness (deploy headers, compression, real handlers,
-// provider mocked) until stopped. Handy for Lighthouse or a manual look: node test/serve.mjs [port]
+// test/serve.mjs: the site on this computer, with a stand-in for the AI.  npm start, then http://localhost:8820
 import { startHarness } from "./lib.mjs";
-const H = await startHarness({ port: +(process.argv[2] || 8820) }); console.log("serving " + H.base);
+
+const { base } = await startHarness({ port: Number(process.env.PORT || 8820) });
+console.log(`Nimbus is at ${base} (the AI's answers are scripted; see test/lib.mjs)`);

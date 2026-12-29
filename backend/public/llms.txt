@@ -1,11 +1,13 @@
-# Grounded: Provable RAG, AI assistants that cite their sources
+# Nimbus
 
-> A live provable-RAG portfolio demonstration, live since June 2026 and built by Emilio Rigales (https://www.linkedin.com/in/emiliorigales): two production-style conversational AI assistants (customer support and sales) for a fictional SaaS company called Nimbus. Hybrid retrieval (semantic embeddings plus keyword tf-idf, merged with reciprocal rank fusion) that visitors can inspect directly in a Retrieval X-ray view (all 36 passages scored, no generation). Every knowledge answer is retrieved from the knowledge base and cited; citations click through to the highlighted source. Includes an editable knowledge base whose session edits reach the live backend as capped, labelled passages, escalation with server-issued illustrative tickets, a completion-claim guard, voice input, SSE streaming, fair-use limits, a Content-Security-Policy with pinned script hashes, and a Tested page listing every audit finding with its gate.
+> An AI support agent for a made-up company, with a public safety record. It can look up an account and ask for a refund, but four rules in code decide. It is attacked every night, and a sign on the front page counts the days since an attack got through. Built by Emilio Rigales (https://www.linkedin.com/in/emiliorigales). Live since June 2026.
 
-- Demo: https://nimbus-ai-demos.vercel.app/
-- Retrieval X-ray: https://nimbus-ai-demos.vercel.app/#xray
-- Tested page (findings, numbers, gates): https://nimbus-ai-demos.vercel.app/#tested
-- Source: https://github.com/TC26-max/Service_Agents_Demo
-- Stack: static HTML/JS page built from a template; Vercel serverless functions (/api/chat hybrid RAG with SSE streaming, /api/transcribe speech-to-text behind a page token, /api/health token-free probe); provider-flexible OpenAI-compatible API (currently Google Gemini). One shared retriever module runs in the page and on the server.
-- Companion project: https://nimbus-trust-center.vercel.app (54 security controls for the same made-up company, with daily evidence)
-- Nimbus is fictional; all data is illustrative. The site is a portfolio demonstration, not a real product.
+- [Break it](https://nimbus-ai-demos.vercel.app/): attack the agent and see what the AI did, what the code did and what happened to the sign
+- [Ask](https://nimbus-ai-demos.vercel.app/ask): ask it something; every fact is numbered and opens the help document it came from
+- [Evidence](https://nimbus-ai-demos.vercel.app/evidence): incident reports, nightly results, answer tests, how it was built and what this doesn't prove
+- [The numbers as JSON](https://nimbus-ai-demos.vercel.app/record.json)
+- [Security](https://nimbus-ai-demos.vercel.app/security): threat model, headers, OWASP Top 10 for LLM Applications 2026, MITRE ATLAS, CIS Controls v8.1
+- [Code](https://github.com/TC26-max/Service_Agents_Demo)
+- [Nimbus Trust Center](https://nimbus-trust-center.vercel.app): how a security team would document this agent
+
+Nimbus, its customers and its money are made up.

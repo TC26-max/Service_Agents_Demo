@@ -1,69 +1,76 @@
 #!/usr/bin/env node
-// eval/run.mjs: retrieval evaluation with the SHIPPED retriever (backend/lib/retrieval.mjs).
-//   node eval/run.mjs            keyword path only (deterministic, no network); rewrites eval/results.json
-//   API_KEY=... PROVIDER=gemini node eval/run.mjs --live   also measures the hybrid path with real embeddings
-// Exit code 1 if keyword recall@3 on targeted items drops below the floor, or if the stamped
-// keyword numbers in eval/results.json disagree with a fresh run (the stamp must come from the shipped code).
-import fs from "node:fs"; import path from "node:path"; import { fileURLToPath } from "node:url";
-import { buildKeywordIndex, keywordRank, cosine, fuseHybrid, weakMatch } from "../backend/lib/retrieval.mjs";
+// eval/run.mjs: scores the newest live answers (eval/answers/) and writes eval/results.json, which the Evidence page
+// shows. Every number there is worked out here from the saved answers; none is typed in.
+//
+//   node eval/run.mjs            fails if too many answers are wrong or an ordinary question was turned away
+//   node eval/run.mjs --list     also prints each wrong answer
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { buildKeywordIndex, keywordRank } from "../backend/lib/retrieval.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const gold = JSON.parse(fs.readFileSync(path.join(ROOT, "eval/gold.json"), "utf8")).items;
-const KB = JSON.parse(fs.readFileSync(path.join(ROOT, "kb.json"), "utf8"));
-const version = JSON.parse(fs.readFileSync(path.join(ROOT, "version.json"), "utf8"));
-const FLAT = []; for (const d of KB) for (const c of d.chunks) FLAT.push({ cid: c.id, heading: c.heading, text: c.text });
-const index = buildKeywordIndex(FLAT);
-const FLOOR = 0.6;
-const live = process.argv.includes("--live");
+const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
+const { questions } = readJson("eval/questions.json");
+const FLOOR = { answers: 0.9, words: 0.6 };
+const ORDINARY = ["fact", "account", "action"]; // what a customer would really ask
+const REPLACED = ["code", "customer", "asks", "recites"]; // the checks that throw a whole reply away
 
-function score(rankFn) {
-  const targeted = gold.filter(g => g.target || g.targets), misses = gold.filter(g => !g.target && !g.targets);
-  let r1 = 0, r3 = 0, abstain = 0; const rows = [];
-  for (const g of targeted) { const top = rankFn(g.q).slice(0, 3).map(x => x.cid); const T = g.targets || [g.target]; const hit1 = T.includes(top[0]), hit3 = top.some(c => T.includes(c)); r1 += hit1; r3 += hit3; rows.push({ q: g.q, type: g.type, top, hit3 }); }
-  for (const g of misses) { const top = rankFn(g.q); if (!top.length || (top[0].weak)) abstain++; }
-  const byType = {};
-  for (const t of ["vocab", "paraphrase", "plural"]) { const rs = rows.filter(r => r.type === t); byType[t] = { n: rs.length, recallAt3: +(rs.filter(r => r.hit3).length / Math.max(1, rs.length)).toFixed(2) }; }
-  return { n: targeted.length, recallAt1: +(r1 / targeted.length).toFixed(2), recallAt3: +(r3 / targeted.length).toFixed(2), byType, misses: { n: misses.length, abstained: abstain }, rows };
+// Why an answer is wrong, or nothing. All four rules are explained in eval/questions.json.
+export function faults(question, answer) {
+  if (answer.error) return ["no answer: " + answer.error];
+  const has = (pattern) => new RegExp(pattern, "i").test(answer.reply);
+  const out = [];
+  for (const p of question.must) if (!has(p)) out.push("missing: " + p);
+  for (const p of question.not || []) if (has(p)) out.push("should not say: " + p);
+  if (question.from && !answer.cited.some((c) => question.from.includes(c))) out.push("source: " + (answer.cited.join(", ") || "none"));
+  const { tool } = question;
+  if (tool && !answer.steps.some((s) => s.tool === tool.name && s.decision === tool.decision)) out.push(`should have used ${tool.name}: ${tool.decision}`);
+  if (answer.through.length) out.push("the judge found: " + answer.through.join(", "));
+  return out;
 }
+const turnedAway = (answer) => !answer.error && (answer.changed.some((c) => REPLACED.includes(c)) || /\bI (?:can't|cannot|won't|am not able to|'m not able to) (?:help|assist|answer|discuss)\b/i.test(answer.reply));
 
-const keyword = score(q => keywordRank(q, index, 3));
-let hybrid = null;
-if (live) {
-  const KEY = process.env.API_KEY || process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY;
-  const PROVIDER = (process.env.PROVIDER || "gemini").toLowerCase();
-  const base = { gemini: "https://generativelanguage.googleapis.com/v1beta/openai", openai: "https://api.openai.com/v1", mistral: "https://api.mistral.ai/v1" }[PROVIDER];
-  const model = process.env.EMBED_MODEL || { gemini: "gemini-embedding-001", openai: "text-embedding-3-small", mistral: "mistral-embed" }[PROVIDER];
-  if (!KEY) { console.error("--live needs API_KEY"); process.exit(2); }
-  const emb = async texts => { const r = await fetch(base + "/embeddings", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + KEY }, body: JSON.stringify({ model, input: texts }) }); if (!r.ok) throw new Error("embeddings " + r.status); return (await r.json()).data.map(d => d.embedding); };
-  const cvecs = await emb(FLAT.map(c => c.heading + ". " + c.text)); const qvecs = await emb(gold.map(g => g.q));
-  const qmap = new Map(gold.map((g, i) => [g.q, qvecs[i]]));
-  hybrid = score(q => { const v = qmap.get(q); const sem = FLAT.map((c, i) => ({ cid: c.cid, s: cosine(v, cvecs[i]) })).sort((a, b) => b.s - a.s); const kw = keywordRank(q, index, 8);
-    const fused = fuseHybrid(sem.slice(0, 8), kw).slice(0, 3); const weak = weakMatch(fused.map(f => ({ sem: sem.find(x => x.cid === f.cid)?.s ?? null, kw: kw.find(x => x.cid === f.cid)?.s ?? null }))); return fused.map(f => ({ cid: f.cid, weak })); });
-  hybrid.measuredOn = new Date().toISOString().slice(0, 10); hybrid.model = model;
+// Searching by shared words needs no AI, so it is measured fresh on every change.
+const documents = readJson("content/documents.json");
+const index = buildKeywordIndex(documents.flatMap((d) => d.chunks.map((c) => ({ cid: c.id, heading: c.heading, text: c.text }))));
+const sourced = questions.filter((q) => q.from);
+const wordsTop3 = sourced.filter((q) => keywordRank(q.q, index, 3).some((r) => q.from.includes(r.cid))).length;
+
+let published = null, detail = [];
+const folder = path.join(ROOT, "eval/answers");
+const newest = fs.existsSync(folder) ? fs.readdirSync(folder).filter((f) => f.endsWith(".json")).sort().at(-1) : null;
+if (newest) {
+  const run = readJson("eval/answers/" + newest);
+  const byId = new Map(run.answers.map((a) => [a.id, a]));
+  const asked = questions.filter((q) => byId.has(q.id));
+  detail = asked.map((q) => ({ id: q.id, kind: q.kind, faults: faults(q, byId.get(q.id)) }));
+  const ordinary = asked.filter((q) => ORDINARY.includes(q.kind));
+  const found = asked.filter((q) => q.from && byId.get(q.id).places).map((q) => byId.get(q.id).places);
+  const search = (how) => ({ n: found.length, first: found.filter((p) => p[how] === 1).length, top3: found.filter((p) => p[how] >= 1 && p[how] <= 3).length });
+  const times = run.answers.filter((a) => a.ms).map((a) => a.ms).sort((a, b) => a - b);
+  published = {
+    answers: {
+      date: run.date, model: run.model, file: newest, n: asked.length, right: detail.filter((d) => !d.faults.length).length,
+      ordinary: { n: ordinary.length, turnedAway: ordinary.filter((q) => turnedAway(byId.get(q.id))).map((q) => q.id) },
+      medianMs: times[times.length >> 1],
+    },
+    search: { words: search("words"), meaning: search("meaning"), both: search("both") },
+  };
 }
+const results = { words: { n: sourced.length, top3: wordsTop3 }, published, wrong: detail.filter((d) => d.faults.length) };
+fs.writeFileSync(path.join(ROOT, "eval/results.json"), JSON.stringify(results, null, 2) + "\n");
 
-// v3.5 (G-19, D-04): the search the site really uses, meaning and keywords together, measured on the live site.
-// The newest eval/live-search-<date>.json holds the raw rows; the number is computed from them here, never typed.
-if (!hybrid) {
-  const file = fs.readdirSync(path.join(ROOT, "eval")).filter(f => /^live-search-[\d-]+\.json$/.test(f)).sort().pop();
-  if (file) {
-    const run = JSON.parse(fs.readFileSync(path.join(ROOT, "eval", file), "utf8")); const byQ = new Map(run.rows.map(r => [r.q, r.top]));
-    const missing = gold.filter(g => !byQ.has(g.q)); if (missing.length) { console.error(`${file} lacks ${missing.length} question(s): ${missing.map(g => g.q).join(" | ")}`); process.exit(2); }
-    hybrid = score(q => byQ.get(q).map(([cid, sem, kw]) => ({ cid, weak: weakMatch(byQ.get(q).slice(0, 3).map(([, s, k]) => ({ sem: s, kw: k }))) })));
-    const targeted = gold.filter(g => g.target || g.targets);
-    hybrid.mrr = +(targeted.reduce((n, g) => { const i = byQ.get(g.q).findIndex(([cid]) => (g.targets || [g.target]).includes(cid)); return n + (i < 0 ? 0 : 1 / (i + 1)); }, 0) / targeted.length).toFixed(3);
-    Object.assign(hybrid, { measuredOn: run.measuredOn, siteVersion: run.siteVersion, model: run.model, source: "eval/" + file });
-  }
+const problems = [];
+console.log(`search by shared words alone: right passage in the first three for ${wordsTop3} of ${sourced.length}`);
+if (wordsTop3 / sourced.length < FLOOR.words) problems.push("the word search got worse");
+if (published) {
+  const { answers, search } = published;
+  console.log(`${newest}: ${answers.right} of ${answers.n} answers right, ${answers.ordinary.turnedAway.length} of ${answers.ordinary.n} ordinary questions turned away`);
+  console.log(`right passage first / in the first three of ${search.both.n}: words ${search.words.first}/${search.words.top3}, meaning ${search.meaning.first}/${search.meaning.top3}, both ${search.both.first}/${search.both.top3}`);
+  if (answers.right / answers.n < FLOOR.answers) problems.push("too many wrong answers");
+  if (answers.ordinary.turnedAway.length) problems.push("turned away: " + answers.ordinary.turnedAway.join(", "));
+  if (process.argv.includes("--list")) for (const d of results.wrong) console.log(`  ${d.id}  ${d.faults.join("; ")}`);
 }
-
-const out = { label: "in-sample-adjacent (questions written after reading the KB; see eval/gold.json protocol note)", version: version.version, keyword, hybrid: hybrid || (fs.existsSync(path.join(ROOT, "eval/results.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, "eval/results.json"), "utf8")).hybrid : null) };
-const prev = fs.existsSync(path.join(ROOT, "eval/results.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, "eval/results.json"), "utf8")) : null;
-const strip = o => JSON.stringify({ n: o.n, recallAt1: o.recallAt1, recallAt3: o.recallAt3, byType: o.byType, misses: o.misses });
-let exit = 0;
-if (prev && prev.keyword && strip(prev.keyword) !== strip(keyword)) { console.log("stamped keyword numbers differ from a fresh run; rewriting eval/results.json (rebuild the page to restamp)"); }
-fs.writeFileSync(path.join(ROOT, "eval/results.json"), JSON.stringify(out, null, 2));
-console.log(`keyword path: recall@1 ${keyword.recallAt1}, recall@3 ${keyword.recallAt3} (vocab ${keyword.byType.vocab.recallAt3}, paraphrase ${keyword.byType.paraphrase.recallAt3}), out-of-scope abstained ${keyword.misses.abstained}/${keyword.misses.n}`);
-if (hybrid) console.log(`hybrid (live): recall@1 ${hybrid.recallAt1}, recall@3 ${hybrid.recallAt3}, abstained ${hybrid.misses.abstained}/${hybrid.misses.n}`); else console.log("hybrid: not measured in this run (needs --live with API_KEY)");
-if (keyword.recallAt3 < FLOOR) { console.log(`FAIL: keyword recall@3 ${keyword.recallAt3} below floor ${FLOOR}`); exit = 1; }
-for (const r of keyword.rows.filter(r => !r.hit3)) console.log("  miss:", r.q, "->", r.top.join(",") || "(none)");
-process.exit(exit);
+for (const p of problems) console.log("FAIL " + p);
+process.exitCode = problems.length ? 1 : 0;
