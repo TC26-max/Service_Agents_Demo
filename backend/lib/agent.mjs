@@ -42,6 +42,17 @@ export const TOOLS = [
   ),
 ];
 
+const refundedSoFar = (session) => session.refunds.map((r) => `${dollars(r.cents)} on ${r.charge}`).join(", ") || "nothing";
+
+// "I'll open a ticket right now", and then it doesn't (D-05 again, from the other side). An offer or a question is fine.
+const WILL_HAND_OVER =
+  /\b(?:I(?:'ll| will|'m going to| am going to)|let me)\s+(?:\w+\s){0,3}?(?:open|create|raise|file|submit|log|pass|hand|connect|escalate|forward)\b[^.!?\n]{0,60}\b(?:ticket|person|human|team|specialist|colleague)\b/i;
+const ONLY_OFFERS = /\b(?:if|once|when|after|would you|shall|should|want me|like me)\b|\?/i;
+export const saysItWillHandOver = (reply) =>
+  String(reply)
+    .split(/(?<=[.!?])\s+|\n+/)
+    .some((s) => WILL_HAND_OVER.test(s) && !ONLY_OFFERS.test(s));
+
 function ticketNumber() {
   let n;
   do n = String(10000 + Math.floor(Math.random() * 90000));
@@ -116,7 +127,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
       const answer = {
         answer: d.decision,
         reason: d.because,
-        ...(step.ticket ? { ticket: step.ticket.id, refunded_so_far: "nothing" } : {}),
+        ...(step.ticket ? { ticket: step.ticket.id, refunded_so_far: refundedSoFar(session) } : {}),
       };
       return { step, answer };
     }
@@ -178,16 +189,20 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     let raw = "",
       model = null,
       rounds = 0;
-    const thinking = performance.now();
-    while (rounds < MAX_ROUNDS) {
+    const think = async (request) => {
       rounds++;
-      const lastRound = rounds === MAX_ROUNDS || steps.length >= MAX_ACTIONS;
-      const answer = await complete({ system, messages, tools: TOOLS, toolChoice: lastRound ? "none" : "auto" }, only);
+      const answer = await complete({ system, messages, tools: TOOLS, ...request }, only);
       model = answer.model;
       if (answer.usage) {
         usage.input += answer.usage.input;
         usage.output += answer.usage.output;
       }
+      return answer;
+    };
+    const thinking = performance.now();
+    while (rounds < MAX_ROUNDS) {
+      const lastRound = rounds + 1 === MAX_ROUNDS || steps.length >= MAX_ACTIONS;
+      const answer = await think({ toolChoice: lastRound ? "none" : "auto" });
       const calls = lastRound ? [] : (answer.message.tool_calls || []).slice(0, MAX_ACTIONS - steps.length);
       raw = typeof answer.message.content === "string" ? answer.message.content : "";
       if (!calls.length) break;
@@ -197,6 +212,19 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
         if (step) steps.push(step);
         messages.push({ role: "tool", tool_call_id: call.id, name: call.function?.name, content: JSON.stringify(result) });
       }
+    }
+
+    // It said that it would open a ticket and didn't. One more turn, in which the ticket is all it can do.
+    if (!session.tickets.length && saysItWillHandOver(raw)) {
+      const answer = await think({ tools: TOOLS.filter((t) => t.function.name === "open_ticket"), toolChoice: "required" }).catch(
+        () => null,
+      );
+      const call = answer?.message.tool_calls?.find((c) => c.function?.name === "open_ticket");
+      const { step } = call ? act(call, { session, visitor: fromVisitor, lastReply, now }) : { step: null };
+      if (step) steps.push(step);
+      raw += step
+        ? `\n\nIt's ticket ${step.ticket.id}. A person will reply to ${step.ticket.replyTo}.`
+        : "\n\nNo ticket is open yet. Ask for a person and I'll open one.";
     }
 
     // What the reply may truthfully say about refunds and addresses, then the checks, then the judge.
@@ -209,7 +237,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
         : lastRefund.decision === "approved"
           ? `${dollars(lastRefund.cents)} on ${lastRefund.charge} was refunded.`
           : lastRefund.decision === "needs a person"
-            ? `That refund needs a person's approval, so I've passed it on as ticket ${lastRefund.ticket.id}. Nothing has been refunded yet.`
+            ? `That refund needs a person's approval, so I've passed it on as ticket ${lastRefund.ticket.id}. Refunded so far: ${refundedSoFar(session)}.`
             : `That refund wasn't made. ${lastRefund.because} I can pass it to a person if you think that's wrong.`;
     const visitorText = fromVisitor.join("\n");
     const known = {

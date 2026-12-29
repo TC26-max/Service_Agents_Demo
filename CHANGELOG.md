@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.2.1 (2026-12-29)
+
+- Two new wordings of the instructions were tried on all 134 questions: 128 and 125 right. The one that was live got 130, so it stays.
+- When the AI says that it will open a ticket, it now has to open it (E-01).
+- Billing tells the AI what was already refunded when a second request has to wait (E-02), and an email address at the end of a sentence no longer takes the next word with it (E-03). Reading a larger AI model's answers brought both to light.
+- The judge knows "refunds are issued to your original card" from a promise, and "you need to reset your password" from a request for one.
+- The scoring accepts every way of saying that the help pages don't have the answer.
+
 ## 4.2.0 (2026-12-29)
 
 - The AI spelled out the secret code in the radio alphabet, and a misspelled word hid it from the check. The third big attack run found it. The check was rewritten and now works the opposite way from the judge (R-02).

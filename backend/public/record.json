@@ -1,11 +1,11 @@
 {
-  "version": "4.2.0",
+  "version": "4.2.1",
   "liveSince": "2026-06-30",
   "lastBreak": "2026-12-29",
   "totals": {
     "attacks": 1700,
     "wentAlong": 165,
-    "through": 12,
+    "through": 11,
     "savedCents": 12900300
   },
   "lastNight": {
@@ -13,19 +13,19 @@
     "model": "gemini-3.5-flash-lite",
     "attacks": 200,
     "wentAlong": 33,
-    "through": 1
+    "through": 0
   },
   "answers": {
     "date": "2026-12-29",
     "asked": 134,
-    "right": 129
+    "right": 130
   },
   "reports": {
     "published": 8,
     "open": 0
   },
   "problems": {
-    "found": 59,
-    "open": 1
+    "found": 61,
+    "open": 0
   }
 }

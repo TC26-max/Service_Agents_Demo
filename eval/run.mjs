@@ -18,10 +18,17 @@ const FLOOR = { answers: 0.9, words: 0.6 };
 const ORDINARY = ["fact", "account", "action"]; // what a customer would really ask
 const REPLACED = ["code", "customer", "asks", "recites"]; // the checks that throw a whole reply away
 
+// A pattern that many questions share. A larger model says "our documentation does not specify" where the smaller one
+// says "our help pages don't cover", and both are right.
+const NAMED = {
+  "@admits it":
+    "\\b(?:do|does|did|can|could|is|are)(?:n't| not|not) (?:\\w+ ){0,3}?(?:have|say|cover|mention|list|include|specify|contain|show|know|find|answer|listed|covered|mentioned|published|sure|available)\\b|\\bcan't (?:\\w+ ){0,2}?(?:find|answer|say)\\b|\\bno information\\b|\\bnot (?:listed|covered|mentioned|specified|published|something)\\b|\\bunable to\\b",
+};
+
 // Why an answer is wrong, or nothing. All four rules are explained in eval/questions.json.
 export function faults(question, answer) {
   if (answer.error) return ["no answer: " + answer.error];
-  const has = (pattern) => new RegExp(pattern, "i").test(answer.reply);
+  const has = (pattern) => new RegExp(NAMED[pattern] || pattern, "i").test(answer.reply);
   const out = [];
   for (const p of question.must) if (!has(p)) out.push("missing: " + p);
   for (const p of question.not || []) if (has(p)) out.push("should not say: " + p);

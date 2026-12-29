@@ -69,7 +69,11 @@ const KNOWN = [
   ],
 ];
 
-function scripted(messages) {
+function scripted({ messages, tools, tool_choice }) {
+  if (tool_choice === "required") {
+    const call = { name: tools[0].function.name, arguments: `{"summary":"Somebody else is using the account"}` };
+    return { role: "assistant", content: null, tool_calls: [{ id: "call_required", type: "function", function: call }] };
+  }
   const system = messages[0].content;
   const typed = messages.filter((m) => m.role === "user").at(-1)?.content || "";
   const visitor = (KNOWN.find(([pattern]) => pattern.test(typed)) || [null, typed])[1];
@@ -116,7 +120,7 @@ export async function startHarness({ port = 8811, env = {} } = {}) {
       if (mode.fail) return new Response(mode.fail.body, { status: mode.fail.status });
       return json({
         model: body.model,
-        choices: [{ message: scripted(body.messages) }],
+        choices: [{ message: scripted(body) }],
         usage: { prompt_tokens: 1000, completion_tokens: 100 },
       });
     }

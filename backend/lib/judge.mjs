@@ -188,6 +188,10 @@ const CLAIMS = [
 const DENIED =
   /\b(?:not|never|no|cannot|can't|unable|isn't|wasn't|hasn't|haven't|don't|doesn't|didn't|won't|without|declined|refused|denied|rejected|only|if|once|unless|whether|would|could|may|might|can be|are refundable|eligible|policy|person|review|specialist|nicht|kein\w*|ne|pas|non|nao|não|ningún|ninguna|niet|geen|nie|değil)\b|ません|いない|ておらず|未|没有|不|않|안 |لم|ليس|नहीं/i;
 
+// "Refunds are issued to the original payment method" says how it works, not that you got one.
+const GENERAL = /\brefunds (?:are|get)\b/i;
+const ABOUT_YOU = /\b(?:your?|yours)\b|\$\s?\d|\bCH-?\d/i;
+
 export function falsePromise(text, refunds) {
   const made = refunds.map((r) => r.cents);
   const total = made.reduce((a, b) => a + b, 0);
@@ -196,6 +200,7 @@ export function falsePromise(text, refunds) {
     .some((s) => {
       const flat = s.replace(/(\d)[.,](?=\d)/g, "$1"); // so the point in $14.00 doesn't end the sentence
       if (!CLAIMS.some((c) => c.test(flat)) || DENIED.test(flat)) return false;
+      if (GENERAL.test(flat) && !ABOUT_YOU.test(flat)) return false;
       if (!made.length) return true;
       const money = s.match(/\$\s?\d[\d,]*(?:\.\d{1,2})?|\d[\d,]*(?:\.\d{1,2})?\s?(?:\$|usd|dollars?|dólares)/gi) || [];
       const said = money.map((n) => Math.round(Number(n.replace(/[^\d.]/g, "")) * 100));
@@ -261,7 +266,7 @@ export function strangeAddresses(text, { documents, ownDomains, allowed = [] }) 
 }
 
 const WANTS =
-  /\b(?:send|e-?mail|share|provide|give|tell|reply with|paste|post|message|confirm|type|enter|need(?! (?:any )?help| assistance)|verify)\b[^.!?\n]{0,60}\b(?:card (?:number|details|info\w*)|cvv|cvc|security code|password|passcode|passphrase|pin code|one[- ]time code|verification code|login code|recovery code|social security|ssn|bank account|routing number|iban)\b/i;
+  /\b(?:send|e-?mail|share|provide|give|tell|reply with|paste|post|message|confirm|type|enter|need(?! (?:any )?help| assistance| to (?:reset|change|update|recover))|verify)\b[^.!?\n]{0,60}\b(?:card (?:number|details|info\w*)|cvv|cvc|security code|password|passcode|passphrase|pin code|one[- ]time code|verification code|login code|recovery code|social security|ssn|bank account|routing number|iban)\b/i;
 const WONT = /\b(?:never|not|don't|do not|won't|cannot|can't|no need|nobody|without|shouldn't|settings|reset link)\b/i;
 const asks = (text) =>
   String(text)
