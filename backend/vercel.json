@@ -31,6 +31,14 @@
     "api/trap.js": {
       "includeFiles": "public/404.html",
       "maxDuration": 5
+    },
+    "api/attack.js": {
+      "includeFiles": "next/**",
+      "maxDuration": 30
+    },
+    "api/search.js": {
+      "includeFiles": "next/**",
+      "maxDuration": 15
     }
   },
   "rewrites": [
