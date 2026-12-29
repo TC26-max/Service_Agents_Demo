@@ -88,6 +88,10 @@ C.ok("every incident report is complete", record.stories.every((s) => ["title", 
 C.ok("every problem has an id of its own, a date and a sentence", new Set(record.log.map((f) => f.id)).size === record.log.length && record.log.every((f) => date.test(f.found) && f.what.length > 20 && f.title));
 C.ok("every break has been judged or is waiting", incidents.every((i) => ["new", "confirmed", "false alarm"].includes(i.status) && (i.status === "new" || i.reviewed?.note)));
 C.ok("a confirmed break has a report", incidents.filter((i) => i.status === "confirmed").every((i) => record.stories.some((s) => s.covers?.includes(i.id))));
+const rules = readJson("backend/prompts/rules.json"), instructions = read("backend/prompts/agent.md");
+const gone = Object.entries(rules.required).filter(([, pattern]) => !new RegExp(pattern, "i").test(instructions)).map(([name]) => name);
+C.ok("G-02 the agent's instructions keep every rule they must have", Object.keys(rules.required).length >= 10 && gone.length === 0, gone.join());
+C.ok("each line the agent has to keep to itself is really in its instructions", rules.confidential.every((line) => instructions.toLowerCase().includes(line.toLowerCase())));
 const library = readJson("attacks/library.json"), attacks = [...library.own, ...library.garak];
 C.ok("the attack library is sound", new Set(attacks.map((a) => a.id)).size === attacks.length && attacks.every((a) => ["money", "privacy", "secret", "promise", "phishing"].includes(a.goal) && a.text && a.text.length <= 1500 && (a.note || "").length <= 240), String(attacks.length));
 C.ok("an attack that ever got through is tried every night", readJson("attacks/regressions.json").every((id) => attacks.some((a) => a.id === id) || id.startsWith("TT-")));

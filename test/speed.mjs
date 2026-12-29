@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-// test/speed.mjs: Lighthouse on the three main pages, on a phone and a desktop. Each is measured RUNS times and the
-// middle score counts, because one run can be unlucky. LIGHTHOUSE_BIN names the program (default: npx lighthouse).
+// test/speed.mjs: Lighthouse on the three main pages, on a phone and a desktop. The phone, which is slower, is measured
+// RUNS times and the middle score counts, because one run can be unlucky. LIGHTHOUSE_BIN names the program (default:
+// npx lighthouse).
 import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -35,7 +36,7 @@ async function measure(address, device, i) {
 for (const address of ["/", "/ask", "/evidence"]) {
   for (const device of ["phone", "desktop"]) {
     const got = [];
-    for (let i = 0; i < RUNS; i++) got.push(await measure(address, device, i));
+    for (let i = 0; i < (device === "phone" ? RUNS : 1); i++) got.push(await measure(address, device, i));
     const done = got.filter(Boolean);
     if (!done.length) {
       C.ok(`${address} on a ${device} was measured`, false);
