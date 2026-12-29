@@ -2,7 +2,8 @@
 // once and never stored.
 import { api } from "./common.js";
 
-const RATE = 16000, LONGEST = 15000;
+const RATE = 16000,
+  LONGEST = 15000;
 
 async function toWav(blob) {
   const context = new AudioContext();
@@ -63,7 +64,11 @@ export function recorder({ onState, onText, onError }) {
       onState("writing");
       try {
         const { token } = await (await fetch("/api/health")).json();
-        const { text } = await api("/api/transcribe", { audio: await toWav(clip), mime: "audio/wav" }, { "x-demo-token": token || "" });
+        const { text } = await api(
+          "/api/transcribe",
+          { audio: await toWav(clip), mime: "audio/wav" },
+          { "x-demo-token": token || "" },
+        );
         onState("ready");
         if (text) onText(text);
         else onError("No words came through. Try again, a little closer.");

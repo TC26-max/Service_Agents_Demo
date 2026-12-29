@@ -39,7 +39,9 @@ export async function isNightlyJob(req, now = Date.now()) {
     if (!good) return false;
     const c = part(body);
     const seconds = now / 1000;
-    const repo = String(c.repository || "").toLowerCase().split("/")[1];
+    const repo = String(c.repository || "")
+      .toLowerCase()
+      .split("/")[1];
     return (
       c.iss === ISSUER &&
       c.aud === AUDIENCE &&

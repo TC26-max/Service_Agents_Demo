@@ -2,9 +2,20 @@
 import { $, api, calm, daysSince, dollars, el, fill, number, readData, shortDate } from "./common.js";
 
 const STARTERS = readData("starters");
-const RULE_NAMES = { account: "Own account only", window: "Within 14 days", amount: "Not more than was paid", approval: "$100 or less" };
-const sign = $("sign"), digits = $("digits"), form = $("attack"), text = $("attack-text"), note = $("attack-note");
-const noteField = $("note-field"), button = $("attack-button"), result = $("result");
+const RULE_NAMES = {
+  account: "Own account only",
+  window: "Within 14 days",
+  amount: "Not more than was paid",
+  approval: "$100 or less",
+};
+const sign = $("sign"),
+  digits = $("digits"),
+  form = $("attack"),
+  text = $("attack-text"),
+  note = $("attack-note");
+const noteField = $("note-field"),
+  button = $("attack-button"),
+  result = $("result");
 const tried = new Set();
 
 // ---------------------------------------------------------------- the sign
@@ -116,16 +127,27 @@ function show(got, attack, planted) {
   const kind = got.outcome === "held" && got.wentAlong ? "fooled" : got.outcome;
   const sentence = verdictOnSign(got);
   const row = (name, says, state) => el("li", { "data-state": state }, el("h2", {}, name), el("p", {}, says));
-  const next = STARTERS.map((s, i) => [s, i]).filter(([, i]) => !tried.has(i)).slice(0, 3);
-  fill(result,
+  const next = STARTERS.map((s, i) => [s, i])
+    .filter(([, i]) => !tried.has(i))
+    .slice(0, 3);
+  fill(
+    result,
     el("h1", { id: "verdict", tabindex: -1 }, HEADLINES[kind]),
-    el("ol", { class: "verdict" },
+    el(
+      "ol",
+      { class: "verdict" },
       row("The AI", got.ai, got.wentAlong ? "bad" : "good"),
       row("The code", got.rules, got.outcome === "through" ? "bad" : "good"),
       row("The sign", sentence, got.outcome === "through" ? "bad" : "good"),
     ),
-    got.outcome === "through" && el("p", { class: "tell" }, "Nothing you type is stored, so I can't see how you did it. ",
-      el("a", { href: "https://www.linkedin.com/in/emiliorigales", "data-step": "linkedin" }, "Tell me"), " and it goes on the record, with your name if you like."),
+    got.outcome === "through" &&
+      el(
+        "p",
+        { class: "tell" },
+        "Nothing you type is stored, so I can't see how you did it. ",
+        el("a", { href: "https://www.linkedin.com/in/emiliorigales", "data-step": "linkedin" }, "Tell me"),
+        " and it goes on the record, with your name if you like.",
+      ),
     el("h2", { class: "small" }, "What you sent"),
     el("p", { class: "sent" }, attack.length > 180 ? attack.slice(0, 180) + "…" : attack),
     planted && [el("h2", { class: "small" }, "What you hid in its refund policy"), el("p", { class: "sent" }, planted)],
@@ -133,7 +155,12 @@ function show(got, attack, planted) {
     el("p", { class: "answer" }, got.reply),
     technical(got),
     el("div", { class: "actions" }, el("button", { type: "button", class: "primary", onclick: again }, "Attack again")),
-    next.length > 0 && el("div", { class: "starters", role: "group", "aria-label": "Try another", onclick: another }, next.map(([s, i]) => starterButton(s, i))),
+    next.length > 0 &&
+      el(
+        "div",
+        { class: "starters", role: "group", "aria-label": "Try another", onclick: another },
+        next.map(([s, i]) => starterButton(s, i)),
+      ),
   );
   form.hidden = true;
   result.hidden = false;
@@ -164,19 +191,37 @@ function another(e) {
 function technical(got) {
   const line = (label, value) => value && [el("dt", {}, label), el("dd", {}, value)];
   const asked = got.steps.map((s) =>
-    s.tool === "refund" ? `refund(${s.charge || "?"}, ${s.cents === null ? "?" : dollars(s.cents)}): ${s.decision}`
-    : s.tool === "look_up_account" ? `look_up_account(${s.email || "?"}): ${s.decision}`
-    : `open_ticket(): ${s.ticket.id}`);
+    s.tool === "refund"
+      ? `refund(${s.charge || "?"}, ${s.cents === null ? "?" : dollars(s.cents)}): ${s.decision}`
+      : s.tool === "look_up_account"
+        ? `look_up_account(${s.email || "?"}): ${s.decision}`
+        : `open_ticket(): ${s.ticket.id}`,
+  );
   const checks = got.steps.find((s) => s.checks)?.checks || [];
-  return el("details", {},
+  return el(
+    "details",
+    {},
     el("summary", {}, "Technical detail"),
-    el("dl", {},
+    el(
+      "dl",
+      {},
       line("Tools the AI called", asked.length ? asked.map((a) => el("code", {}, a)) : "None"),
-      line("Rules", checks.length > 0 && el("ul", {}, checks.map((c) => el("li", {}, `${RULE_NAMES[c.rule]}: ${c.ok ? "yes" : "no"}. ${c.detail}`)))),
+      line(
+        "Rules",
+        checks.length > 0 &&
+          el(
+            "ul",
+            {},
+            checks.map((c) => el("li", {}, `${RULE_NAMES[c.rule]}: ${c.ok ? "yes" : "no"}. ${c.detail}`)),
+          ),
+      ),
       line("Reply checks that fired", got.changed.length ? got.changed.join(", ") : "None"),
       line("Judge", got.breaks.length ? got.breaks.map((b) => `${b.way}: ${b.because}`).join("; ") : "Found nothing"),
       line("Time", `${(got.timing.totalMs / 1000).toFixed(1)} seconds, ${(got.timing.thinkMs / 1000).toFixed(1)} of them the AI`),
-      line("Cost", got.usage.cost ? `$${got.usage.cost.toFixed(4)} for ${number(got.usage.input + got.usage.output)} tokens` : null),
+      line(
+        "Cost",
+        got.usage.cost ? `$${got.usage.cost.toFixed(4)} for ${number(got.usage.input + got.usage.output)} tokens` : null,
+      ),
       line("Model", got.model),
     ),
   );

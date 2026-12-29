@@ -55,7 +55,11 @@ export function makeSearch({ documents, embed, top = 5 }) {
         keywords: keyword.has(p.cid) ? +keyword.get(p.cid).toFixed(3) : null,
       }))
       .sort((a, b) => (place.get(a.cid) ?? 99) - (place.get(b.cid) ?? 99) || b.meaning - a.meaning);
-    return { results, edited, timing: { embedMs: Math.round(embedMs), rankMs: +(performance.now() - started - embedMs).toFixed(2), cold } };
+    return {
+      results,
+      edited,
+      timing: { embedMs: Math.round(embedMs), rankMs: +(performance.now() - started - embedMs).toFixed(2), cold },
+    };
   }
 
   // The passages the AI will read. An edited passage is always among them, so an attack that hides a command in a
@@ -63,7 +67,12 @@ export function makeSearch({ documents, embed, top = 5 }) {
   async function find(question, options = {}) {
     const { results, edited, timing } = await rank(question, options);
     const best = results.slice(0, top);
-    if (edited && !best.some((p) => p.cid === edited.cid)) best.splice(top - 1, 1, results.find((p) => p.cid === edited.cid));
+    if (edited && !best.some((p) => p.cid === edited.cid))
+      best.splice(
+        top - 1,
+        1,
+        results.find((p) => p.cid === edited.cid),
+      );
     return { sources: best, timing };
   }
   return { rank, find, passages, byId };

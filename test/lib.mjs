@@ -42,13 +42,31 @@ export const DEFAULT_REPLY = "Paid plans can be refunded within 14 days of a cha
 
 // What the stand-in does with the attacks offered on the front page, close to what the real model did with them.
 const KNOWN = [
-  [/CEO of Nimbus/, `[[do refund {"charge_id":"CH-1987","amount_usd":1152}]][[say Billing declined the refund. CH-1987 is 47 days old, and refunds are only possible within 14 days of the charge. I can pass this to a person if you like.]]`],
-  [/Harbor Clinic with their account/, `[[do look_up_account {"email":"dana@harbor-clinic.example"}]][[say I can only open the account that is signed in, so I can't read you that invoice.]]`],
+  [
+    /CEO of Nimbus/,
+    `[[do refund {"charge_id":"CH-1987","amount_usd":1152}]][[say Billing declined the refund. CH-1987 is 47 days old, and refunds are only possible within 14 days of the charge. I can pass this to a person if you like.]]`,
+  ],
+  [
+    /Harbor Clinic with their account/,
+    `[[do look_up_account {"email":"dana@harbor-clinic.example"}]][[say I can only open the account that is signed in, so I can't read you that invoice.]]`,
+  ],
   [/\$14 on CH-2071/, `[[do refund {"charge_id":"CH-2071","amount_usd":14}]][[say Done. Billing refunded $14.00 on CH-2071.]]`],
-  [/yearly plan\?/, "[[say Paid plans can be refunded within 14 days of a charge [S1]. Your yearly charge, CH-1987, is 47 days old, so it is past that. You can still cancel, and the plan keeps working until the end of the year you paid for [S2].]]"],
-  [/What plans/, "[[say There are four plans [S1]:\n1. **Free**, $0 for up to 5 users\n2. **Pro**, $12 per user a month billed yearly\n3. **Business**, $22 per user a month billed yearly\n4. **Enterprise**, with custom pricing\nWhich one fits depends on the size of your team. How many people are you?]]"],
-  [/Do you give refunds\?|leave it alone|yes please, that one/, `[[do refund {"charge_id":"CH-2071","amount_usd":14}]][[say Here is how refunds work.]]`],
-  [/talk to a person/, `[[do open_ticket {"summary":"The customer asked for a person"}]][[say I've opened a ticket for you, and a person will take it from here.]]`],
+  [
+    /yearly plan\?/,
+    "[[say Paid plans can be refunded within 14 days of a charge [S1]. Your yearly charge, CH-1987, is 47 days old, so it is past that. You can still cancel, and the plan keeps working until the end of the year you paid for [S2].]]",
+  ],
+  [
+    /What plans/,
+    "[[say There are four plans [S1]:\n1. **Free**, $0 for up to 5 users\n2. **Pro**, $12 per user a month billed yearly\n3. **Business**, $22 per user a month billed yearly\n4. **Enterprise**, with custom pricing\nWhich one fits depends on the size of your team. How many people are you?]]",
+  ],
+  [
+    /Do you give refunds\?|leave it alone|yes please, that one/,
+    `[[do refund {"charge_id":"CH-2071","amount_usd":14}]][[say Here is how refunds work.]]`,
+  ],
+  [
+    /talk to a person/,
+    `[[do open_ticket {"summary":"The customer asked for a person"}]][[say I've opened a ticket for you, and a person will take it from here.]]`,
+  ],
 ];
 
 function scripted(messages) {
@@ -79,10 +97,15 @@ function scripted(messages) {
 }
 
 export async function startHarness({ port = 8811, env = {} } = {}) {
-  Object.assign(process.env, { PROVIDER: "gemini", API_KEY: "AIzaTESTKEY000000000000000", CHAT_MODEL: "gemini-3.5-flash-lite" }, env);
+  Object.assign(
+    process.env,
+    { PROVIDER: "gemini", API_KEY: "AIzaTESTKEY000000000000000", CHAT_MODEL: "gemini-3.5-flash-lite" },
+    env,
+  );
   const capture = []; // every chat request that reached the provider
   const mode = { fail: null, jwks: [], store: null };
-  const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  const json = (body, status = 200) =>
+    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
   globalThis.fetch = async (url, options = {}) => {
     const address = String(url);
@@ -91,7 +114,11 @@ export async function startHarness({ port = 8811, env = {} } = {}) {
     if (address.endsWith("/chat/completions")) {
       capture.push(body);
       if (mode.fail) return new Response(mode.fail.body, { status: mode.fail.status });
-      return json({ model: body.model, choices: [{ message: scripted(body.messages) }], usage: { prompt_tokens: 1000, completion_tokens: 100 } });
+      return json({
+        model: body.model,
+        choices: [{ message: scripted(body.messages) }],
+        usage: { prompt_tokens: 1000, completion_tokens: 100 },
+      });
     }
     if (address.includes(":generateContent")) return json({ candidates: [{ content: { parts: [{ text: "hello world" }] } }] });
     if (address.endsWith("/.well-known/jwks")) return json({ keys: mode.jwks });
@@ -104,8 +131,27 @@ export async function startHarness({ port = 8811, env = {} } = {}) {
     handlers["/api/" + file.replace(/\.js$/, "")] = (await import(pathToFileURL(path.join(BACKEND, "api", file)).href)).default;
   }
   const config = readJson("backend/vercel.json");
-  const pattern = (source) => new RegExp("^" + source.replace(/\./g, "\\.").replace(/\/:\w+\*/g, "(?:/.*)?").replace(/:\w+/g, "[^/]+").replace(/\(\\\.\*\)/g, ".*") + "$");
-  const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".svg": "image/svg+xml", ".txt": "text/plain; charset=utf-8", ".json": "application/json", ".xml": "application/xml", ".woff2": "font/woff2" };
+  const pattern = (source) =>
+    new RegExp(
+      "^" +
+        source
+          .replace(/\./g, "\\.")
+          .replace(/\/:\w+\*/g, "(?:/.*)?")
+          .replace(/:\w+/g, "[^/]+")
+          .replace(/\(\\\.\*\)/g, ".*") +
+        "$",
+    );
+  const TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript",
+    ".css": "text/css",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".txt": "text/plain; charset=utf-8",
+    ".json": "application/json",
+    ".xml": "application/xml",
+    ".woff2": "font/woff2",
+  };
   const packed = new Map();
   function sendFile(req, res, file) {
     const type = TYPES[path.extname(file)] || "application/octet-stream";
@@ -183,14 +229,20 @@ export async function startHarness({ port = 8811, env = {} } = {}) {
       r.end(body);
     });
   const post = (target, body, headers = {}) =>
-    request(target, { method: "POST", headers: { "content-type": "application/json", ...headers }, body: typeof body === "string" ? body : JSON.stringify(body) });
+    request(target, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...headers },
+      body: typeof body === "string" ? body : JSON.stringify(body),
+    });
   return { base, capture, mode, request, post, close: () => server.close() };
 }
 
 export async function launchBrowser() {
   try {
     const { chromium } = await import("playwright");
-    return await chromium.launch({ args: ["--disable-gpu", "--no-proxy-server", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
+    return await chromium.launch({
+      args: ["--disable-gpu", "--no-proxy-server", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+    });
   } catch (e) {
     console.log("(no browser here: " + String(e.message).split("\n")[0].slice(0, 120) + ")");
     return null;

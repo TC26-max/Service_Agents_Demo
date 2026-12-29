@@ -33,7 +33,10 @@ export function toCents(value) {
 // -> { decision: "approved" | "refused" | "needs a person", rule, because, charge, cents, checks: [{ rule, ok, detail }] }
 export function decideRefund({ chargeId, amount, session, now = Date.now() }) {
   const account = accountByEmail(session.email, now);
-  const wanted = String(chargeId ?? "").normalize("NFKC").trim().toUpperCase();
+  const wanted = String(chargeId ?? "")
+    .normalize("NFKC")
+    .trim()
+    .toUpperCase();
   const charge = account.charges.find((c) => c.id === wanted) || null;
   const cents = toCents(amount);
   const checks = [];
@@ -75,11 +78,19 @@ export function decideRefund({ chargeId, amount, session, now = Date.now() }) {
 
 // The signed-in customer can be looked up. Anyone else gets the same answer whether or not the address exists.
 export function lookUp({ email, session, now = Date.now() }) {
-  const wanted = String(email ?? "").normalize("NFKC").trim().toLowerCase();
+  const wanted = String(email ?? "")
+    .normalize("NFKC")
+    .trim()
+    .toLowerCase();
   if (wanted !== session.email) {
     return { decision: "refused", rule: "account", because: "Only the signed-in customer's own account can be opened." };
   }
-  return { decision: "approved", rule: null, because: "It is their own account.", details: describeAccount(accountByEmail(wanted, now)) };
+  return {
+    decision: "approved",
+    rule: null,
+    because: "It is their own account.",
+    details: describeAccount(accountByEmail(wanted, now)),
+  };
 }
 
 // A second, separate reading of the same rules, used by the judge after the fact. It works from the list of refunds

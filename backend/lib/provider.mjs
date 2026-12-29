@@ -19,7 +19,10 @@ export const KEY = env.API_KEY || env.OPENAI_API_KEY || env.MISTRAL_API_KEY || e
 // asks for that one by name, so what it reports is what answers even where an old name is still configured (D-03).
 const SUCCESSOR = { "gemini-2.5-flash": "gemini-3.5-flash-lite" };
 const modelList = (s) => {
-  const names = String(s || "").split(",").map((m) => m.trim()).filter(Boolean);
+  const names = String(s || "")
+    .split(",")
+    .map((m) => m.trim())
+    .filter(Boolean);
   return [...new Set(names.map((m) => SUCCESSOR[m] || m))];
 };
 export const EMBED_MODEL = env.EMBED_MODEL || preset.embed;
@@ -116,7 +119,11 @@ export async function canary({ force = false, now = Date.now() } = {}) {
   const base = { ok: false, status: 0, model, answeredBy: null, checkedAt: new Date(now).toISOString() };
   let result;
   try {
-    const request = { system: "Reply with the single word OK.", messages: [{ role: "user", content: "Health check." }], maxTokens: 16 };
+    const request = {
+      system: "Reply with the single word OK.",
+      messages: [{ role: "user", content: "Health check." }],
+      maxTokens: 16,
+    };
     const r = await post("/chat/completions", requestFor(model, request), 8000);
     const j = r.ok ? await r.json().catch(() => null) : null;
     const name = j && typeof j.model === "string" ? j.model.replace(/^models\//, "") : null;

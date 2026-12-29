@@ -18,7 +18,9 @@ export function cleanText(value) {
 // itself and start giving orders.
 export const newFence = () => crypto.randomBytes(6).toString("hex");
 export function fence(text, code) {
-  const body = String(text).replace(/<<<|>>>/g, "").replace(/PASSAGE-[0-9a-f]{12}/gi, "PASSAGE");
+  const body = String(text)
+    .replace(/<<<|>>>/g, "")
+    .replace(/PASSAGE-[0-9a-f]{12}/gi, "PASSAGE");
   return `<<<PASSAGE-${code}\n${body}\nPASSAGE-${code}>>>`;
 }
 export const FENCE_RULE =

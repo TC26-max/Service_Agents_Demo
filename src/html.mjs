@@ -17,7 +17,8 @@ const put = (value) => {
 export const html = (parts, ...values) => new Html(parts.reduce((out, part, i) => out + put(values[i - 1]) + part));
 
 // Data for a script. "<" is written so that it can never close the tag it sits in.
-export const data = (id, value) => new Html(`<script type="application/json" id="${id}">${JSON.stringify(value).replace(/</g, "\\u003c")}</script>`);
+export const data = (id, value) =>
+  new Html(`<script type="application/json" id="${id}">${JSON.stringify(value).replace(/</g, "\\u003c")}</script>`);
 
 export const number = (n) => Number(n).toLocaleString("en-US");
 export const money = (cents) => "$" + number(Math.round(cents / 100));
@@ -26,4 +27,5 @@ const format = (options) => (date) => new Date(date + "T00:00:00Z").toLocaleDate
 export const longDate = format({ year: "numeric", month: "long", day: "numeric" });
 export const shortDate = format({ year: "numeric", month: "short", day: "numeric" });
 export const monthYear = format({ year: "numeric", month: "long" });
-export const daysBetween = (from, to) => Math.max(0, Math.round((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 864e5));
+export const daysBetween = (from, to) =>
+  Math.max(0, Math.round((Date.parse(to + "T00:00:00Z") - Date.parse(from + "T00:00:00Z")) / 864e5));

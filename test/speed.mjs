@@ -20,14 +20,26 @@ const site = await startHarness({ port: 8857 });
 
 async function measure(address, device, i) {
   const file = path.join(out, `${device}${address.replace(/\W/g, "-")}${i}.json`);
-  const args = [...first, site.base + address, "--quiet", "--output=json", `--output-path=${file}`, `--only-categories=${Object.keys(FLOOR)}`, "--chrome-flags=--headless=new --no-sandbox --no-proxy-server --disable-gpu"];
+  const args = [
+    ...first,
+    site.base + address,
+    "--quiet",
+    "--output=json",
+    `--output-path=${file}`,
+    `--only-categories=${Object.keys(FLOOR)}`,
+    "--chrome-flags=--headless=new --no-sandbox --no-proxy-server --disable-gpu",
+  ];
   if (device === "desktop") args.push("--preset=desktop");
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       await run(program, args, { timeout: 300000, maxBuffer: 1 << 26 });
       return JSON.parse(fs.readFileSync(file, "utf8"));
     } catch (e) {
-      console.log(`(${device} ${address}: attempt ${attempt} failed: ${String(e.stderr || e.message).split("\n")[0].slice(0, 160)})`);
+      console.log(
+        `(${device} ${address}: attempt ${attempt} failed: ${String(e.stderr || e.message)
+          .split("\n")[0]
+          .slice(0, 160)})`,
+      );
     }
   }
   return null;
@@ -45,12 +57,20 @@ for (const address of ["/", "/ask", "/evidence"]) {
     const middle = (f) => done.map(f).sort((a, b) => a - b)[done.length >> 1];
     for (const [category, floor] of Object.entries(FLOOR)) {
       const score = middle((j) => Math.round(j.categories[category].score * 100));
-      const why = Object.values(done[0].audits).filter((a) => a.score !== null && a.score < 0.9 && done[0].categories[category].auditRefs.some((r) => r.id === a.id && r.weight)).map((a) => a.id);
+      const why = Object.values(done[0].audits)
+        .filter(
+          (a) =>
+            a.score !== null && a.score < 0.9 && done[0].categories[category].auditRefs.some((r) => r.id === a.id && r.weight),
+        )
+        .map((a) => a.id);
       C.ok(`${address} on a ${device}: ${category} ${score}, at least ${floor}`, score >= floor, why.join(", "));
     }
-    const shift = middle((j) => j.audits["cumulative-layout-shift"].numericValue), paint = middle((j) => j.audits["largest-contentful-paint"].numericValue);
+    const shift = middle((j) => j.audits["cumulative-layout-shift"].numericValue),
+      paint = middle((j) => j.audits["largest-contentful-paint"].numericValue);
     C.ok(`${address} on a ${device}: nothing jumps while it loads`, shift < 0.05, shift.toFixed(3));
-    console.log(`${device} ${address}: performance ${middle((j) => Math.round(j.categories.performance.score * 100))}, main content after ${(paint / 1000).toFixed(2)} s, shift ${shift.toFixed(3)}`);
+    console.log(
+      `${device} ${address}: performance ${middle((j) => Math.round(j.categories.performance.score * 100))}, main content after ${(paint / 1000).toFixed(2)} s, shift ${shift.toFixed(3)}`,
+    );
   }
 }
 site.close();

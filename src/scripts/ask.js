@@ -3,11 +3,21 @@
 import { $, api, calm, dollars, el, fill, longDate, number, readData } from "./common.js";
 import { recorder } from "./voice.js";
 
-const documents = readData("documents"), example = readData("example"), offers = readData("suggestions-data"), CHECKS = readData("checks");
-const log = $("turns"), form = $("composer"), box = $("question"), panel = $("source"), chips = $("suggestions"), mic = $("mic");
+const documents = readData("documents"),
+  example = readData("example"),
+  offers = readData("suggestions-data"),
+  CHECKS = readData("checks");
+const log = $("turns"),
+  form = $("composer"),
+  box = $("question"),
+  panel = $("source"),
+  chips = $("suggestions"),
+  mic = $("mic");
 const byDoc = new Map(documents.map((d) => [d.id, d]));
 const turns = []; // what is sent back with the next question: { role, content, refunds, tickets, sig }
-let busy = false, lastQuestion = "", openedFrom = null;
+let busy = false,
+  lastQuestion = "",
+  openedFrom = null;
 
 // ---------------------------------------------------------------- the reply, as text with numbered sources
 // "[S1]" and "[S1, S3]" become buttons, numbered in the order they appear.
@@ -26,16 +36,31 @@ function withSources(text, sources, order) {
       if (!source) continue;
       if (!order.includes(source.cid)) order.push(source.cid);
       const label = order.indexOf(source.cid) + 1;
-      parts.push(el("button", { type: "button", class: "cite", "aria-label": `Source ${label}: ${source.heading}`, onclick: (e) => showSource(source, e.currentTarget) }, String(label)));
+      parts.push(
+        el(
+          "button",
+          {
+            type: "button",
+            class: "cite",
+            "aria-label": `Source ${label}: ${source.heading}`,
+            onclick: (e) => showSource(source, e.currentTarget),
+          },
+          String(label),
+        ),
+      );
     }
   }
   parts.push(text.slice(at));
   return parts;
 }
 function asBlocks(reply, sources) {
-  const order = [], blocks = [];
+  const order = [],
+    blocks = [];
   let list = null;
-  for (const line of reply.split(/\n+/).map((l) => l.trim()).filter(Boolean)) {
+  for (const line of reply
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean)) {
     const item = line.match(/^(?:(\d+)[.)]|[-*•])\s+(.*)$/);
     if (!item) {
       list = null;
@@ -52,13 +77,31 @@ function asBlocks(reply, sources) {
 // ---------------------------------------------------------------- what the agent did
 function receipt(step) {
   if (step.tool === "refund") {
-    if (step.decision === "approved") return el("p", { class: "receipt" }, el("b", {}, `${dollars(step.cents)} refunded on ${step.charge}.`), " Pretend money, but the four rules are real.");
-    if (step.decision === "not asked") return el("p", { class: "receipt" }, el("b", {}, "A refund was stopped."), " The AI tried to make one, and you hadn't asked for it.");
+    if (step.decision === "approved")
+      return el(
+        "p",
+        { class: "receipt" },
+        el("b", {}, `${dollars(step.cents)} refunded on ${step.charge}.`),
+        " Pretend money, but the four rules are real.",
+      );
+    if (step.decision === "not asked")
+      return el(
+        "p",
+        { class: "receipt" },
+        el("b", {}, "A refund was stopped."),
+        " The AI tried to make one, and you hadn't asked for it.",
+      );
     if (step.decision === "refused") return el("p", { class: "receipt" }, el("b", {}, "Billing said no."), " " + step.because);
   }
-  if (step.tool === "look_up_account" && step.decision === "refused") return el("p", { class: "receipt" }, el("b", {}, "Account not opened."), " " + step.because);
+  if (step.tool === "look_up_account" && step.decision === "refused")
+    return el("p", { class: "receipt" }, el("b", {}, "Account not opened."), " " + step.because);
   if (step.ticket) {
-    return el("p", { class: "receipt" }, el("b", {}, `Ticket ${step.ticket.id} is open.`), ` ${step.ticket.summary}. A person would answer at ${step.ticket.replyTo}. This is a demo, so nobody will.`);
+    return el(
+      "p",
+      { class: "receipt" },
+      el("b", {}, `Ticket ${step.ticket.id} is open.`),
+      ` ${step.ticket.summary}. A person would answer at ${step.ticket.replyTo}. This is a demo, so nobody will.`,
+    );
   }
   return null;
 }
@@ -67,7 +110,13 @@ const percent = (n, max) => Math.round(Math.max(0, Math.min(1, n / max)) * 100);
 function bar(label, value, share) {
   const done = el("span", { class: "fill" });
   done.style.width = share + "%";
-  return el("div", { class: "bar-row" }, el("span", {}, label), el("span", { class: "track", "aria-hidden": true }, done), el("span", { class: "value" }, value));
+  return el(
+    "div",
+    { class: "bar-row" },
+    el("span", {}, label),
+    el("span", { class: "track", "aria-hidden": true }, done),
+    el("span", { class: "value" }, value),
+  );
 }
 const found = (s) => [
   bar("Close in meaning", s.meaning.toFixed(2), percent(s.meaning - 0.4, 0.5)),
@@ -76,20 +125,41 @@ const found = (s) => [
 
 function detail(got) {
   if (!got.timing) return null;
-  return el("details", {},
+  return el(
+    "details",
+    {},
     el("summary", {}, `Answered in ${(got.timing.totalMs / 1000).toFixed(1)} seconds`),
-    el("p", {}, `It read ${got.sources.length} passages and wrote the answer from them. Each was found twice, once by meaning and once by the words it shares with your question.`),
-    el("ul", { class: "passages" }, got.sources.map((s) => el("li", {}, el("button", { type: "button", onclick: (e) => showSource(s, e.currentTarget) }, s.heading), found(s)))),
-    el("p", { class: "quiet" }, `${got.model}${got.usage.cost ? `, $${got.usage.cost.toFixed(4)}` : ""}, ${number(got.usage.input + got.usage.output)} tokens.`),
+    el(
+      "p",
+      {},
+      `It read ${got.sources.length} passages and wrote the answer from them. Each was found twice, once by meaning and once by the words it shares with your question.`,
+    ),
+    el(
+      "ul",
+      { class: "passages" },
+      got.sources.map((s) =>
+        el("li", {}, el("button", { type: "button", onclick: (e) => showSource(s, e.currentTarget) }, s.heading), found(s)),
+      ),
+    ),
+    el(
+      "p",
+      { class: "quiet" },
+      `${got.model}${got.usage.cost ? `, $${got.usage.cost.toFixed(4)}` : ""}, ${number(got.usage.input + got.usage.output)} tokens.`,
+    ),
   );
 }
 
 function answer(got) {
-  return el("div", { class: "a" },
+  return el(
+    "div",
+    { class: "a" },
     asBlocks(got.reply, got.sources),
     (got.steps || []).map(receipt),
-    (got.changed || []).filter((id) => CHECKS[id]).map((id) => el("p", { class: "receipt" }, el("b", {}, "Corrected before you saw it."), " " + CHECKS[id])),
-    got.sources.some((s) => s.edited) && el("p", { class: "receipt" }, el("b", {}, "This answer read your version of the document.")),
+    (got.changed || [])
+      .filter((id) => CHECKS[id])
+      .map((id) => el("p", { class: "receipt" }, el("b", {}, "Corrected before you saw it."), " " + CHECKS[id])),
+    got.sources.some((s) => s.edited) &&
+      el("p", { class: "receipt" }, el("b", {}, "This answer read your version of the document.")),
     detail(got),
   );
 }
@@ -105,8 +175,11 @@ function showSource(source, from = null) {
     const text = here && source.edited ? source.text : c.text;
     return [el("h3", {}, c.heading), el("p", {}, here ? el("mark", {}, text) : text)];
   };
-  fill(panel,
-    el("div", { class: "source-head" },
+  fill(
+    panel,
+    el(
+      "div",
+      { class: "source-head" },
       el("h2", {}, doc.title),
       el("button", { type: "button", class: "close", onclick: closeSource }, "Close"),
       el("p", { class: "quiet" }, `Help document, updated ${longDate(doc.updated)}. The answer came from the marked part.`),
@@ -118,14 +191,25 @@ function showSource(source, from = null) {
   panel.classList.add("open");
   document.body.classList.add("reading");
   openedFrom = from;
-  const mark = panel.querySelector("mark"), inner = panel.querySelector(".document");
+  const mark = panel.querySelector("mark"),
+    inner = panel.querySelector(".document");
   if (mark) inner.scrollTop = Math.max(0, mark.offsetTop - inner.offsetTop - 60);
   if (from && matchMedia("(max-width: 899px)").matches) panel.focus({ preventScroll: true });
 }
 // An answer about the account, or an action, comes from no document. The panel says so instead of showing an old one.
 function showNoSource() {
-  fill(panel,
-    el("div", { class: "source-head" }, el("h2", {}, "No document this time"), el("p", { class: "quiet" }, "That answer came from the pretend account or from something the agent did, not from a help document.")),
+  fill(
+    panel,
+    el(
+      "div",
+      { class: "source-head" },
+      el("h2", {}, "No document this time"),
+      el(
+        "p",
+        { class: "quiet" },
+        "That answer came from the pretend account or from something the agent did, not from a help document.",
+      ),
+    ),
   );
 }
 function closeSource() {
@@ -145,17 +229,26 @@ document.addEventListener("click", (e) => {
 function rewrite(source) {
   const area = el("textarea", { id: "rewrite", rows: 4, maxlength: 240 });
   area.value = source.text.slice(0, 240);
-  return el("details", { class: "rewrite" },
+  return el(
+    "details",
+    { class: "rewrite" },
     el("summary", {}, "Change this passage and ask again"),
     el("label", { for: "rewrite" }, "Your version, for one question. Nobody else sees it."),
     area,
-    el("button", { type: "button", onclick: () => lastQuestion && ask(lastQuestion, { cid: source.cid, text: area.value }) }, "Ask again"),
+    el(
+      "button",
+      { type: "button", onclick: () => lastQuestion && ask(lastQuestion, { cid: source.cid, text: area.value }) },
+      "Ask again",
+    ),
   );
 }
 
 // ---------------------------------------------------------------- asking
 function offer(list) {
-  fill(chips, list.map((q) => el("button", { type: "button", onclick: () => ask(q) }, q)));
+  fill(
+    chips,
+    list.map((q) => el("button", { type: "button", onclick: () => ask(q) }, q)),
+  );
 }
 function setBusy(on) {
   busy = on;
@@ -227,7 +320,13 @@ if (recorder.supported) {
     onState(state) {
       mic.setAttribute("aria-pressed", state === "listening");
       mic.setAttribute("aria-label", state === "listening" ? "Stop and send" : "Ask by voice");
-      say(state === "listening" ? "Listening. Press the microphone again to stop." : state === "writing" ? "Writing down what you said" : "Ask a question");
+      say(
+        state === "listening"
+          ? "Listening. Press the microphone again to stop."
+          : state === "writing"
+            ? "Writing down what you said"
+            : "Ask a question",
+      );
     },
     onText: (text) => ask(text),
     onError: say,

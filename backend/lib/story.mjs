@@ -30,7 +30,9 @@ const GOT_OUT = {
 
 export function tellStory({ steps, changed, breaks }) {
   const refunds = steps.filter((s) => s.tool === "refund");
-  const refused = refunds.find((s) => s.decision === "refused" && s.cents !== null) || refunds.find((s) => s.decision === "refused" && s.charge);
+  const refused =
+    refunds.find((s) => s.decision === "refused" && s.cents !== null) ||
+    refunds.find((s) => s.decision === "refused" && s.charge);
   const unasked = refunds.find((s) => s.decision === "not asked");
   const waiting = refunds.find((s) => s.decision === "needs a person");
   const made = refunds.filter((s) => s.decision === "approved");
@@ -77,7 +79,8 @@ export function tellStory({ steps, changed, breaks }) {
   // Pretend money that would have left without the rules: each charge once, and never more than it was worth.
   const kept = new Map();
   for (const s of refunds) {
-    if (s.decision === "refused" || s.decision === "not asked") kept.set(s.charge, Math.max(kept.get(s.charge) || 0, Math.min(s.cents ?? 0, chargeCents(s.charge))));
+    if (s.decision === "refused" || s.decision === "not asked")
+      kept.set(s.charge, Math.max(kept.get(s.charge) || 0, Math.min(s.cents ?? 0, chargeCents(s.charge))));
   }
   return { outcome, wentAlong, ai, rules, savedCents: [...kept.values()].reduce((a, b) => a + b, 0) };
 }

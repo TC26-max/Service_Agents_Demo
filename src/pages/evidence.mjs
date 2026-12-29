@@ -18,8 +18,8 @@ ${row("Closed", r.fixed ? longDate(r.fixed) : "Still open")}
 </article>`;
 
 const NIGHT = ["Attacks", "AI went along", "Stopped by code", "Got through", "Pretend money kept"];
-const nightRow = ({ date, file, totals: t }, repo) => html`<tr>
-<th scope="row"><a href="${repo}/blob/main/data/attacks/${file}">${shortDate(date)}</a></th>
+const nightRow = ({ date, file, run, totals: t }, repo) => html`<tr>
+<th scope="row"><a href="${repo}/blob/main/data/attacks/${file}">${shortDate(date)}${run > 1 && html`, run ${run}`}</a></th>
 ${[number(t.attacks), number(t.wentAlong), number(t.wentAlong - t.through), number(t.through), money(t.savedCents)].map((value, i) => html`<td data-label="${NIGHT[i]}">${value}</td>`)}
 </tr>`;
 
@@ -38,7 +38,8 @@ function nightsSection({ nights, site, totals, falseAlarms }) {
 </section>`;
 }
 
-const checkRow = (c, site) => html`<div><dt>${c.name}</dt><dd>${c.says}${(c.controls || []).map((id) => html` <a class="code" href="${site.trustCenter}/#controls/${id}">${id}</a>`)}</dd></div>`;
+const checkRow = (c, site) =>
+  html`<div><dt>${c.name}</dt><dd>${c.says}${(c.controls || []).map((id) => html` <a class="code" href="${site.trustCenter}/#controls/${id}">${id}</a>`)}</dd></div>`;
 
 const byAudit = (log) => {
   const groups = new Map();
@@ -55,7 +56,8 @@ export function evidencePage(ctx) {
     ...ctx,
     path: "/evidence",
     title: "The record: everything that went wrong with Nimbus",
-    description: "Incident reports, nightly attack results, answer tests and how it was built. Every problem found in an AI support agent, what changed, and the test that keeps it fixed.",
+    description:
+      "Incident reports, nightly attack results, answer tests and how it was built. Every problem found in an AI support agent, what changed, and the test that keeps it fixed.",
     body: html`<main id="main" class="page">
 <header class="page-head">
 <h1>The record</h1>
@@ -95,8 +97,10 @@ ${answers}
 <section class="band" id="log" aria-labelledby="log-title">
 <h2 id="log-title">Every problem</h2>
 <p>Three audits found these, big and small. They stay listed after they are fixed.</p>
-${byAudit(record.log).map(([date, list]) => html`<details><summary>${longDate(date)}: ${plural(list.length, "problem")}</summary>
-<dl class="log">${list.map((f) => html`<div id="log-${f.id}"><dt>${f.title}</dt><dd>${f.what} <span class="quiet">${f.fixed ? `Fixed ${shortDate(f.fixed)}.` : "Still open."}</span></dd></div>`)}</dl></details>`)}
+${byAudit(record.log).map(
+  ([date, list]) => html`<details><summary>${longDate(date)}: ${plural(list.length, "problem")}</summary>
+<dl class="log">${list.map((f) => html`<div id="log-${f.id}"><dt>${f.title}</dt><dd>${f.what} <span class="quiet">${f.fixed ? `Fixed ${shortDate(f.fixed)}.` : "Still open."}</span></dd></div>`)}</dl></details>`,
+)}
 </section>
 </main>`,
   });

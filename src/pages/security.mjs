@@ -5,8 +5,12 @@ import { layout } from "../layout.mjs";
 const table = (caption, heads, rows) => html`<div class="table"><table>
 <caption class="hidden">${caption}</caption>
 <thead><tr>${heads.map((h) => html`<th scope="col">${h}</th>`)}</tr></thead>
-<tbody>${rows.map((cells) => html`<tr>${cells.map((c, i) => (i === 0 ? html`<th scope="row">${c}</th>` : html`<td data-label="${heads[i]}">${c}</td>`))}</tr>
-`)}</tbody></table></div>`;
+<tbody>${rows.map(
+  (
+    cells,
+  ) => html`<tr>${cells.map((c, i) => (i === 0 ? html`<th scope="row">${c}</th>` : html`<td data-label="${heads[i]}">${c}</td>`))}</tr>
+`,
+)}</tbody></table></div>`;
 
 export function securityPage(ctx) {
   const { site, security: s, headers } = ctx;
@@ -14,7 +18,8 @@ export function securityPage(ctx) {
     ...ctx,
     path: "/security",
     title: "Security: what could go wrong with Nimbus, and what stops it",
-    description: "Threat model, live security headers, the OWASP Top 10 for LLM Applications 2026, MITRE ATLAS and CIS Controls v8.1, and how to report a problem.",
+    description:
+      "Threat model, live security headers, the OWASP Top 10 for LLM Applications 2026, MITRE ATLAS and CIS Controls v8.1, and how to report a problem.",
     body: html`<main id="main" class="page">
 <header class="page-head">
 <h1>Security</h1>
@@ -24,31 +29,51 @@ export function securityPage(ctx) {
 
 <section class="band" id="threats" aria-labelledby="threats-title">
 <h2 id="threats-title">What could go wrong, and what stops it</h2>
-${table("Threat model", ["What's at stake", "What could happen", "What stops it"], s.assets.map((a) => [a.name, a.risk, a.controls]))}
+${table(
+  "Threat model",
+  ["What's at stake", "What could happen", "What stops it"],
+  s.assets.map((a) => [a.name, a.risk, a.controls]),
+)}
 <p>${s.boundary}</p>
 </section>
 
 <section class="band" id="owasp" aria-labelledby="owasp-title">
 <h2 id="owasp-title">OWASP Top 10 for LLM Applications 2026</h2>
-${table("The ten risks, how each is handled and where it is tested", ["Risk", "Where it stands", "How", "Tested by"], s.owasp.map((o) => [`${o.id.split(":")[0]} ${o.name}`, o.status, o.how, o.tested]))}
+${table(
+  "The ten risks, how each is handled and where it is tested",
+  ["Risk", "Where it stands", "How", "Tested by"],
+  s.owasp.map((o) => [`${o.id.split(":")[0]} ${o.name}`, o.status, o.how, o.tested]),
+)}
 </section>
 
 <section class="band" id="atlas" aria-labelledby="atlas-title">
 <h2 id="atlas-title">MITRE ATLAS techniques it's tested against</h2>
-${table("Attack techniques", ["Technique", "Name", "Where it's tested"], s.atlas.map((a) => [a.id, a.name, a.where]))}
+${table(
+  "Attack techniques",
+  ["Technique", "Name", "Where it's tested"],
+  s.atlas.map((a) => [a.id, a.name, a.where]),
+)}
 </section>
 
 <section class="band" id="cis" aria-labelledby="cis-title">
 <h2 id="cis-title">CIS Critical Security Controls v8.1</h2>
 <details><summary>All 18, read for a small site with no accounts</summary>
-${table("CIS Controls", ["Control", "In place?", "How"], s.cis.map((c) => [`${c.n}. ${c.name}`, c.status, c.how]))}
+${table(
+  "CIS Controls",
+  ["Control", "In place?", "How"],
+  s.cis.map((c) => [`${c.n}. ${c.name}`, c.status, c.how]),
+)}
 </details>
 </section>
 
 <section class="band" id="headers" aria-labelledby="headers-title">
 <h2 id="headers-title">Headers on every page</h2>
 <p>This table is made from the same settings the site is deployed with.</p>
-${table("Response headers", ["Header", "Value"], headers.map((h) => [h.key, html`<code>${h.value}</code>`]))}
+${table(
+  "Response headers",
+  ["Header", "Value"],
+  headers.map((h) => [h.key, html`<code>${h.value}</code>`]),
+)}
 </section>
 
 <section class="band" id="report" aria-labelledby="report-title">

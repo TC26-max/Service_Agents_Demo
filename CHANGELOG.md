@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0 (2026-12-29)
+
+- Answers begin with the answer, stay in the customer's language after a refund is refused, and no longer talk about "sources".
+- The agent won't say whether someone else is a customer, not even no.
+- Every Monday, and before a release, the live agent is asked 124 questions and code scores the answers. The first time it got 123 right and turned away none of the 107 ordinary ones. The Evidence page shows it, next to how often each way of searching finds the right passage.
+- The nightly results keep the agent's replies to this site's own attacks, so anyone can check the judge.
+- A formatter and a linter, and the older server files rewritten in the same style.
+
 ## 4.0.1 (2026-12-29)
 
 - The AI gave refunds nobody had asked for. The scoreboard said none of the first 500 attacks got through; reading the results said five did. The customer now has to point to a charge before the AI can ask billing to refund it, and the judge checks the same thing with its own code. The sign goes back to zero (R-01).

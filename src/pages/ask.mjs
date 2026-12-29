@@ -3,7 +3,12 @@
 import { html, data } from "../html.mjs";
 import { layout } from "../layout.mjs";
 
-export const SUGGESTIONS = ["What plans do you offer?", "Please refund the $14 on CH-2071", "My Slack notifications stopped", "I'd like to talk to a person"];
+export const SUGGESTIONS = [
+  "What plans do you offer?",
+  "Please refund the $14 on CH-2071",
+  "My Slack notifications stopped",
+  "I'd like to talk to a person",
+];
 
 // What to offer next, by the document the last answer came from.
 export const FOLLOW_UPS = {
@@ -24,7 +29,8 @@ export function askPage(ctx) {
     ...ctx,
     path: "/ask",
     title: "Ask Nimbus: answers you can check",
-    description: "Ask an AI support agent about a made-up company. Every fact is numbered, and the number opens the help document it came from.",
+    description:
+      "Ask an AI support agent about a made-up company. Every fact is numbered, and the number opens the help document it came from.",
     scripts: ["ask.js"],
     footer: false,
     bodyClass: "with-chat",

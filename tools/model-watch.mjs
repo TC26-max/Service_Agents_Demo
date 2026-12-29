@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tools/model-watch.mjs (v3.5, audit 2026-12-28, D-03): does the model the site asks for still answer, is it
+// tools/model-watch.mjs: does the model the site asks for still answer (D-03), is it
 // the one that answers, and has Google announced its retirement?
 //   node tools/model-watch.mjs [--health <url or file>] [--page <url or file>] [--today YYYY-MM-DD]
 //
@@ -12,40 +12,61 @@ import fs from "node:fs";
 
 const HEALTH = "https://nimbus-ai-demos.vercel.app/api/health?deep=1";
 const PAGE = "https://ai.google.dev/gemini-api/docs/deprecations.md.txt";
-export const WARN_DAYS = 90, FAIL_DAYS = 14;
+export const WARN_DAYS = 90,
+  FAIL_DAYS = 14;
 
 // "| `model` | release | shutdown | replacement |" -> Map(model -> { shutdown: Date|null, text, replacement })
 export function parseDeprecations(markdown) {
   const out = new Map();
   for (const line of String(markdown).split("\n")) {
-    const cells = line.split("|").slice(1, -1).map(c => c.replace(/[`*]/g, "").trim());
+    const cells = line
+      .split("|")
+      .slice(1, -1)
+      .map((c) => c.replace(/[`*]/g, "").trim());
     if (cells.length < 4 || !/^(gemini|text|embedding|imagen|veo)-/.test(cells[0])) continue;
     const at = Date.parse(cells[2] + " UTC");
-    out.set(cells[0], { shutdown: Number.isFinite(at) && /\d{4}/.test(cells[2]) ? new Date(at) : null, text: cells[2], replacement: cells[3] });
+    out.set(cells[0], {
+      shutdown: Number.isFinite(at) && /\d{4}/.test(cells[2]) ? new Date(at) : null,
+      text: cells[2],
+      replacement: cells[3],
+    });
   }
   return out;
 }
 
 // -> { failures: [], warnings: [], notes: [] }
 export function judge({ health, table, now = new Date() }) {
-  const failures = [], warnings = [], notes = [];
+  const failures = [],
+    warnings = [],
+    notes = [];
   const canary = health && health.canary;
   if (!health || !health.ok) failures.push("the live health check is not ok");
   if (!canary) warnings.push("the health check returned no canary result");
   else if (!canary.ok) failures.push(`${canary.model} did not answer (status ${canary.status})`);
-  else if (canary.answeredBy && canary.answeredBy !== canary.model && !canary.answeredBy.startsWith(canary.model + "-")) failures.push(`the site asks for ${canary.model}, but ${canary.answeredBy} answered`);
-  else notes.push(`${canary.model} answered in ${canary.ms} ms${canary.answeredBy ? "" : " (the provider did not name the model that answered)"}`);
+  else if (canary.answeredBy && canary.answeredBy !== canary.model && !canary.answeredBy.startsWith(canary.model + "-"))
+    failures.push(`the site asks for ${canary.model}, but ${canary.answeredBy} answered`);
+  else
+    notes.push(
+      `${canary.model} answered in ${canary.ms} ms${canary.answeredBy ? "" : " (the provider did not name the model that answered)"}`,
+    );
   const m = (health && health.models) || {};
   const used = [...new Set([...(m.chat || []), m.arena, m.voice, m.embeddings, health && health.model].filter(Boolean))];
   if (!table || !table.size) warnings.push("Google's deprecation page could not be read, so retirement dates were not checked");
-  else for (const model of used) {
-    const row = table.get(model);
-    if (!row) { notes.push(`${model}: not on Google's deprecation page`); continue; }
-    if (!row.shutdown) { notes.push(`${model}: ${row.text || "no date"}`); continue; }
-    const days = Math.ceil((row.shutdown - now) / 864e5);
-    const line = `${model}: shutdown ${row.text} (${days} days)${row.replacement ? `, replacement ${row.replacement}` : ""}`;
-    (days <= FAIL_DAYS ? failures : days <= WARN_DAYS ? warnings : notes).push(line);
-  }
+  else
+    for (const model of used) {
+      const row = table.get(model);
+      if (!row) {
+        notes.push(`${model}: not on Google's deprecation page`);
+        continue;
+      }
+      if (!row.shutdown) {
+        notes.push(`${model}: ${row.text || "no date"}`);
+        continue;
+      }
+      const days = Math.ceil((row.shutdown - now) / 864e5);
+      const line = `${model}: shutdown ${row.text} (${days} days)${row.replacement ? `, replacement ${row.replacement}` : ""}`;
+      (days <= FAIL_DAYS ? failures : days <= WARN_DAYS ? warnings : notes).push(line);
+    }
   return { failures, warnings, notes };
 }
 
@@ -57,10 +78,24 @@ async function load(where) {
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop())) {
-  const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : fallback; };
-  const health = await load(arg("--health", HEALTH)).then(JSON.parse).catch(e => { console.error("health check: " + e.message); return null; });
-  const table = await load(arg("--page", PAGE)).then(parseDeprecations).catch(e => { console.error("deprecation page: " + e.message); return null; });
-  const today = arg("--today", ""); const r = judge({ health, table, now: today ? new Date(today + "T00:00:00Z") : new Date() });
+  const arg = (name, fallback) => {
+    const i = process.argv.indexOf(name);
+    return i > 0 ? process.argv[i + 1] : fallback;
+  };
+  const health = await load(arg("--health", HEALTH))
+    .then(JSON.parse)
+    .catch((e) => {
+      console.error("health check: " + e.message);
+      return null;
+    });
+  const table = await load(arg("--page", PAGE))
+    .then(parseDeprecations)
+    .catch((e) => {
+      console.error("deprecation page: " + e.message);
+      return null;
+    });
+  const today = arg("--today", "");
+  const r = judge({ health, table, now: today ? new Date(today + "T00:00:00Z") : new Date() });
   for (const x of r.notes) console.log("ok    " + x);
   for (const x of r.warnings) console.log("WARN  " + x + (process.env.GITHUB_ACTIONS ? `\n::warning::${x}` : ""));
   for (const x of r.failures) console.log("FAIL  " + x + (process.env.GITHUB_ACTIONS ? `\n::error::${x}` : ""));

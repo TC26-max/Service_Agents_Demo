@@ -23,15 +23,28 @@ export const runAgent = makeAgent({ instructions: read("prompts/agent.md").trim(
 export function sayWhatWentWrong(res, error) {
   console.error("[nimbus] provider error:", error?.stage, error?.status, error?.body || error?.message);
   if (error instanceof ProviderError && error.busy) {
-    res.status(503).json({ error: "provider_busy", message: "The AI provider is busy for a moment. Try again in a few seconds." });
+    res
+      .status(503)
+      .json({ error: "provider_busy", message: "The AI provider is busy for a moment. Try again in a few seconds." });
     return;
   }
-  res.status(502).json({ error: "model_unavailable", message: "The AI didn't answer, and nothing was changed. Try again in a moment." });
+  res
+    .status(502)
+    .json({ error: "model_unavailable", message: "The AI didn't answer, and nothing was changed. Try again in a moment." });
 }
 
-export const FAIR_USE = "That's the limit for one visitor for now. It keeps this demo free, so please come back in a few minutes.";
+export const FAIR_USE =
+  "That's the limit for one visitor for now. It keeps this demo free, so please come back in a few minutes.";
 
 // A passage as the page shows it: enough to check the answer against.
 export const asSource = ({ cid, docId, docTitle, heading, text, updated, edited, meaning, keywords }) => ({
-  cid, docId, docTitle, heading, text, updated, meaning, keywords, ...(edited ? { edited: true } : {}),
+  cid,
+  docId,
+  docTitle,
+  heading,
+  text,
+  updated,
+  meaning,
+  keywords,
+  ...(edited ? { edited: true } : {}),
 });

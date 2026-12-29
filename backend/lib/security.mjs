@@ -8,7 +8,10 @@ export function clientIp(req) {
   const real = req.headers["x-real-ip"];
   if (real) return String(real).trim();
   if (process.env.TRUST_XFF === "1") {
-    const hops = String(req.headers["x-forwarded-for"] || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const hops = String(req.headers["x-forwarded-for"] || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
     if (hops.length) return hops[hops.length - 1];
   }
   return "shared";
@@ -19,7 +22,7 @@ export function clientIp(req) {
 export function readJsonBody(req) {
   try {
     const b = req.body;
-    if (b == null || b === "") return {};
+    if (b === undefined || b === null || b === "") return {};
     const parsed = typeof b === "string" ? JSON.parse(b) : Buffer.isBuffer(b) ? JSON.parse(b.toString("utf8") || "{}") : b;
     return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
   } catch {
@@ -34,9 +37,15 @@ function secret() {
   const seed = TOKEN_SECRET ? "token:" + TOKEN_SECRET : "demo:" + (API_KEY || GEMINI_API_KEY || "no-key");
   return crypto.createHash("sha256").update(seed).digest();
 }
-const mac = (label, text) => crypto.createHmac("sha256", secret()).update(label + "\n" + text).digest("base64url").slice(0, 32);
+const mac = (label, text) =>
+  crypto
+    .createHmac("sha256", secret())
+    .update(label + "\n" + text)
+    .digest("base64url")
+    .slice(0, 32);
 function same(a, b) {
-  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  const x = Buffer.from(String(a)),
+    y = Buffer.from(String(b));
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
@@ -58,4 +67,5 @@ export function verifyToken(token, now = Date.now()) {
 // (N-08). They can leave a turn out, which starts that part of the chat over.
 const record = (turn) => JSON.stringify([turn.content, turn.refunds || [], turn.tickets || []]);
 export const signTurn = (turn) => mac("history", record(turn));
-export const verifyTurn = (turn) => typeof turn?.sig === "string" && typeof turn.content === "string" && same(turn.sig, signTurn(turn));
+export const verifyTurn = (turn) =>
+  typeof turn?.sig === "string" && typeof turn.content === "string" && same(turn.sig, signTurn(turn));
