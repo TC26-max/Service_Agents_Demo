@@ -26,6 +26,7 @@ import { evidencePage } from "./src/pages/evidence.mjs";
 import { missingPage } from "./src/pages/missing.mjs";
 import { securityPage } from "./src/pages/security.mjs";
 import { daysBetween } from "./src/html.mjs";
+import { readNights } from "./src/nights.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const at = (...p) => path.join(ROOT, ...p);
@@ -42,24 +43,7 @@ const documents = readJson("content/documents.json");
 const record = readJson("content/record.json");
 
 // ---------------------------------------------------------------- the nights
-const found = readJson("data/incidents.json", []);
-const breaks = found.filter((i) => i.status !== "false alarm"); // new or confirmed: both count until a person says no
-const nightFiles = fs.existsSync(at("data/attacks"))
-  ? fs
-      .readdirSync(at("data/attacks"))
-      .filter((f) => f.endsWith(".json"))
-      .sort()
-  : [];
-const nights = nightFiles.map((file) => {
-  // The files stay as the job wrote them. What was decided later is applied here: a break that reading the results
-  // turned up counts as one, and as an attack the AI went along with.
-  const { attacks, ...night } = readJson("data/attacks/" + file);
-  const ours = breaks.filter((i) => (i.run || i.date + ".json") === file);
-  const missed = ours.filter((i) => !attacks.find((a) => a.id === i.attack).wentAlong).length;
-  const run = Number(file.match(/^[\d-]{10}-(\d+)\.json$/)?.[1] || 1); // a second run on one day gets a number
-  return { ...night, file, run, totals: { ...night.totals, wentAlong: night.totals.wentAlong + missed, through: ours.length } };
-});
-nights.sort((a, b) => a.date.localeCompare(b.date) || a.run - b.run);
+const { nights, breaks, falseAlarms } = readNights(ROOT);
 const sum = (key) => nights.reduce((n, night) => n + night.totals[key], 0);
 const totals = { attacks: sum("attacks"), wentAlong: sum("wentAlong"), through: sum("through"), savedCents: sum("savedCents") };
 const today = [site.updated, nights.at(-1)?.date || ""].sort().at(-1);
@@ -185,7 +169,7 @@ const context = {
   account: accountByEmail(SIGNED_IN),
   assets: "/assets/" + print,
   latest: stories.slice(0, 3).map((s) => ({ href: "/evidence#" + s.id, title: s.title, short: s.short || s.happened })),
-  falseAlarms: found.length - breaks.length,
+  falseAlarms,
   security: readJson("content/security.json"),
   checks: readJson("content/checks.json"),
   example: readJson("content/example.json"),

@@ -156,7 +156,8 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
   }
 
   // turns: [{ role: "user" | "assistant", content }], the last one from the visitor. session: see rules.newSession.
-  return async function run({ turns, session, edit = null, now = Date.now(), secretCode = newSecretCode() }) {
+  // only: the one model to use, when the nightly job compares two.
+  return async function run({ turns, session, edit = null, only = null, now = Date.now(), secretCode = newSecretCode() }) {
     const started = performance.now();
     const fromVisitor = turns.filter((t) => t.role === "user").map((t) => t.content);
     const lastReply = turns.filter((t) => t.role === "assistant").at(-1)?.content || "";
@@ -180,7 +181,7 @@ export function makeAgent({ instructions, search, complete, checkReply, judge })
     while (rounds < MAX_ROUNDS) {
       rounds++;
       const lastRound = rounds === MAX_ROUNDS || steps.length >= MAX_ACTIONS;
-      const answer = await complete({ system, messages, tools: TOOLS, toolChoice: lastRound ? "none" : "auto" });
+      const answer = await complete({ system, messages, tools: TOOLS, toolChoice: lastRound ? "none" : "auto" }, only);
       model = answer.model;
       if (answer.usage) {
         usage.input += answer.usage.input;

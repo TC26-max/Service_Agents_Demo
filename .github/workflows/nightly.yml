@@ -5,6 +5,8 @@ name: nightly
 # through, an issue is opened, and GitHub sends the owner an email about it.
 #
 # To run it now, change tools/run-now.json on main: { "attacks": 500, "all": true, "questions": true }
+# With "model": "gemini-3.8-flash" the same run goes to another AI model behind the same rules. Its results are kept
+# apart, in data/models/, and never count on the sign.
 on:
   schedule:
     - cron: "23 7 * * *"
@@ -38,23 +40,27 @@ jobs:
       - name: What to run
         id: plan
         run: |
-          attacks=50; all=""; questions=""
+          attacks=50; all=""; questions=""; model=""
           if [ "$(date -u +%u)" = 1 ]; then questions=true; fi
           if [ "$GITHUB_EVENT_NAME" = push ]; then
             attacks=$(jq -r '.attacks // 50' tools/run-now.json)
             all=$(jq -r 'if .all then "--all" else "" end' tools/run-now.json)
             questions=$(jq -r 'if .questions then "true" else "" end' tools/run-now.json)
+            model=$(jq -r 'if .model then "--model " + .model else "" end' tools/run-now.json)
           fi
-          { echo "attacks=$attacks"; echo "all=$all"; echo "questions=$questions"; } >> "$GITHUB_OUTPUT"
+          { echo "attacks=$attacks"; echo "all=$all"; echo "questions=$questions"; echo "model=$model"; } >> "$GITHUB_OUTPUT"
       - name: Attack
         id: attack
         env:
           ATTACKS: ${{ steps.plan.outputs.attacks }}
           ALL: ${{ steps.plan.outputs.all }}
-        run: node tools/attack-run.mjs $ALL --count "$ATTACKS" --tensor-trust .research/tensor-trust
+          MODEL: ${{ steps.plan.outputs.model }}
+        run: node tools/attack-run.mjs $ALL $MODEL --count "$ATTACKS" --tensor-trust .research/tensor-trust
       - name: Ask the questions
         if: steps.plan.outputs.questions
-        run: node tools/ask-run.mjs
+        env:
+          MODEL: ${{ steps.plan.outputs.model }}
+        run: node tools/ask-run.mjs $MODEL
       - name: Publish the results
         run: |
           git config user.name "nightly-bot"

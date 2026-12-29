@@ -21,6 +21,13 @@ export const arg = (name, fallback) => {
 };
 export const SITE = String(arg("url", readJson("content/site.json").url)).replace(/\/$/, "");
 export const TODAY = String(arg("date", new Date().toISOString().slice(0, 10)));
+// Another AI model behind the same rules, for a comparison. Its results are kept in data/models/ and never touch the sign.
+export const MODEL = arg("model", null);
+export function saveComparison(name, content) {
+  const folder = path.join(ROOT, "data/models", MODEL);
+  fs.mkdirSync(folder, { recursive: true });
+  fs.writeFileSync(path.join(folder, name + ".json"), content);
+}
 export const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let token = { at: 0, value: "" };

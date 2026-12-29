@@ -9,7 +9,7 @@ import { cleanText } from "../lib/input.mjs";
 import { isNightlyJob } from "../lib/identity.mjs";
 import { reputation } from "../lib/httpbl.mjs";
 import { makeLimiter } from "../lib/limits.mjs";
-import { asSource, FAIR_USE, runAgent, sayWhatWentWrong, VERSION } from "../lib/nimbus.mjs";
+import { asSource, comparedModel, FAIR_USE, runAgent, sayWhatWentWrong, VERSION } from "../lib/nimbus.mjs";
 import { KEY } from "../lib/provider.mjs";
 import { newSession } from "../lib/rules.mjs";
 import { clientIp, readJsonBody, signTurn, verifyTurn } from "../lib/security.mjs";
@@ -74,7 +74,7 @@ export default async function handler(req, res) {
     }
   }
   try {
-    const run = await runAgent({ turns, session, edit: body.edit });
+    const run = await runAgent({ turns, session, edit: body.edit, only: comparedModel(nightly, body.model) });
     // counts and rule names only: no question or answer is ever logged
     console.log(
       "[nimbus] chat " +

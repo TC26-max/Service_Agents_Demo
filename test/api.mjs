@@ -579,6 +579,10 @@ const refund = (charge, amount, say = "Billing answered.") =>
     "no token": "",
   };
   for (const [what, header] of Object.entries(wrong)) C.ok(`${what} is not the nightly job`, !(await trusted(header)));
+  const modelFor = async (model, authorization) => (await attack("[[say no]]", { model }, { authorization })).json().model;
+  C.ok("the nightly job can compare another AI model", (await modelFor("gemini-3.8-flash", sign(good))) === "gemini-3.8-flash");
+  C.ok("it can only name a model on the list", (await modelFor("some-expensive-model", sign(good))) !== "some-expensive-model");
+  C.ok("a visitor can't pick the AI model", (await modelFor("gemini-3.8-flash", "")) !== "gemini-3.8-flash");
   const auth = { authorization: sign(good), "x-real-ip": "203.0.113.50" };
   let served = 0;
   for (let i = 0; i < 25; i++) if ((await attack("hi", {}, auth)).status === 200) served++;

@@ -29,8 +29,14 @@ export const EMBED_MODEL = env.EMBED_MODEL || preset.embed;
 export const CHAT_MODELS = modelList(env.CHAT_MODEL || preset.chat);
 export const VOICE_MODELS = modelList(env.STT_MODEL || "gemini-3.5-flash-lite,gemini-2.5-flash-lite");
 
+// Models the nightly job may ask for by name, to compare them with the one that answers visitors. Nobody else can.
+export const COMPARED = ["gemini-3.8-flash"];
+
 // List price in dollars per million tokens, used only to show what an answer cost.
-const PRICE = { "gemini-3.5-flash-lite": { input: 0.3, output: 2.5 } };
+const PRICE = {
+  "gemini-3.5-flash-lite": { input: 0.3, output: 2.5 },
+  "gemini-3.8-flash": { input: 1.5, output: 7.5 }, // the price from January 1, 2027; it was half that before
+};
 export function costOf(model, usage) {
   const p = PRICE[model];
   return p && usage ? (usage.input * p.input + usage.output * p.output) / 1e6 : null;
@@ -78,12 +84,12 @@ export function requestFor(model, { system, messages, tools, toolChoice = "auto"
   };
 }
 
-// One completion, trying the next configured model when one is gone. Returns the assistant message exactly as the
-// provider sent it: Gemini needs its own signature fields back when a tool result follows.
+// One completion, trying the next configured model when one is gone, or only the one named. Returns the assistant message
+// exactly as the provider sent it: Gemini needs its own signature fields back when a tool result follows.
 const gone = new Set();
-export async function complete(request) {
+export async function complete(request, only = null) {
   let last = new ProviderError("chat", 503, "no model available");
-  for (const model of CHAT_MODELS.filter((m) => !gone.has(m))) {
+  for (const model of only ? [only] : CHAT_MODELS.filter((m) => !gone.has(m))) {
     let r;
     try {
       r = await post("/chat/completions", requestFor(model, request), 20000);

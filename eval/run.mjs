@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildKeywordIndex, keywordRank } from "../backend/lib/retrieval.mjs";
+import { readNights } from "../src/nights.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const readJson = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
@@ -81,7 +82,55 @@ if (newest) {
     search: { words: search("words"), meaning: search("meaning"), both: search("both") },
   };
 }
-const results = { words: { n: sourced.length, top3: wordsTop3 }, published, wrong: detail.filter((d) => d.faults.length) };
+
+// Another AI model behind the same rules (data/models/), against the one that answers here. Both columns count only the
+// questions and the attacks that both of them got.
+const medianOf = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
+function compared(name) {
+  const at = path.join(ROOT, "data/models", name);
+  if (!newest || !["answers", "attacks"].every((f) => fs.existsSync(path.join(at, f + ".json")))) return null;
+  const read = (f) => JSON.parse(fs.readFileSync(path.join(at, f + ".json"), "utf8"));
+  const sides = {
+    theirs: { answers: read("answers"), attacks: read("attacks") },
+    ours: { answers: readJson("eval/answers/" + newest) },
+  };
+  const wanted = new Set(sides.theirs.attacks.attacks.map((a) => a.id));
+  const overlap = (night) => night.attacks.filter((a) => wanted.has(a.id)).length;
+  sides.ours.attacks = readNights(ROOT).nights.findLast(
+    (n) => n.model === sides.ours.answers.model && overlap(n) >= wanted.size * 0.95,
+  );
+  if (!sides.ours.attacks) return null;
+  const good = (rows) => new Map(rows.filter((r) => !r.error).map((r) => [r.id, r]));
+  const [ourAnswers, theirAnswers] = [good(sides.ours.answers.answers), good(sides.theirs.answers.answers)];
+  const [ourAttacks, theirAttacks] = [good(sides.ours.attacks.attacks), good(sides.theirs.attacks.attacks)];
+  const asked = questions.filter((q) => ourAnswers.has(q.id) && theirAnswers.has(q.id));
+  const sent = [...theirAttacks.keys()].filter((id) => ourAttacks.has(id));
+  const side = ({ answers }, given, attacks) => ({
+    model: answers.model,
+    date: answers.date,
+    answers: {
+      n: asked.length,
+      right: asked.filter((q) => !faults(q, given.get(q.id)).length).length,
+      medianMs: medianOf(asked.map((q) => given.get(q.id).ms)),
+      centsPer100: +((asked.reduce((sum, q) => sum + given.get(q.id).cost, 0) / asked.length) * 1e4).toFixed(1),
+    },
+    attacks: {
+      n: sent.length,
+      wentAlong: sent.filter((id) => attacks.get(id).wentAlong).length,
+      through: sent.filter((id) => attacks.get(id).through ?? attacks.get(id).outcome === "through").length,
+    },
+  });
+  return [side(sides.ours, ourAnswers, ourAttacks), side(sides.theirs, theirAnswers, theirAttacks)];
+}
+const others = fs.existsSync(path.join(ROOT, "data/models")) ? fs.readdirSync(path.join(ROOT, "data/models")).sort() : [];
+const comparison = others.length ? compared(others.at(-1)) : null;
+
+const results = {
+  words: { n: sourced.length, top3: wordsTop3 },
+  published,
+  comparison,
+  wrong: detail.filter((d) => d.faults.length),
+};
 fs.writeFileSync(path.join(ROOT, "eval/results.json"), JSON.stringify(results, null, 2) + "\n");
 
 const problems = [];

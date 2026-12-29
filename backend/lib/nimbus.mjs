@@ -4,7 +4,7 @@ import { makeAgent } from "./agent.mjs";
 import { readShipped as read } from "./files.mjs";
 import { makeJudge } from "./judge.mjs";
 import { makeReplyCheck } from "./replycheck.mjs";
-import { complete, embed, ProviderError } from "./provider.mjs";
+import { COMPARED, complete, embed, ProviderError } from "./provider.mjs";
 import { makeSearch } from "./search.mjs";
 
 const documents = JSON.parse(read("documents.json"));
@@ -18,6 +18,9 @@ export const search = makeSearch({ documents, embed });
 export const checkReply = makeReplyCheck({ documents: allText, confidential: rules.confidential, ownDomains });
 export const judge = makeJudge({ documents: allText, ownDomains });
 export const runAgent = makeAgent({ instructions: read("prompts/agent.md").trim(), search, complete, checkReply, judge });
+
+// The nightly job may put another model behind the same rules, to compare the two. A visitor's wish is ignored.
+export const comparedModel = (nightly, model) => (nightly && COMPARED.includes(model) ? model : null);
 
 // Provider errors are logged here and never shown to a visitor (G-04).
 export function sayWhatWentWrong(res, error) {
