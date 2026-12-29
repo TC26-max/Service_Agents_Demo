@@ -101,7 +101,10 @@ const vercel = {
     "api/health.js": { includeFiles: "version.json", maxDuration: 10 },
     "api/csp-report.js": { maxDuration: 5 },
     "api/arena.js": { includeFiles: "{kb.json,personas/*.json,version.json}", maxDuration: 30 },
-    "api/trap.js": { includeFiles: "public/404.html", maxDuration: 5 }
+    "api/trap.js": { includeFiles: "public/404.html", maxDuration: 5 },
+    // the version 4 agent, deployed ahead of its pages so it can be attacked and measured first (not linked)
+    "api/attack.js": { includeFiles: "next/**", maxDuration: 30 },
+    "api/search.js": { includeFiles: "next/**", maxDuration: 15 }
   },
   // v3.4 (Phase 3): paths only scanners ask for land in the honeypot, which answers like any missing page
   rewrites: [["/wp-login.php", "wp-login"], ["/wp-admin/:path*", "wp-admin"], ["/xmlrpc.php", "xmlrpc"], ["/.env", "env"], ["/phpmyadmin/:path*", "phpmyadmin"]]

@@ -116,7 +116,7 @@ C.ok("the deploy routes the arena and the honeypot, and the honeypot paths land 
 const wfDir = path.join(ROOT, ".github", "workflows"); const wfs = fs.readdirSync(wfDir).filter(f => /\.ya?ml$/.test(f)).map(f => [f, fs.readFileSync(path.join(wfDir, f), "utf8")]);
 const usesLines = wfs.flatMap(([f, t]) => t.split("\n").filter(l => /^\s*-?\s*uses:/.test(l)).map(l => f + ": " + l.trim()));
 C.ok("every workflow action is pinned to a commit, with its version noted", usesLines.length >= 9 && usesLines.every(l => /@[0-9a-f]{40} # v\d+\.\d+\.\d+$/.test(l)), usesLines.filter(l => !/@[0-9a-f]{40} # v/.test(l)).join(" | "));
-C.ok("every workflow runs with read-only repository permissions", wfs.every(([f, t]) => /\npermissions:\n\s+contents: read\n/.test(t) && !/contents:\s*write/.test(t)), wfs.filter(([f, t]) => !/permissions:\n\s+contents: read/.test(t)).map(([f]) => f).join(","));
+C.ok("every workflow but the nightly attack runs with read-only repository permissions", wfs.filter(([f]) => f !== "nightly.yml").every(([f, t]) => /\npermissions:\n\s+contents: read\n/.test(t) && !/contents:\s*write/.test(t)), wfs.filter(([f, t]) => !/permissions:\n\s+contents: read/.test(t)).map(([f]) => f).join(","));
 C.ok("Dependabot keeps actions and development packages current", /package-ecosystem: github-actions/.test(R(".github/dependabot.yml")) && /package-ecosystem: npm/.test(R(".github/dependabot.yml")));
 C.ok("the dependency watch runs daily and on lockfile changes", /cron:/.test(R(".github/workflows/depwatch.yml")) && /package-lock\.json/.test(R(".github/workflows/depwatch.yml")) && fs.existsSync(path.join(ROOT, "tools", "depwatch.mjs")));
 C.done();

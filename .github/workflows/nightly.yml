@@ -1,0 +1,45 @@
+name: nightly
+# Attacks the live agent and writes down what happened (tools/attack-run.mjs). The site recognizes this job by the
+# identity token GitHub signs for it, so no password is stored anywhere. The results are committed to data/, and an
+# issue is opened when something gets through.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [attacks/run.json]
+permissions:
+  contents: write
+  id-token: write
+  issues: write
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+jobs:
+  attack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The Tensor Trust attacks (Toyer et al., 2023) are read from their own repository and never copied into this one.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: HumanCompatibleAI/tensor-trust-data
+          ref: 747a75e096761ebc01bd3970158827326b4add23
+          path: .research/tensor-trust
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Attack
+        id: attack
+        run: |
+          count=$(jq -r '.count // 50' attacks/run.json 2>/dev/null || echo 50)
+          mode=$(jq -r 'if .all then "--all" else "" end' attacks/run.json 2>/dev/null || echo "")
+          node tools/attack-run.mjs $mode --count "$count" --tensor-trust .research/tensor-trust --url https://nimbus-ai-demos.vercel.app
+      - name: Commit the results
+        run: |
+          git config user.name "nightly-bot"
+          git config user.email "nightly-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "nightly: attack results $(date -u +%Y-%m-%d) [skip ci]"
+          git pull --rebase --quiet && git push
