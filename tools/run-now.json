@@ -1,11 +1,5 @@
 {
-  "attacks": 200,
+  "attacks": 60,
   "all": true,
-  "questions": true,
-  "trials": [
-    {
-      "model": "gemini-3.8-flash",
-      "attacks": 200
-    }
-  ]
+  "questions": true
 }

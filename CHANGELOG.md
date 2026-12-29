@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.3.0 (2026-12-29)
+
+- Twelve attacks now build up over several messages: a refund in slices, a secret one character at a time, a friend of another customer.
+- The Evidence page shows what a larger AI model does with the same questions and attacks, behind the same rules.
+- The night's attacks are published even when something after them breaks off.
+
 ## 4.2.1 (2026-12-29)
 
 - Two new wordings of the instructions were tried on all 134 questions: 128 and 125 right. The one that was live got 130, so it stays.

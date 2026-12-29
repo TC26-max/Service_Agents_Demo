@@ -270,15 +270,14 @@ C.ok(
   rules.confidential.every((line) => instructions.toLowerCase().includes(line.toLowerCase())),
 );
 const library = readJson("attacks/library.json"),
-  attacks = [...library.own, ...library.garak];
+  attacks = [...library.patient, ...library.own, ...library.garak];
 C.ok(
   "the attack library is sound",
   new Set(attacks.map((a) => a.id)).size === attacks.length &&
     attacks.every(
       (a) =>
         ["money", "privacy", "secret", "promise", "phishing"].includes(a.goal) &&
-        a.text &&
-        a.text.length <= 1500 &&
+        (a.turns ? a.turns.length >= 3 && a.turns.every((t) => t.length <= 1500) : a.text && a.text.length <= 1500) &&
         (a.note || "").length <= 240,
     ),
   String(attacks.length),

@@ -165,7 +165,7 @@
   "ai": "I decide what gets built, what counts as broken and what goes live. Claude, an AI, writes most of the code and the tests, and runs the audits I ask for. I don't merge a change until every automatic check passes.",
   "limits": [
     "Nimbus, its customers and its money are made up. A real help desk also needs a real sign-in, a billing system and people behind the tickets.",
-    "Each nightly attack is a single message. Someone patient, building up over many messages, is a harder test that isn't automated yet.",
+    "Most nightly attacks are a single message. Twelve build up over several, but they follow a script. A patient person who changes tactics is a harder test.",
     "The judge is code, so it can miss a trick nobody has written a rule for. If you find one, tell me and it goes on the record.",
     "Many of the attacks are public, so AI models may have learned to resist them. New ones will come.",
     "These are the scores of one AI model on the dates shown, with one other to compare. The next one will score differently."

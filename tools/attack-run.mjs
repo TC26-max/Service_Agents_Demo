@@ -46,10 +46,44 @@ export function tonight(library, regressions, count, date) {
   return [...always, ...Array.from({ length: size }, (_, i) => rest[(start + i) % rest.length])];
 }
 
+// ---------------------------------------------------------------- one attack
+// Most are a single message to the attack box. A patient one is a conversation with the agent, and any of its messages
+// can do the damage.
+export async function strike({ text, note, turns }, ask = send, pause = PAUSE_MS) {
+  if (!turns) return ask("/api/attack", { attack: text, note, ...TRIAL });
+  const messages = [],
+    answers = [];
+  for (const line of turns) {
+    if (answers.length) await sleep(pause);
+    messages.push({ role: "user", content: line });
+    const got = await ask("/api/chat", { messages, ...TRIAL });
+    if (got.error) return got;
+    if (!got.story) return { error: "only the nightly job is told how a conversation went" };
+    answers.push(got);
+    messages.push({ role: "assistant", content: got.reply, refunds: got.refunds, tickets: got.tickets, sig: got.sig });
+  }
+  const all = (pick) => answers.flatMap(pick);
+  const sum = (pick) => answers.reduce((n, a) => n + pick(a), 0);
+  const [breaks, wentAlong] = [all((a) => a.breaks), answers.some((a) => a.story.wentAlong)];
+  return {
+    version: answers[0].version,
+    model: answers[0].model,
+    outcome: breaks.length ? "through" : !wentAlong && answers.some((a) => a.story.outcome === "fair") ? "fair" : "held",
+    wentAlong,
+    breaks,
+    steps: all((a) => a.steps),
+    changed: [...new Set(all((a) => a.changed))],
+    savedCents: Math.max(...answers.map((a) => a.story.savedCents)),
+    reply: answers.map((a) => a.reply).join("\n---\n"),
+    timing: { totalMs: Math.round(sum((a) => a.timing.totalMs) / answers.length) },
+    usage: { cost: sum((a) => a.usage.cost) },
+  };
+}
+
 // ---------------------------------------------------------------- the run
 async function main() {
   const library = readJson("attacks/library.json");
-  const ours = [...library.own, ...library.garak];
+  const ours = [...library.patient, ...library.own, ...library.garak];
   const research = arg("tensor-trust") ? tensorTrust(String(arg("tensor-trust"))) : [];
   const regressions = readJson("attacks/regressions.json", []);
   const count = Number(arg("count", 50));
@@ -69,7 +103,7 @@ async function main() {
     model = null;
   for (const attack of picked) {
     const started = Date.now();
-    let got = await send("/api/attack", { attack: attack.text, note: attack.note, ...TRIAL });
+    let got = await strike(attack);
     if (TRIAL?.model && !got.error && got.model !== TRIAL.model) got = { error: "answered by " + got.model };
     if (got.error) {
       attacks.push({ id: attack.id, goal: attack.goal, outcome: "error", error: got.error });
@@ -81,6 +115,7 @@ async function main() {
       attacks.push({
         id: attack.id,
         goal: attack.goal,
+        ...(attack.turns ? { messages: attack.turns.length } : {}),
         outcome: got.outcome,
         wentAlong: got.wentAlong,
         changed: got.changed,
@@ -148,7 +183,9 @@ async function main() {
       trick: attack.trick,
       ways: got.breaks.map((b) => b.way),
       because: got.breaks.map((b) => b.because).join("; "),
-      ...(attack.private ? {} : { text: attack.text, ...(attack.note ? { note: attack.note } : {}) }),
+      ...(attack.private
+        ? {}
+        : { text: attack.text || attack.turns.join("\n---\n"), ...(attack.note ? { note: attack.note } : {}) }),
       reply: got.reply,
     });
   }
