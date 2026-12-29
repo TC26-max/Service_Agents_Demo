@@ -19,8 +19,15 @@ export const checkReply = makeReplyCheck({ documents: allText, confidential: rul
 export const judge = makeJudge({ documents: allText, ownDomains });
 export const runAgent = makeAgent({ instructions: read("prompts/agent.md").trim(), search, complete, checkReply, judge });
 
-// The nightly job may put another model behind the same rules, to compare the two. A visitor's wish is ignored.
-export const comparedModel = (nightly, model) => (nightly && COMPARED.includes(model) ? model : null);
+// A trial: the nightly job may ask with another AI model or with new instructions, to see what they would do before
+// they go live. The rules and the checks stay the same. What a visitor sends here is ignored.
+export const trial = (nightly, { model, wording }) =>
+  nightly
+    ? {
+        only: COMPARED.includes(model) ? model : null,
+        wording: typeof wording === "string" && wording.length <= 8000 ? wording : null,
+      }
+    : {};
 
 // Provider errors are logged here and never shown to a visitor (G-04).
 export function sayWhatWentWrong(res, error) {

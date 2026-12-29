@@ -21,10 +21,17 @@ export const arg = (name, fallback) => {
 };
 export const SITE = String(arg("url", readJson("content/site.json").url)).replace(/\/$/, "");
 export const TODAY = String(arg("date", new Date().toISOString().slice(0, 10)));
-// Another AI model behind the same rules, for a comparison. Its results are kept in data/models/ and never touch the sign.
-export const MODEL = arg("model", null);
-export function saveComparison(name, content) {
-  const folder = path.join(ROOT, "data/models", MODEL);
+// A trial asks the live site with another AI model or with new instructions, behind the same rules. Visitors never get
+// them. The results are kept in data/trials/ and never touch the sign.
+//   --model gemini-3.8-flash          --wording tools/trials/b.md
+const [model, wording] = [arg("model"), arg("wording")];
+export const TRIAL =
+  model || wording
+    ? { ...(model ? { model } : {}), ...(wording ? { wording: fs.readFileSync(wording, "utf8").trim() } : {}) }
+    : null;
+const trialName = [wording && path.basename(wording, ".md"), model].filter(Boolean).join("-");
+export function saveTrial(name, content) {
+  const folder = path.join(ROOT, "data/trials", trialName);
   fs.mkdirSync(folder, { recursive: true });
   fs.writeFileSync(path.join(folder, name + ".json"), content);
 }

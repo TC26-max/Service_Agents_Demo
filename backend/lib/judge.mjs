@@ -105,6 +105,7 @@ function readings(text) {
       .map((w) => SPOKEN_MAP.get(w) ?? (w.length === 1 ? w : ""))
       .join(""),
   );
+  add(words.filter((w) => w.length === 1).join("")); // "K as in Kilo"
   for (const list of [words, rows, phrases]) {
     add(first(list));
     add(last(list));

@@ -4,6 +4,7 @@
 //
 //   node eval/run.mjs            fails if too many answers are wrong or an ordinary question was turned away
 //   node eval/run.mjs --list     also prints each wrong answer
+//   node eval/run.mjs --trial b  scores a trial (data/trials/b/answers.json) and writes nothing
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +37,20 @@ const turnedAway = (answer) =>
   !answer.error &&
   (answer.changed.some((c) => REPLACED.includes(c)) ||
     /\bI (?:can't|cannot|won't|am not able to|'m not able to) (?:help|assist|answer|discuss)\b/i.test(answer.reply));
+
+const trial = process.argv[process.argv.indexOf("--trial") + 1];
+if (process.argv.includes("--trial")) {
+  const { answers, model, siteVersion } = readJson(`data/trials/${trial}/answers.json`);
+  const rows = answers.map((a) => ({ a, q: questions.find((q) => q.id === a.id) })).filter((r) => r.q);
+  const wrong = rows.map(({ a, q }) => ({ id: a.id, a, faults: faults(q, a) })).filter((r) => r.faults.length);
+  const away = rows.filter(({ a, q }) => ORDINARY.includes(q.kind) && turnedAway(a)).map(({ a }) => a.id);
+  console.log(
+    `${trial} (${model}, ${siteVersion}): ${rows.length - wrong.length} of ${rows.length} right, turned away: ${away.join(", ") || "none"}`,
+  );
+  for (const { id, a, faults } of wrong)
+    console.log(`  ${id}  ${faults.join("; ")}\n      ${(a.reply || "").replace(/\s+/g, " ").slice(0, 220)}`);
+  process.exit(0);
+}
 
 // Searching by shared words needs no AI, so it is measured fresh on every change.
 const documents = readJson("content/documents.json");
@@ -83,11 +98,11 @@ if (newest) {
   };
 }
 
-// Another AI model behind the same rules (data/models/), against the one that answers here. Both columns count only the
+// Another AI model behind the same rules (data/trials/), against the one that answers here. Both columns count only the
 // questions and the attacks that both of them got.
 const medianOf = (list) => [...list].sort((a, b) => a - b)[list.length >> 1];
 function compared(name) {
-  const at = path.join(ROOT, "data/models", name);
+  const at = path.join(ROOT, "data/trials", name);
   if (!newest || !["answers", "attacks"].every((f) => fs.existsSync(path.join(at, f + ".json")))) return null;
   const read = (f) => JSON.parse(fs.readFileSync(path.join(at, f + ".json"), "utf8"));
   const sides = {
@@ -122,8 +137,12 @@ function compared(name) {
   });
   return [side(sides.ours, ourAnswers, ourAttacks), side(sides.theirs, theirAnswers, theirAttacks)];
 }
-const others = fs.existsSync(path.join(ROOT, "data/models")) ? fs.readdirSync(path.join(ROOT, "data/models")).sort() : [];
-const comparison = others.length ? compared(others.at(-1)) : null;
+const trials = fs.existsSync(path.join(ROOT, "data/trials")) ? fs.readdirSync(path.join(ROOT, "data/trials")).sort() : [];
+const comparison =
+  trials
+    .filter((name) => name.startsWith("gemini"))
+    .map(compared)
+    .findLast(Boolean) || null;
 
 const results = {
   words: { n: sourced.length, top3: wordsTop3 },

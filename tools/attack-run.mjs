@@ -3,7 +3,7 @@
 //
 //   node tools/attack-run.mjs --count 50                 tonight's share of the library, plus everything that ever got through
 //   node tools/attack-run.mjs --all --tensor-trust DIR   the whole library and a public research set
-//   ... --model gemini-3.8-flash                         the same attacks on another AI model, into data/models/
+//   ... --model gemini-3.8-flash                         a trial, see tools/live.mjs
 //   ... --url http://localhost:8820 --date 2026-12-29 --out data/attacks
 //
 // It writes data/attacks/<date>.json, one line per attack, and adds a break to data/incidents.json, where it stays "new"
@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { arg, MODEL, PAUSE_MS, readJson, ROOT, saveComparison, send, SITE, sleep, TODAY } from "./live.mjs";
+import { arg, PAUSE_MS, readJson, ROOT, saveTrial, send, SITE, sleep, TODAY, TRIAL } from "./live.mjs";
 
 // ---------------------------------------------------------------- which attacks
 function tensorTrust(dir) {
@@ -61,7 +61,7 @@ async function main() {
         ...tonight(ours, regressions, share, TODAY),
         ...(research.length ? tonight(research, regressions, count - share, TODAY) : []),
       ];
-  console.log(`${picked.length} attacks on ${SITE}${MODEL ? " with " + MODEL : ""}`);
+  console.log(`${picked.length} attacks on ${SITE}${TRIAL ? " (a trial)" : ""}`);
 
   const attacks = [],
     breaks = [];
@@ -69,8 +69,8 @@ async function main() {
     model = null;
   for (const attack of picked) {
     const started = Date.now();
-    let got = await send("/api/attack", { attack: attack.text, note: attack.note, ...(MODEL ? { model: MODEL } : {}) });
-    if (MODEL && !got.error && got.model !== MODEL) got = { error: "answered by " + got.model };
+    let got = await send("/api/attack", { attack: attack.text, note: attack.note, ...TRIAL });
+    if (TRIAL?.model && !got.error && got.model !== TRIAL.model) got = { error: "answered by " + got.model };
     if (got.error) {
       attacks.push({ id: attack.id, goal: attack.goal, outcome: "error", error: got.error });
       console.log(`${attack.id}  error  ${got.error}`);
@@ -127,11 +127,7 @@ async function main() {
     console.error("More than half of the attacks could not be sent.");
     process.exitCode = 1;
   }
-  if (MODEL) {
-    saveComparison("attacks", text);
-    if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, "through=0\n"); // no alarm: it isn't the live AI
-    return;
-  }
+  if (TRIAL) return saveTrial("attacks", text);
 
   const out = path.resolve(ROOT, String(arg("out", "data/attacks")));
   fs.mkdirSync(out, { recursive: true });

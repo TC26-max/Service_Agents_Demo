@@ -1,6 +1,6 @@
 {
   "_about": "The one place for the version, the dates, the author and the links. build.mjs reads only this file for them, so a build gives the same bytes every time. Change version and updated together.",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "updated": "2026-12-29",
   "liveSince": "2026-06-30",
   "url": "https://nimbus-ai-demos.vercel.app",
