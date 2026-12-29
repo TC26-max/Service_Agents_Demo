@@ -19,5 +19,13 @@
     "date": "2026-12-29",
     "asked": 124,
     "right": 123
+  },
+  "reports": {
+    "published": 6,
+    "open": 0
+  },
+  "problems": {
+    "found": 56,
+    "open": 0
   }
 }

@@ -180,6 +180,8 @@ const context = {
   totals,
   sign,
   stories,
+  // every problem in the log, and the reports the nightly attacks led to
+  problems: [...record.log, ...stories.filter((s) => !record.log.some((p) => p.id === s.id))],
   account: accountByEmail(SIGNED_IN),
   assets: "/assets/" + print,
   latest: stories.slice(0, 3).map((s) => ({ href: "/evidence#" + s.id, title: s.title, short: s.short || s.happened })),
@@ -236,7 +238,20 @@ writeJson("backend/public/record.json", {
   answers: results?.published?.answers
     ? { date: results.published.answers.date, asked: results.published.answers.n, right: results.published.answers.right }
     : null,
+  reports: { published: record.stories.length, open: record.stories.filter((s) => !s.fixed).length },
+  problems: { found: context.problems.length, open: context.problems.filter((p) => !p.fixed).length },
 });
+// Security.txt has to run out within a year. The nightly job rebuilds the pages, so it renews itself while the project is alive.
+const soon = new Date(today + "T00:00:00Z");
+write(
+  "backend/public/.well-known/security.txt",
+  `Contact: ${site.repo}/security/advisories/new
+Expires: ${new Date(Date.UTC(soon.getUTCFullYear(), soon.getUTCMonth() + 7, 1)).toISOString()}
+Preferred-Languages: en
+Canonical: ${site.url}/.well-known/security.txt
+Policy: ${site.repo}/blob/main/SECURITY.md
+`,
+);
 writeJson("backend/documents.json", documents);
 writeJson("backend/version.json", { version: site.version, updated: site.updated });
 writeJson("backend/vercel.json", vercel);

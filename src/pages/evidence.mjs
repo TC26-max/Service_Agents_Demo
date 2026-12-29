@@ -48,10 +48,8 @@ const byAudit = (log) => {
 };
 
 export function evidencePage(ctx) {
-  const { site, record, stories, answers, checks } = ctx;
-  const more = stories.filter((s) => !record.log.some((f) => f.id === s.id)); // found by the nightly attacks
-  const all = [...record.log, ...more];
-  const open = all.filter((f) => !f.fixed).length;
+  const { site, record, stories, problems, answers, checks } = ctx;
+  const open = problems.filter((f) => !f.fixed).length;
   return layout({
     ...ctx,
     path: "/evidence",
@@ -61,7 +59,7 @@ export function evidencePage(ctx) {
     body: html`<main id="main" class="page">
 <header class="page-head">
 <h1>The record</h1>
-<p class="big">${plural(all.length, "problem")} found since ${monthYear(site.liveSince)}, ${open === 0 ? "all fixed" : `${number(open)} still open`}. Here are the ones worth reading.</p>
+<p class="big">${plural(problems.length, "problem")} found since ${monthYear(site.liveSince)}, ${open === 0 ? "all fixed" : `${number(open)} still open`}. Here are the ones worth reading.</p>
 <nav aria-label="On this page"><ul><li><a href="#reports">Incident reports</a></li><li><a href="#nights">Every night</a></li>${answers && html`<li><a href="#answers">Are the answers right?</a></li>`}<li><a href="#checks">What runs on every change</a></li><li><a href="#built">How it was built</a></li><li><a href="#limits">What this doesn't prove</a></li><li><a href="#log">Every problem</a></li></ul></nav>
 </header>
 
