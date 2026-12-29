@@ -45,6 +45,7 @@ function loadJSON(name) {
 }
 const KB = loadJSON("kb.json"); if (!KB) throw new Error("kb.json not found next to the function");
 const PERSONAS = loadJSON("personas/personas.json"); if (!PERSONAS) throw new Error("personas/personas.json not found");
+const CONFIDENTIAL = (loadJSON("personas/rules.json") || {}).confidential || {};
 const VERSION = (loadJSON("version.json") || {}).version || "dev";
 let EMB_CACHE = loadJSON("kb-embeddings.json"); // optional pre-baked vectors; otherwise built on first request
 
@@ -58,7 +59,7 @@ export const config = { supportsResponseStreaming: true };
 
 // ---- provider: shared with /api/health (lib/provider.mjs, v3.2: model-aware request bodies) ----
 const DEAD = new Set(); let RR = 0;
-const GUARD = makeOutputGuard({ personas: PERSONAS, pristine: FLAT.map(c => c.heading + ". " + c.text).join("\n"), allowHosts: ["nimbus-ai-demos.vercel.app"] });
+const GUARD = makeOutputGuard({ confidential: CONFIDENTIAL, pristine: FLAT.map(c => c.heading + ". " + c.text).join("\n"), allowHosts: ["nimbus-ai-demos.vercel.app"] });
 const TOPK = Math.min(6, Math.max(1, parseInt(process.env.TOP_K || "3", 10) || 3));
 const MAX_TOKENS = 400;
 

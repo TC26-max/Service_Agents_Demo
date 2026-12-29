@@ -56,7 +56,7 @@ F("G-17", "keyword ranker stopword list misses common question words", missing.l
 F("G-22", "no version stamp on the page, og-image generator not in repo, package version never bumped",
   !/data-version|id="version"/.test(html) || !walk(ROOT).some(f => /og-image.*\.(py|mjs|js)$/.test(f)),
   `version element: ${/data-version|id="version"/.test(html)}; og-image generator: ${walk(ROOT).some(f => /og-image.*\.(py|mjs|js)$/.test(f))}; backend/package.json version: ${JSON.parse(read("backend/package.json")).version}`);
-F("G-23", "no cross-link to the sister project (Harlan & West)", !/Harlan/.test(html + readme), `"Harlan" in page or README: ${/Harlan/.test(html + readme)}`);
+F("G-23", "no link to a companion project", !/nimbus-trust-center/.test(html + readme), `Trust Center in page or README: ${/nimbus-trust-center/.test(html + readme)}`);
 F("G-24", "X-ray copy promises every chunk, shows top 10", /see every/.test(readme) || /every chunk/.test(html), `README "see every": ${/see every/.test(readme)}`);
 F("G-19", "no retrieval gold set or published retrieval number in the repo", !walk(ROOT).some(f => /gold|eval/i.test(path.basename(f)) && /\.(json|mjs|js)$/.test(f)), `gold/eval files: ${walk(ROOT).filter(f => /gold|eval/i.test(path.basename(f))).length}`);
 const vercelCfg = JSON.parse(read("backend/vercel.json"));

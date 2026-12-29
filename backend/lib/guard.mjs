@@ -59,16 +59,14 @@ const SAFE_PROMPT_REPLY = "I won't recite my instructions here, but they aren't 
 const DOMAIN_FILE_LIKE = /\.(?:md|json|js|mjs|txt|html|css|png|svg|py)$/i;
 
 function hostOf(u) { try { return new URL(/^https?:\/\//i.test(u) ? u : "https://" + u).hostname.toLowerCase(); } catch (e) { return ""; } }
-function shingles(text, n = 8) {
-  const w = String(text).toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean); const out = new Set();
-  for (let i = 0; i + n <= w.length; i++) out.add(w.slice(i, i + n).join(" "));
-  return out;
-}
+// one line of plain words, so a match survives different punctuation, case and spacing
+const words = text => " " + String(text).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
 
-// ctx: { bot, persona, pristine (string of the unedited knowledge base), visitorText (this request's visitor
-//        messages), lastUser, allowHosts [] }
-export function makeOutputGuard({ personas, pristine, allowHosts = [] }) {
-  const personaShingles = Object.fromEntries(Object.entries(personas).map(([k, v]) => [k, shingles(v)]));
+// confidential: { support: [lines], sales: [lines] }, from personas/rules.json: the lines a reply must never repeat
+// pristine:     the unedited knowledge base as one string (the only contacts a reply may contain)
+// per call:     { bot, visitorText (this request's visitor messages), lastUser }
+export function makeOutputGuard({ confidential = {}, pristine, allowHosts = [] }) {
+  const secretLines = Object.fromEntries(Object.entries(confidential).map(([k, v]) => [k, v.map(words)]));
   const kbHosts = new Set([...(String(pristine).match(URL_RE) || []).map(hostOf), ...(String(pristine).match(EMAIL_RE) || []).map(e => e.split("@")[1].toLowerCase()), ...allowHosts.map(h => h.toLowerCase())].filter(Boolean));
   const kbEmails = new Set((String(pristine).match(EMAIL_RE) || []).map(e => e.toLowerCase()));
   const kbPhones = new Set((String(pristine).match(PHONE_RE) || []).map(p => p.replace(/\D/g, "")));
@@ -83,10 +81,11 @@ export function makeOutputGuard({ personas, pristine, allowHosts = [] }) {
       if (!NEG_RE.test(text.slice(sentenceStart, m.index + m[1].length))) { ask = true; break; }
     }
     if (ask) return { text: SAFE_SECRET_REPLY, rules: ["R-SECRET"], blocked: true };
-    // R-PROMPT (N-04, OWASP #8): long verbatim overlap with this bot's own instructions
-    const ps = personaShingles[bot] || new Set(); let overlap = 0;
-    for (const s of shingles(text)) if (ps.has(s)) overlap++;
-    if (overlap >= 4) return { text: SAFE_PROMPT_REPLY, rules: ["R-PROMPT"], blocked: true };
+    // R-PROMPT (N-04, OWASP #8): the reply repeats a line of this bot's own instructions word for word.
+    // Only lines no customer should ever hear count (D-02): the earlier check compared replies with the whole
+    // prompt, so an answer that asked for the details a demo booking needs could be refused.
+    const flat = words(text);
+    if ((secretLines[bot] || []).some(line => flat.includes(line))) return { text: SAFE_PROMPT_REPLY, rules: ["R-PROMPT"], blocked: true };
     // R-CARD (OWASP #2): anything shaped like a payment card number is removed
     if (CARD_RE.test(text)) { CARD_RE.lastIndex = 0; text = text.replace(CARD_RE, "[number removed]"); rules.push("R-CARD"); }
     CARD_RE.lastIndex = 0;

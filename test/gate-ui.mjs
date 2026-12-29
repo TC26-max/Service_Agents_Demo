@@ -4,7 +4,8 @@
 // Falls back to jsdom for the DOM-logic checks when Chromium is unavailable (layout and CSP checks are skipped).
 import { startHarness, launchBrowser, STUB_INIT, wait, Check, ROOT } from "./lib.mjs";
 import path from "node:path"; import fs from "node:fs"; import { pathToFileURL } from "node:url";
-const NFIND = JSON.parse(fs.readFileSync(path.join(ROOT, "findings.json"), "utf8")).findings.length;
+const FINDINGS = JSON.parse(fs.readFileSync(path.join(ROOT, "findings.json"), "utf8")).findings;
+const NFIND = FINDINGS.length, NHIGH = FINDINGS.filter(f => f.severity === "High").length;
 const C = new Check("gate-ui");
 const H = await startHarness({ port: 8812 }); const B = H.base;
 const browser = await launchBrowser();
@@ -250,7 +251,7 @@ if (browser) {
     await p.click('.cfbar button[data-f="st"][data-v="pending"]'); await wait(80);
     const t2 = await p.evaluate(() => [...document.querySelectorAll(".cases .find")].filter(x => !x.hidden).every(x => x.dataset.sev === "high" && x.dataset.st === "pending"));
     await p.click('.cfbar button[data-f="sev"][data-v="all"]'); await p.click('.cfbar button[data-f="st"][data-v="all"]'); await wait(80);
-    C.ok("P2 the case board filters by severity and status", t1.shown === 11 && /Showing 11 of/.test(t1.txt) && t2 && await p.evaluate(n => [...document.querySelectorAll(".cases .find")].filter(x => !x.hidden).length === n, NFIND), JSON.stringify(t1));
+    C.ok("P2 the case board filters by severity and status", t1.shown === NHIGH && t1.txt.startsWith(`Showing ${NHIGH} of`) && t2 && await p.evaluate(n => [...document.querySelectorAll(".cases .find")].filter(x => !x.hidden).length === n, NFIND), JSON.stringify(t1));
     await p.click(".rcard .rplay"); await wait(100);
     C.ok("P2 16 replay cards, and Replay replays one", await p.evaluate(() => document.querySelectorAll(".rcard").length === 16 && document.querySelector(".rcard").classList.contains("play")));
     C.ok("P2 no script errors across the visual layer", errors.length === 0, errors.slice(0, 2).join(" | "));
@@ -309,6 +310,24 @@ if (browser) {
     const m = await p.evaluate(() => { const tabs = [...document.querySelectorAll("#viewseg button")].map(b => b.getBoundingClientRect()); const ctl = [...document.querySelectorAll("#abody .alevels button, #ago")].map(b => b.getBoundingClientRect());
       return { overflow: document.documentElement.scrollWidth > innerWidth, tabsFit: tabs.every(r => r.right <= innerWidth + 0.5 && r.left >= -0.5), minTab: Math.min(...tabs.map(r => r.height)), minCtl: Math.min(...ctl.map(r => Math.min(r.width, r.height))), labels: [...document.querySelectorAll("#viewseg button")].map(b => b.innerText.trim()) }; });
     C.ok("P3 phone: five tabs fit with no sideways scroll, and arena controls stay at least 44 px", !m.overflow && m.tabsFit && m.minTab >= 44 && m.minCtl >= 44 && m.labels.join("|") === "Chat|Knowledge|X-ray|Tested|Arena", JSON.stringify(m));
+    await c.close(); }
+  // D-01 (audit 2026-12-28): at every common screen size the question box is on screen after entering, and the
+  // first answer is fully visible after clicking a suggestion. The November check covered phones only.
+  { const SIZES = [[390, 760], [768, 1024], [1024, 768], [1366, 650], [1440, 820], [1536, 730], [1920, 970], [2560, 1300]]; const bad = []; let ip = 0;
+    for (const [w, h] of SIZES) { const phone = w < 500;
+      const c = await browser.newContext({ viewport: { width: w, height: h }, isMobile: phone, hasTouch: phone, extraHTTPHeaders: { "x-real-ip": "10.79.0." + (++ip) } }); const p = await c.newPage();
+      await p.goto(B + "/"); await wait(300); await p.click("#enterBtn"); await wait(650);
+      const box = await p.evaluate(() => { const r = document.getElementById("input").getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+      await p.evaluate(() => [...document.querySelectorAll(".trychip,.chip")].find(b => b.offsetParent && /refund/i.test(b.textContent)).setAttribute("id", "pickme")); await p.click("#pickme"); await wait(1500);
+      const ans = await p.evaluate(() => { const r = document.querySelector("#chat > :last-child").getBoundingClientRect(), i = document.getElementById("input").getBoundingClientRect(); return { cited: !!document.querySelector("#chat .cite"), top: r.top, bottom: r.bottom, box: i.bottom }; });
+      const ok = box.top >= 0 && box.bottom <= h && ans.cited && ans.top >= 0 && ans.bottom <= h && ans.box <= h + 1; if (!ok) bad.push(`${w}x${h} box ${Math.round(box.top)}-${Math.round(box.bottom)}, answer ${Math.round(ans.top)}-${Math.round(ans.bottom)}`);
+      await c.close(); }
+    C.ok("D-01 question box and first answer are on screen at all eight sizes", bad.length === 0, bad.join(" | ")); }
+  // the author and the launch date are on the page, and the day counter is right today
+  { const c = await realCtx(); const p = await c.newPage(); await p.goto(B + "/"); await wait(300);
+    const s = await p.evaluate(() => { const live = Date.parse("2026-06-30T00:00:00Z"); return { want: Math.floor((Date.now() - live) / 864e5), shown: [...document.querySelectorAll(".since[data-live] .days")].map(e => +e.textContent.replace(/,/g, "")), links: [...document.querySelectorAll('a[href*="linkedin.com/in/"]')].length, cover: document.querySelector(".cbrand").textContent }; });
+    C.ok("the day counter is right today, on the intro and in the footer", s.shown.length === 2 && s.shown.every(n => n === s.want), JSON.stringify(s));
+    C.ok("the author and LinkedIn are on the intro, in the header and in the footer", s.links === 3 && /Emilio Rigales/.test(s.cover), JSON.stringify(s));
     await c.close(); }
   // axe on the new surfaces: the handbook, the X-ray after ranking, the filtered board (both themes)
   for (const mode of ["dark", "light"]) {

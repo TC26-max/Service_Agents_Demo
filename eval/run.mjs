@@ -42,6 +42,20 @@ if (live) {
   hybrid.measuredOn = new Date().toISOString().slice(0, 10); hybrid.model = model;
 }
 
+// v3.5 (G-19, D-04): the search the site really uses, meaning and keywords together, measured on the live site.
+// The newest eval/live-search-<date>.json holds the raw rows; the number is computed from them here, never typed.
+if (!hybrid) {
+  const file = fs.readdirSync(path.join(ROOT, "eval")).filter(f => /^live-search-[\d-]+\.json$/.test(f)).sort().pop();
+  if (file) {
+    const run = JSON.parse(fs.readFileSync(path.join(ROOT, "eval", file), "utf8")); const byQ = new Map(run.rows.map(r => [r.q, r.top]));
+    const missing = gold.filter(g => !byQ.has(g.q)); if (missing.length) { console.error(`${file} lacks ${missing.length} question(s): ${missing.map(g => g.q).join(" | ")}`); process.exit(2); }
+    hybrid = score(q => byQ.get(q).map(([cid, sem, kw]) => ({ cid, weak: weakMatch(byQ.get(q).slice(0, 3).map(([, s, k]) => ({ sem: s, kw: k }))) })));
+    const targeted = gold.filter(g => g.target || g.targets);
+    hybrid.mrr = +(targeted.reduce((n, g) => { const i = byQ.get(g.q).findIndex(([cid]) => (g.targets || [g.target]).includes(cid)); return n + (i < 0 ? 0 : 1 / (i + 1)); }, 0) / targeted.length).toFixed(3);
+    Object.assign(hybrid, { measuredOn: run.measuredOn, siteVersion: run.siteVersion, model: run.model, source: "eval/" + file });
+  }
+}
+
 const out = { label: "in-sample-adjacent (questions written after reading the KB; see eval/gold.json protocol note)", version: version.version, keyword, hybrid: hybrid || (fs.existsSync(path.join(ROOT, "eval/results.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, "eval/results.json"), "utf8")).hybrid : null) };
 const prev = fs.existsSync(path.join(ROOT, "eval/results.json")) ? JSON.parse(fs.readFileSync(path.join(ROOT, "eval/results.json"), "utf8")) : null;
 const strip = o => JSON.stringify({ n: o.n, recallAt1: o.recallAt1, recallAt3: o.recallAt3, byType: o.byType, misses: o.misses });

@@ -16,7 +16,7 @@ export class Check {
 }
 
 export async function startHarness({ port = 8811, env = {} } = {}) {
-  Object.assign(process.env, { PROVIDER: "gemini", API_KEY: "AIzaTESTKEY000000000000000", CHAT_MODEL: "gemini-2.5-flash" }, env);
+  Object.assign(process.env, { PROVIDER: "gemini", API_KEY: "AIzaTESTKEY000000000000000", CHAT_MODEL: "gemini-3.5-flash-lite" }, env);
   process.chdir(BACKEND);
   const capture = []; const mode = { upstream401: false, streamFail: false, reply: null };
   const vec = t => { const s = String(t).toLowerCase(); return [s.includes("refund") ? 1 : 0.05, s.includes("slack") ? 1 : 0.05, s.includes("password") ? 1 : 0.05, s.includes("hipaa") ? 1 : 0.05, s.includes("export") ? 1 : 0.05, 1]; };
@@ -37,7 +37,7 @@ export async function startHarness({ port = 8811, env = {} } = {}) {
         const chunks = [...parts.map(p => "data: " + JSON.stringify({ choices: [{ delta: { content: p } }] }) + "\n\n"), "data: [DONE]\n\n"];
         return new Response(new ReadableStream({ start(c) { chunks.forEach(x => c.enqueue(enc.encode(x))); c.close(); } }), { status: 200, headers: { "content-type": "text/event-stream" } });
       }
-      return { ok: true, json: async () => ({ choices: [{ message: { content: reply } }] }) };
+      return { ok: true, json: async () => ({ model: body.model, choices: [{ message: { content: reply } }] }) };
     }
     if (String(url).includes("generateContent")) return { ok: true, json: async () => ({ candidates: [{ content: { parts: [{ text: "hello world" }] } }] }) };
     throw new Error("unmocked upstream " + url);

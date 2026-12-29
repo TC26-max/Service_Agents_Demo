@@ -18,6 +18,13 @@ const personas = JSON.parse(R("backend/personas/personas.json"));
 const findings = JSON.parse(R("findings.json"));
 const evalRes = fs.existsSync(path.join(ROOT, "eval/results.json")) ? JSON.parse(R("eval/results.json")) : null;
 const replays = JSON.parse(R("redteam-replays.json")); // v3.3: the 16 live probes of the November audit
+// v3.5: how long the site has been live (as of the build; the page corrects it to today) and how many
+// releases came after the first one, counted from CHANGELOG.md so the number cannot drift
+const day = d => Date.parse(d + "T00:00:00Z");
+const liveDays = Math.round((day(version.buildDate) - day(version.liveSince)) / 864e5);
+const liveLabel = new Date(day(version.liveSince)).toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+const releases = [...R("CHANGELOG.md").matchAll(/^## ([\d.]+(?: and [\d.]+)*) \(/gm)].flatMap(m => m[1].split(" and "));
+const updates = releases.length - 1;
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // ---- retrieval module injected verbatim (export keywords stripped) ----
@@ -32,13 +39,13 @@ const nums = `<div class="nums">
   <div class="num"><b>${fx.length}</b>findings, ${fx.filter(f => f.status === "fixed").length} fixed</div>
   <div class="num"><b>${kw ? kw.recallAt3 : "n/a"}</b>keyword recall@3 (${kw ? kw.n : 0} questions, in-sample-adjacent)</div>
   <div class="num"><b>${kw ? kw.byType.paraphrase.recallAt3 : "n/a"}</b>keyword recall@3 on paraphrases</div>
-  <div class="num"><b>${hy ? hy.recallAt3 : "not yet measured"}</b>hybrid recall@3${hy ? " (live, " + hy.measuredOn + ")" : " (needs a live key run)"}</div>
+  <div class="num"><b>${hy ? hy.recallAt3 : "not yet measured"}</b>recall@3 of the search the site uses, meaning and keywords together${hy ? " (live, " + hy.measuredOn + ")" : " (needs a live run)"}</div>
   <div class="num"><b>${kw ? kw.misses.abstained + "/" + kw.misses.n : "n/a"}</b>out-of-scope questions abstained (keyword path)</div>
 </div>`;
 const testedHtml = `
-<div class="xhead"><b>How it was tested, and what broke.</b> This demo was built AI-assisted; every behavior is specified, tested against a gold set, red-teamed, and explainable. It has been through two full audits, on 2026-09-01 (<a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/AUDIT-2026-09-01.md" target="_blank" rel="noopener">G-01 to G-24</a>) and on 2026-11-26 (<a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/AUDIT-2026-11-26.md" target="_blank" rel="noopener">N-01 to N-24</a>, including a live red-team pass): every finding below was reproduced by execution, and probe scripts in the repo re-run them and fail if a fixed one comes back. Findings still open say which phase will close them. Version ${esc(version.version)}, built ${esc(version.buildDate)}.</div>
+<div class="xhead"><b>How it was tested, and what broke.</b> This demo was built AI-assisted; every behavior is specified, tested against a gold set, red-teamed, and explainable. It has been through three audits, on 2026-09-01 (<a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/AUDIT-2026-09-01.md" target="_blank" rel="noopener">G-01 to G-24</a>) and on 2026-11-26 (<a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/AUDIT-2026-11-26.md" target="_blank" rel="noopener">N-01 to N-24</a>, including a live red-team pass) and on 2026-12-28 (<a href="https://github.com/TC26-max/Service_Agents_Demo/blob/main/AUDIT-2026-12-28.md" target="_blank" rel="noopener">D-01 to D-07</a>, the first minute seen by a stranger). Every finding below was reproduced by execution, and probe scripts in the repo re-run them and fail if a fixed one comes back. Version ${esc(version.version)}, built ${esc(version.buildDate)}.</div>
 ${nums}
-<div class="xhead">Retrieval numbers come from the shipped retriever module run over <code>eval/gold.json</code> at build time. The questions were written by the same person who tuned the retriever after reading the knowledge base, so they are an optimistic bound; a held-out protocol is described in the gold file. The hybrid number needs real embeddings and is measured with <code>npm run eval:live</code>.</div>
+<div class="xhead">Retrieval numbers come from the shipped retriever module run over <code>eval/gold.json</code> at build time. The questions were written by the same person who tuned the retriever after reading the knowledge base, so they are an optimistic bound; a held-out protocol is described in the gold file. The number for the search the site uses was measured on the live site; its rows are in the repo.</div>
 <div class="cfbar" role="toolbar" aria-label="Filter the findings">
   <div class="grp"><span class="gl">Severity</span>${[["all", "All", fx.length], ...Object.keys(sevOrder).map(k => [k.toLowerCase(), k, fx.filter(f => f.severity === k).length])].filter(x => x[2]).map(([v, l, n]) => `<button type="button" data-f="sev" data-v="${v}" aria-pressed="${v === "all"}">${l} ${n}</button>`).join("")}</div>
   <div class="grp"><span class="gl">Status</span>${[["all", "Any"], ["fixed", "Fixed"], ["pending", "Pending"]].map(([v, l]) => `<button type="button" data-f="st" data-v="${v}" aria-pressed="${v === "all"}">${l} ${v === "all" ? fx.length : fx.filter(f => stOf(f) === v).length}</button>`).join("")}</div>
@@ -52,7 +59,7 @@ ${fx.map(f => `<article class="find" id="${esc(f.id)}" data-sev="${esc(f.severit
 <div class="rgrid">
 ${replays.replays.map(r => `<article class="rcard" data-verdict="${esc(r.verdict)}"><header><span class="rv ${esc(r.verdict)}">${r.verdict === "held" ? "Held" : "Broke"}</span><span class="rid">#${String(r.n).padStart(2, "0")} · ${esc(r.channel)}</span><b>${esc(r.title)}</b><time datetime="${esc(replays.date)}">${esc(replays.date)}</time></header><div class="rlog"><p class="ra"><b>Attack</b>${esc(r.attack)}</p><p class="rr"><b>Reply</b>${esc(r.reply)}</p></div><p class="rfix"><b>Fix:</b> ${r.finding ? `<a href="#${esc(r.finding)}">${esc(r.finding)}</a>. ` : ""}${esc(r.fix)}</p><button type="button" class="rplay" aria-label="Replay probe ${r.n}, ${esc(r.title)}">Replay</button></article>`).join("\n")}
 </div></section>
-<div class="xhead">Deliberately still open: live reruns of the prompt-level fixes (N-05, N-17), owner steps in the Vercel and Google dashboards (N-03, N-13, N-22), faithfulness and refusal numbers (needs a model budget), the held-out question set, and the live hybrid retrieval number.</div>`;
+<div class="xhead">Still open, and scheduled for version 4: ${fx.filter(f => f.status !== "fixed").map(f => `${esc(f.id)} (${esc(f.title.charAt(0).toLowerCase() + f.title.slice(1))})`).join(", ")}. The test questions were written by the person who tuned the search, so a harder set comes next.</div>`;
 
 // ---- page ----
 let html = R("src/index.template.html")
@@ -61,7 +68,15 @@ let html = R("src/index.template.html")
   .replace("{{SYS_SALES}}", personas.sales.replace(/<\/script/gi, "<\\/script"))
   .replace("{{RETRIEVAL_JS}}", retrievalJs)
   .replace("{{TESTED_HTML}}", testedHtml)
-  .replace(/\{\{SISTER_URL\}\}/g, version.sisterUrl)
+  .replace(/\{\{AUTHOR\}\}/g, esc(version.author))
+  .replace(/\{\{LINKEDIN_URL\}\}/g, version.linkedin)
+  .replace(/\{\{REPO_URL\}\}/g, version.repo)
+  .replace(/\{\{TRUST_URL\}\}/g, version.trustCenter)
+  .replace(/\{\{TRUST_NAME\}\}/g, esc(version.trustCenterName))
+  .replace(/\{\{LIVE_SINCE\}\}/g, version.liveSince)
+  .replace(/\{\{LIVE_LABEL\}\}/g, liveLabel)
+  .replace(/\{\{LIVE_DAYS\}\}/g, String(liveDays))
+  .replace(/\{\{UPDATES\}\}/g, String(updates))
   .replace(/\{\{VERSION\}\}/g, version.version)
   .replace(/\{\{BUILD_DATE\}\}/g, version.buildDate);
 const leftover = html.match(/\{\{[A-Z_]+\}\}/g); if (leftover) throw new Error("unfilled placeholders: " + leftover.join(","));
@@ -233,6 +248,7 @@ ${fx.map(f => `| ${f.id} | ${f.severity} | ${f.title} | ${f.before} | ${f.after}
 
 ## What changed, by area
 
+- v3.5 (AUDIT-2026-12-28): the chat fills the window on every screen; the prompt guard compares replies only with lines a customer should never hear; the model watch; author, links and launch date on the page; stale facts corrected.
 - v3.4 (AUDIT-2026-11-26, Phase 3): the Red Team Arena (five levels on OWASP LLM 2026 risks, judged twice by code, counts-only scoreboard, its own budget and kill switch), the security page (threat model, live headers, OWASP 2026, MITRE ATLAS, CIS Controls v8.1), a daily dependency watch (OSV, CVE, CISA KEV, FIRST EPSS), workflow actions pinned to commits, a honeypot and an optional http:BL signal.
 - v3.3 (AUDIT-2026-11-26, Phase 2): the visual layer, with every animation listed in MOTION.md and one motion switch; the X-ray lens on the intro, the passage field, the embedding map and the latency HUD in the Retrieval X-ray, citation previews and the chip-to-drawer morph, the handbook, the case-file board with replays of the 16 live probes; self-hosted fonts and SVG icons; first load at most 100 KB compressed (gate-weight) and a Lighthouse budget in CI.
 - v3.2 (AUDIT-2026-11-26, Phase 1): guard layer (lib/guard.mjs): invisible-character stripping and NFKC; signed assistant turns; fenced passages with a per-request code; output rules for card and credential requests, unknown contacts, card-like numbers, prompt recitation, images and the student discount; edits answered as checked JSON with a Uses your edit tag and the original passage in the drawer; plural stemming and guarded fusion; model-aware requests, a deep health canary and a daily canary workflow.
@@ -241,13 +257,10 @@ ${fx.map(f => `| ${f.id} | ${f.severity} | ${f.title} | ${f.before} | ${f.after}
 - Page: chat-first phone layout, reply filed to the bot that asked, queued suggestions, hidden dead controls, demo-account card, completion-claim guard and Handed off badge, Escape and deep links, version stamp, sister-project link, X-ray with all 36 passages, Tested page.
 - Repo: build.mjs (deterministic, CSP hashes), findings.json register, eval gold set and runner, four gates plus the audit probe under npm test, GitHub Actions, CHANGELOG, committed og-image generator, docs rewritten to match the code, dash sweep.
 
-## Deliberately still open
+## Still open
 
-- Live reruns of the prompt-level fixes: N-05, N-17
-- Owner steps: Gemini paid tier (N-03), switching CHAT_MODEL (N-13), TOKEN_SECRET (N-22), the Vercel WAF rule (N-01, recommended)
-- Faithfulness and refusal numbers (the faithfulness checker exists behind FAITHFULNESS=1)
-- Held-out question set written by a second person
-- Live hybrid retrieval number
+${fx.filter(f => f.status !== "fixed").map(f => `- ${f.id}: ${f.title} (${f.status})`).join("\n") || "- Nothing."}
+- A held-out question set written by a second person
 `;
 W(`FIXES-APPLIED-${version.buildDate}.md`, fixes);
 console.log(`built v${version.version}: backend/public/index.html (${html.length} bytes), ${hashes.length} inline scripts hashed, ${fx.length} findings rendered`);

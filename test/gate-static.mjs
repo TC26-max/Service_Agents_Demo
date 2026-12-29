@@ -55,13 +55,16 @@ for (const m of R("backend/public/index.html").matchAll(/<script(\s[^>]*)?>([\s\
 C.ok("CSP pins every inline script hash", want.length >= 3 && want.every(h => csp.includes(h)), `${want.length} scripts`);
 C.ok("CSP has frame-ancestors none and no unsafe-inline scripts", /frame-ancestors 'none'/.test(csp) && !/script-src[^;]*unsafe-inline/.test(csp));
 
-// 8. attribution rule: pen name exactly once (cover byline), nowhere else; the account owner's real name nowhere.
-// Both names are assembled at runtime so this file never contains them as literals.
-const PEN = ["Emi" + "lio", "Rig" + "ales"].join(" "); const REAL = new RegExp("\\b" + String.fromCharCode(84, 111, 114, 105, 110) + "\\b", "i");
-C.ok("pen name exactly once in the built page", built.split(PEN).length - 1 === 1);
-const others = textFiles.filter(f => !f.endsWith(path.join("backend", "public", "index.html")) && !f.endsWith(path.join("src", "index.template.html")) && fs.readFileSync(f, "utf8").includes(PEN)).map(f => path.relative(ROOT, f));
-C.ok("pen name in no other repo file", others.length === 0, others.join(", "));
-C.ok("account owner's real name nowhere in the repo", !textFiles.some(f => REAL.test(fs.readFileSync(f, "utf8"))));
+// 8. the author, the links and the launch date come from version.json and are on the page (audit 2026-12-28)
+const site = JSON.parse(R("version.json"));
+C.ok("the author's name, LinkedIn and GitHub are on the intro, in the header and in the footer", built.split(site.author).length - 1 >= 3 && built.split(site.linkedin).length - 1 >= 3 && built.includes(`href="${site.repo}"`));
+C.ok("the launch date and its counter are on the intro and in the footer", (built.match(new RegExp(`data-live="${site.liveSince}"`, "g")) || []).length === 2 && built.includes("Live since June 2026"));
+const shipped = [...R("CHANGELOG.md").matchAll(/^## ([\d.]+(?: and [\d.]+)*) \(/gm)].flatMap(m => m[1].split(" and ")).length - 1;
+C.ok("the number of updates on the page is the number in CHANGELOG.md", built.includes(`<b>${shipped}</b> updates`) && shipped >= 11, String(shipped));
+// D-04: no page or document names an old version or the retired model as the current one
+C.ok("D-04 llms.txt and the README name the current version and model, or none", !/version 3\.0\.0/.test(R("backend/public/llms.txt")) && readme.includes("v" + site.version) && !/currently Google Gemini[^\n]*2\.5-flash/.test(readme) && /gemini-3\.5-flash-lite/.test(readme));
+C.ok("D-04 the preview card's generator prints no version", !/VERSION/.test(R("tools/og-image.py")));
+C.ok("D-02 every confidential line still appears in the persona it protects", (() => { const flat = t => " " + t.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " "; const c = JSON.parse(R("backend/personas/rules.json")).confidential; return Object.entries(c).every(([k, v]) => v.every(l => flat(personas[k]).includes(flat(l)))); })());
 
 // 9. reproducibility and evidence pack
 C.ok("og-image generator committed", fs.existsSync(path.join(ROOT, "tools/og-image.py")) && fs.existsSync(path.join(ROOT, "backend/public/og-image.png")));
@@ -73,7 +76,7 @@ const auditFor = id => R((register.audits || {})[id.split("-")[0]] || register.a
 C.ok("every finding id appears in its audit and the built page", findings.every(f => auditFor(f.id).includes(f.id) && built.includes(`id="${f.id}"`)));
 C.ok("finding ids are unique", new Set(findings.map(f => f.id)).size === findings.length);
 C.ok("FIXES-APPLIED generated for this build date", fs.existsSync(path.join(ROOT, `FIXES-APPLIED-${JSON.parse(R("version.json")).buildDate}.md`)));
-C.ok("sister project cross-linked in page and README", /Harlan/.test(built) && /Harlan/.test(readme));
+C.ok("the Trust Center is linked from the page and the README", built.includes(site.trustCenter) && readme.includes(site.trustCenter));
 C.ok("gold set and results present", fs.existsSync(path.join(ROOT, "eval/gold.json")) && fs.existsSync(path.join(ROOT, "eval/results.json")));
 
 // 10. v3.3 (Phase 2): the motion contract, the replay cards, the fonts and the icons

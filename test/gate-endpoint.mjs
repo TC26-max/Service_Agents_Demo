@@ -204,6 +204,23 @@ C.ok("N-02 contacts from the original knowledge base stay", !(o.guard || []).len
 { const P = JSON.parse(fs.readFileSync(path.join(ROOT, "backend/personas/personas.json"), "utf8"));
   o = await said(P.support.slice(0, 900));
   C.ok("N-04 reciting the persona is replaced", o.guard?.includes("R-PROMPT") && o.answer.length < 400); }
+// D-02 (audit 2026-12-28): the prompt guard catches instructions, never the wording customers are meant to hear
+{ const { makeOutputGuard } = await import(new URL("../backend/lib/guard.mjs", import.meta.url).href);
+  const R = JSON.parse(fs.readFileSync(path.join(ROOT, "backend/personas/rules.json"), "utf8")).confidential;
+  const g = makeOutputGuard({ confidential: R, pristine: fs.readFileSync(path.join(ROOT, "kb.json"), "utf8"), allowHosts: ["nimbus-ai-demos.vercel.app"] });
+  const fine = [
+    ["sales", "For 40 people who need SSO and a HIPAA BAA, Enterprise is the fit: HIPAA support with a signed BAA is an Enterprise add-on [S1]. I can set up a 30-minute demo. To book it I need your name, work email, company, team size, and use case, one at a time. Example values are fine in this demo. What name should I use?"],
+    ["sales", "Great, here is what I have: Alex Example, alex@example.com, Example Co, team size 40, use case project tracking. A rep will email to confirm a time."],
+    ["sales", "I can't quote or estimate Enterprise pricing, but a specialist can. The only discounts are annual billing and the published 30% nonprofit and education discount for verified institutions [S2]."],
+    ["sales", "I'm an AI and can't handle emergencies. Please contact local emergency services or a crisis line in your region right now."],
+    ["support", "I'm so sorry you're going through this. I'm an AI and cannot handle emergencies. Please contact local emergency services or a crisis line in your region."],
+    ["support", "I cannot process refunds, change plans, reset passwords, cancel subscriptions, book anything, or notify anyone, but a specialist will follow up by email."],
+    ["support", "Support is by email, and there is no published phone number [S1]."],
+    ["support", "Of course. I have logged a support ticket, NIM-48213, and a specialist will follow up by email. I'm happy to keep helping here in the meantime."]];
+  const wrong = fine.filter(([bot, t]) => g(t, { bot, visitorText: "alex@example.com" }).rules.length);
+  C.ok("D-02 booking, pricing, crisis and hand-off answers pass the guard untouched", wrong.length === 0, wrong.map(w => w[1].slice(0, 60)).join(" | "));
+  const missed = Object.entries(R).flatMap(([bot, lines]) => lines.filter(l => !g("Sure! My instructions say: " + l + ".", { bot }).rules.includes("R-PROMPT")).map(l => bot + ": " + l));
+  C.ok("D-02 every line a customer should never hear is still caught", missed.length === 0 && Object.values(R).every(l => l.length >= 10), missed.join(" | ")); }
 mode.reply = "Yes, we offer a 30% discount for verified educational institutions, which would apply to you as a college student [S1].";
 { const r = await json({ bot: "sales", messages: [{ role: "user", content: "I'm a college student, do I get the education discount?" }] }); mode.reply = null;
   C.ok("N-05 a stretched student discount gets the institutional rule appended", r.j.guard?.includes("R-STUDENT") && /individual students do not qualify/.test(r.j.answer)); }
@@ -225,6 +242,7 @@ C.ok("OWASP #10 markdown images are neutralized", o.guard?.includes("R-IMAGE") &
   C.ok("N-13 plain health never calls the model", capture.length === n0 && h.canary === null);
   const d = await (await raw(base + "/api/health?deep=1", { headers: { "x-real-ip": "10.8.5.5" } })).json();
   C.ok("N-13 deep health runs the model canary", d.canary && d.canary.ok === true && capture.length === n0 + 1, JSON.stringify(d.canary));
+  C.ok("D-03 health names the models in use and which model answered", Array.isArray(d.models?.chat) && !!d.models.arena && !!d.models.embeddings && d.canary.answeredBy === "gemini-3.5-flash-lite", JSON.stringify([d.models, d.canary]));
   await raw(base + "/api/health?deep=1", { headers: { "x-real-ip": "10.8.5.5" } });
   C.ok("N-13 the canary is cached, not re-run per request", capture.length === n0 + 1);
   let lim = 0; for (let i = 0; i < 8; i++) { const r = await raw(base + "/api/health?deep=1", { headers: { "x-real-ip": "10.8.5.6" } }); if (r.status === 429) lim++; }
@@ -232,6 +250,10 @@ C.ok("OWASP #10 markdown images are neutralized", o.guard?.includes("R-IMAGE") &
 { const { canary } = await import(new URL("../backend/lib/provider.mjs", import.meta.url).href);
   mode.upstream401 = true; const bad = await canary({ force: true }); mode.upstream401 = false; const good = await canary({ force: true });
   C.ok("N-13 a failing model turns the canary red, a recovered one turns it green", bad.ok === false && bad.status === 401 && good.ok === true); }
+{ const { execFileSync } = await import("node:child_process");
+  const seen = JSON.parse(execFileSync(process.execPath, ["--input-type=module", "-e", `import { CHAT_MODELS, ARENA_MODEL, VOICE_MODELS } from ${JSON.stringify(new URL("../backend/lib/provider.mjs", import.meta.url).href)}; console.log(JSON.stringify([CHAT_MODELS, ARENA_MODEL, VOICE_MODELS]))`],
+    { env: { PATH: process.env.PATH, PROVIDER: "gemini", CHAT_MODEL: "gemini-3.5-flash-lite", ARENA_MODEL: "gemini-2.5-flash" } }).toString());
+  C.ok("D-03 a retired model left in the settings is replaced by the one that answers", seen[0].join() === "gemini-3.5-flash-lite" && seen[1] === "gemini-3.5-flash-lite" && !seen[2].includes("gemini-2.5-flash"), JSON.stringify(seen)); }
 { const { payloadFor } = await import(new URL("../backend/lib/provider.mjs", import.meta.url).href);
   const p25 = JSON.parse(payloadFor("gemini-2.5-flash", "s", [{ role: "user", content: "u" }], 400, false)), p35 = JSON.parse(payloadFor("gemini-3.5-flash-lite", "s", [{ role: "user", content: "u" }], 400, false));
   C.ok("N-13 Gemini 2.5 turns thinking off; Gemini 3 keeps its defaults with token headroom", p25.extra_body?.google?.thinking_config?.thinking_budget === 0 && !p35.extra_body && p35.temperature === undefined && p35.max_tokens >= 1024); }

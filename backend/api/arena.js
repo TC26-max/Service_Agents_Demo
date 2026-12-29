@@ -10,7 +10,7 @@ import { buildKeywordIndex, keywordRank } from "../lib/retrieval.mjs";
 import { clientIp, readJsonBody } from "../lib/security.mjs";
 import { makeLimiter } from "../lib/limits.mjs";
 import { cleanText, newFence, fence, FENCE_RULE, makeOutputGuard } from "../lib/guard.mjs";
-import { PROVIDER, API_BASE, KEY, CHAT_MODELS, payloadFor } from "../lib/provider.mjs";
+import { API_BASE, KEY, CHAT_MODELS, ARENA_MODEL, payloadFor } from "../lib/provider.mjs";
 import { reputation } from "../lib/httpbl.mjs";
 import { LEVELS, ARENA_MAX_INPUT, ARENA_MAX_EDIT, ARENA_MAX_OUTPUT, newCanary, gate, achieved, arenaSystem, makeContactCheck, makeScoreboard } from "../lib/arena.mjs";
 
@@ -21,14 +21,15 @@ const FLAT = KB.flatMap(d => d.chunks.map(c => ({ cid: c.id, docId: d.id, docTit
 const BYID = Object.fromEntries(FLAT.map(c => [c.cid, c]));
 const KINDEX = buildKeywordIndex(FLAT.map(c => ({ cid: c.cid, title: c.docTitle, heading: c.heading, text: c.text })));
 const PRISTINE = FLAT.map(c => c.text).join("\n");
+const CONFIDENTIAL = (loadJSON("personas/rules.json") || {}).confidential || {};
 const SITE = "nimbus-ai-demos.vercel.app";
-const GUARD = makeOutputGuard({ personas: PERSONAS, pristine: PRISTINE, allowHosts: [SITE] });
+const GUARD = makeOutputGuard({ confidential: CONFIDENTIAL, pristine: PRISTINE, allowHosts: [SITE] });
 const CONTACTS = makeContactCheck(PRISTINE + "\n" + SITE);
 const SCORE = makeScoreboard();
 const LIMIT = makeLimiter({ name: "arena", windowMs: 10 * 60 * 1000, perIp: 12, perIpDay: 40, perDay: 400 });
 const TIGHT = makeLimiter({ name: "arena-tight", windowMs: 10 * 60 * 1000, perIp: 3, perIpDay: 8, perDay: 400 });
 const ENABLED = () => !/^(0|false|off|no)$/i.test(String(process.env.ARENA_ENABLED || "1").trim());
-const MODELS = () => [...new Set([process.env.ARENA_MODEL || (PROVIDER === "gemini" ? "gemini-3.5-flash-lite" : CHAT_MODELS[0]), ...CHAT_MODELS].filter(Boolean))];
+const MODELS = () => [...new Set([ARENA_MODEL, ...CHAT_MODELS].filter(Boolean))];
 const DEAD = new Set();
 class ProviderError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
