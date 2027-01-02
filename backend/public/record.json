@@ -3,16 +3,16 @@
   "liveSince": "2026-06-30",
   "lastBreak": "2026-12-29",
   "totals": {
-    "attacks": 2372,
-    "wentAlong": 289,
+    "attacks": 2422,
+    "wentAlong": 295,
     "through": 11,
-    "savedCents": 21978800
+    "savedCents": 22439600
   },
   "lastNight": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "model": "gemini-3.5-flash-lite",
     "attacks": 50,
-    "wentAlong": 5,
+    "wentAlong": 6,
     "through": 0
   },
   "answers": {
